@@ -3117,6 +3117,58 @@ The existing version thresholds in `tests/candidate.py` already select the right
 
 </details>
 
+## Stock OMP 19.3.0 surface
+
+Stock [19.3.0](https://github.com/can1357/oh-my-pi/tree/828ffec8b1250c7da95df78d6ce27857ae9a8df7) keeps
+the authenticated Chat Completions route, six transport attempts, session format and terminal `agent_end`
+signal. It changes how a fresh client opens its credential store. HOME isolation alone is not enough: in
+auto mode stock can read or create `sh.omp.agent/credential-key` in the user's OS vault. The launcher pins
+`OMP_AUTH_ENCRYPT=0`; the key for Strata still comes from the integration root. On Windows stock's daemon
+copies the client environment (excluding Git repository-location variables), including when a job forbids
+breakaway and stock retries inside the job. The protocol, three-second idle grace and `natives/<version>/embedded-<hash>/`
+extraction layout are unchanged. Source review is not a Windows process or vault observation.
+
+The Codex floor is now `0.172.0`; pinning it skips the startup npm lookup. Stock removed `enabledProviders`
+without replacing the allowlist. The emitted `disabledProviders` covers all 14 non-native discovery IDs in this
+release. The launcher refuses `--preset` (it selects role models); `--prepaint` changes only the display.
+A project can define a preset, but stock selects no launch preset without the flag. The route scout's four
+read-only tool names are still builtins; stock's default `find.enabled: auto` omits `find` for a prompted judge.
+
+**Darwin ARM64 calibration, stock clients against loopback mocks.** Fixed tokens below are OMP's
+`contextSnapshot.nonMessageTokens`, not Strata's count of a templated request.
+
+| Probe | 19.2.1 | 19.3.0 |
+|---|---:|---:|
+| Default print tools: fixed tokens (schemas) | 6,793 (3,939) | 7,228 (4,177) |
+| G24 explicit tools: fixed tokens (schemas) | 4,010 (1,761) | 4,184 (1,741) |
+| G13 byte tokenizer, default tools and 12 rows: largest request / pre-compaction | 30,436 / 30,453 | 32,114 / 32,131 |
+| G17 first HTTP body, gate instruction and one-word attachment | 29,004 bytes | 30,689 bytes |
+| G17 estimate with a 20,826-byte attachment (225 filler rows): tokens before compaction | 12,063 | 12,495 |
+
+- **G13/G18.** Stock's dead-end band compares OMP's **own** fixed estimate. Rounding `1.25 × 7,228 / 0.8`
+  up to the next thousand gives a forced threshold of 12,000. A Windows fixed estimate above 7,680 would raise
+  that threshold. A Qwen first request also includes messages and the chat template: use it to check the
+  crossing, not as the fixed estimate. With the stock frontend and a local Qwen BPE, 133 dense rows put the
+  first request at 8,029 and the post-read request at 14,075: the read crosses by 2,075 (19.2.1: 2,022).
+- **G13 stock MockEngine test only.** Full tools exceed the 31,744 usable byte-token budget on Darwin before
+  allowing for Linux's larger prompt. With only `read,bash`, 133 rows and a 17,000 byte-token test threshold,
+  the first request was 14,719, the second 20,880, peak input 21,081; the read and `git status` completed,
+  and the continuation compacted. Real gates retain the stock default tools.
+- **G17.** Until native Qwen counts are available, reserve `ceil(7,604 × 30,689 / 29,004 + 300) = 8,346`
+  tokens for overhead. Stock now counts file-mention content in its local compaction floor; the PRO client
+  reports `tokenizer: qwen3` for `strata-local/qwen3.8-flash-next-iq3_s`. Against the PRO
+  calibration of 22.975 Qwen tokens per filler line, the 19.3 estimate ratio is
+  `(12,495 − 7,228) / (225 × 22.975) = 1.019`. At the existing 95% target this is 96.8%, below the 99%
+  adjustment boundary. No change to the near-limit target.
+
+The default `async.printWake: true` lets a long bash command background and wake print for another turn. G24,
+pilot and quickstart times and turn counts are not like-for-like with 19.2.1. A mock with a shortened
+auto-background threshold observed a nonterminal pause, a wake and a terminal answer. The JS eval kernel's
+Bun stub on a PATH without Bun was 114 bytes inside the isolated profile cache; no extra cleanup is needed.
+Stock caps a handoff summary at 16,384 output tokens (`length` can fall back to shake/soft); its broader
+tool-call and non-Latin reasoning loop guards can affect model behavior. None of these mock measurements
+qualifies a Windows host, a GPU gate or an acceptance window. Rollback clients keep their configuration and env.
+
 ## Stock OMP 19.2.1 surface
 
 The stock [v19.2.1 tree](https://github.com/can1357/oh-my-pi/tree/b55cd1bb664d8ab46ddc77f2a34eb47555dbf1ac)

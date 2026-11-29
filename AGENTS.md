@@ -56,6 +56,7 @@ This file records the decisions that later work must not undo. Keep it short; ev
 - Never modify the user's default OMP install/config (`~/.omp`), omp-ninfer, NInfer runtimes or their
   checkpoint stores. Stock OMP runs with an isolated HOME/USERPROFILE under the integration root plus the
   named profile `omp-strata`; provider id `strata-local`.
+- From OMP 19.3.0, pin `OMP_AUTH_ENCRYPT=0`: isolated roots must not use the user's OS credential vault.
 - Everything this tool creates lives under one integration root (default `%USERPROFILE%\omp-strata` or
   `~/omp-strata`). Never write `%APPDATA%\Strata`; stock `setup.py` runs with APPDATA redirected into the
   root and only with local, pre-verified inputs (`--prebuilt <folder>`, `--gguf-dir`, pinned MTP revision).

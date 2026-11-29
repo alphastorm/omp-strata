@@ -862,7 +862,8 @@ established-peer check; stock OMP retains the exit-to-kill window described abov
 On OMP 19.0.0 and 19.2.1 routes the generated config also sets `composer.predictions: false` (no extra request to
 Strata after each interactive answer), `launch.enabled: false` (no service-mode daemon outliving OMP) and
 `spelling.autocomplete: off`, and disables the `ssh-json`, `ssh-config` and `custom-context` discovery providers;
-the environment pins `PI_AI_CODEX_CLIENT_VERSION=0.169.0` (stock's compiled floor), so OMP skips the npm registry
+the environment pins `PI_AI_CODEX_CLIENT_VERSION` to stock's compiled floor (`0.169.0` on 19.0–19.2.x,
+`0.172.0` from 19.3.0), so OMP skips the npm registry
 lookup of the Codex client version at startup (`6591bb2`). OMP 19.2.1 keeps 19.0.0's chat wire, rendered keys and
 defaults.
 `launch-omp` refuses `--offline` on these routes, because it would restrict subagents to the active provider

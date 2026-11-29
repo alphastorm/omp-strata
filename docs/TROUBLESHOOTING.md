@@ -29,6 +29,8 @@ Categories:
   variable's name as a literal bearer token instead of failing locally.
 - Fix: use the integration's keygen and launch-omp commands in the same root. Do not pass a key in
   argv or copy it into model configuration. Do not launch the raw OMP binary to bypass this check.
+  A missing Strata key is not a keychain problem: on OMP 19.3.0 the launcher disables stock credential-vault
+  access for its fresh store. Do not import an existing OMP credential database or change the host vault.
 - Reference: [security](SECURITY.md), [upstream OMP item 3](UPSTREAM.md#omp).
 
 ### `the API key file is blank or too short; refusing to start an unauthenticated server`

@@ -357,6 +357,11 @@ Design and commands: [`REMOTE.md`](REMOTE.md).
 - **Client environment allowlist.** The environment is an allowlist (PATH, system roots, locale). Provider API keys,
   tokens, proxies, OTEL exporters, `NODE_OPTIONS`, shell startup files and credential sockets are dropped (unit and mock
   tests).
+- **OS credential vault (19.3.0, source review).** An isolated HOME does not isolate Windows Credential Manager.
+  The launcher sets `OMP_AUTH_ENCRYPT=0` so stock does not read or create `sh.omp.agent/credential-key` for the
+  integration's fresh credential store. The Strata key still comes from the root's private file, not that store.
+  Never copy a sealed `agent.db` into the root: stock can read the vault to open existing sealed rows even with
+  encryption disabled. The Windows worker receives the same environment on either daemon spawn path.
 - **Pinned model roles.** Every OMP model role (default, smol, slow, plan, commit, task, advisor, judge, ...) is pinned
   to the profile's model on `strata-local` (`qwen3.8-flash-next-iq3_s` on the RTX PRO 6000, the pair and the RTX 5090
   IQ3_S 131K low-RAM alternate, `qwen3.8-flash-next-coder-iq1_m` on the Coder profiles). The route census over every
@@ -395,8 +400,9 @@ Design and commands: [`REMOTE.md`](REMOTE.md).
 
 - **Loopback proxy guard.** The launcher sets `HTTP_PROXY`/`HTTPS_PROXY`/`ALL_PROXY` to a closed loopback port
   (`127.0.0.1:9`) and `NO_PROXY` to loopback. The Strata route stays direct. OMP's catalog fetch and any HTTP from tools
-  the model runs then fail locally. On OMP 19 the environment also pins `PI_AI_CODEX_CLIENT_VERSION=0.169.0` (stock's
-  compiled floor), so OMP skips its startup npm registry lookup of the Codex client version (`6591bb2`); the pin does
+  the model runs then fail locally. On OMP 19 the environment also pins `PI_AI_CODEX_CLIENT_VERSION` to stock's
+  compiled floor (`0.169.0` on 19.0–19.2.x, `0.172.0` from 19.3.0), so OMP skips its startup npm registry lookup
+  of the Codex client version (`6591bb2`); the pin does
   not stop the public model catalog fetch, which the guard still covers.
 - **This is not enforcement.** A process that ignores proxy variables (raw sockets, some tools) can still reach the
   network. No firewall rule was added, because the host's network policy is out of scope. For a hard guarantee, use a
