@@ -1,7 +1,5 @@
 {
-  "blockers": [
-    "Draft: no gate has run on this tuple yet."
-  ],
+  "blockers": [],
   "candidate_id": "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0",
   "capabilities": {
     "durable_engine_state": false,
@@ -285,5 +283,5 @@
     "ledger_sha256": "b5cb5f1c930b47db4b72cdc916da121c3e1772121999ef20086b2d58834b70b8"
   },
   "schema_version": 1,
-  "status": "draft"
+  "status": "qualified"
 }

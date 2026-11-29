@@ -1,7 +1,5 @@
 {
-  "blockers": [
-    "Draft: no gate has run on this tuple yet."
-  ],
+  "blockers": [],
   "candidate_id": "win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0",
   "capabilities": {
     "durable_engine_state": false,
@@ -269,5 +267,5 @@
     "ledger_sha256": "982690e6213b00f3ff61d54c6bc90c5dd9e685aa6f03842aa7299ad794406eeb"
   },
   "schema_version": 1,
-  "status": "draft"
+  "status": "qualified"
 }

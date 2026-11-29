@@ -339,7 +339,8 @@
   "hosts": [
     {
       "disposition_notes": [
-        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
+        "The version A/B against v0.2.22 missed 3 of 90 checks, all in very short prompt reads (4-6 ms more to read 7 new tokens after a 32K cache hit; a first prompt of 61-65 tokens read in 324-345 ms on both); throughput, typical time to first token, time per token and cold prompt reading were level. Owner decision 2026-11-29: \"Override the 3/90 miss: v0.2.23 PRO and Studio route become current. v0.2.22 stays as the rollback.\" Every gate of the requalify chain passed (scored eval 15 of 18)."
       ],
       "host": "rtxpro6000-win-a",
       "kind": "server",
@@ -350,13 +351,16 @@
         "strata_tag": "v0.2.22"
       },
       "profile_id": "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0/restored-state.json",
+      "result_refs": [
+        "releases/win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
       "disposition_notes": [
-        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
+        "No separate A/B: follows the 262K version A/B. The 262K version A/B against v0.2.22 missed 8 of 88 checks, mostly single-pair outliers (one pair's longest output gap 1.39-1.44x; one 32K repeat read 13 ms slower); throughput, typical time to first token, time per token and cold prompt reading were level. Owner decision 2026-11-29: \"Override the 8/88 miss: 262K becomes current and 131K a qualified alternate. v0.2.22 262K stays as the rollback.\" Every gate of the requalify chain passed (scored eval 17 of 18)."
       ],
       "host": "rtx5090-win-a",
       "kind": "server",
@@ -367,13 +371,16 @@
         "strata_tag": "v0.2.22"
       },
       "profile_id": "win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0/restored-state.json",
+      "result_refs": [
+        "releases/win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
       "disposition_notes": [
-        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
+        "The 262K version A/B against v0.2.22 missed 8 of 88 checks, mostly single-pair outliers (one pair's longest output gap 1.39-1.44x; one 32K repeat read 13 ms slower); throughput, typical time to first token, time per token and cold prompt reading were level. Owner decision 2026-11-29: \"Override the 8/88 miss: 262K becomes current and 131K a qualified alternate. v0.2.22 262K stays as the rollback.\" Every gate of the requalify chain passed (scored eval 14 of 18)."
       ],
       "host": "rtx5090-win-a",
       "kind": "server",
@@ -384,13 +391,16 @@
         "strata_tag": "v0.2.22"
       },
       "profile_id": "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0/restored-state.json",
+      "result_refs": [
+        "releases/win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
       "disposition_notes": [
-        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
+        "The version A/B against v0.2.16 missed 45 of 96 checks: cold prompt reads 12-13% slower at every depth from 8K to 200K (prompt tokens/s 0.883 / 0.870 / 0.867 / 0.878), the same shape as v0.2.22 (Niko1221/Strata#6583). Owner decision 2026-11-29: \"Override: run the pair's main gates now (about 25 min), then make it current only if every gate passes\". Every gate of the requalify chain passed."
       ],
       "host": "rtx3090-win-a",
       "kind": "server",
@@ -401,14 +411,17 @@
         "strata_tag": "v0.2.16"
       },
       "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0/restored-state.json",
+      "result_refs": [
+        "releases/win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
       "disposition_notes": [
         "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
-        "Wait for the PRO server's qualification; independent G23, not requalify.py, consumes this route."
+        "Wait for the PRO server's qualification; independent G23, not requalify.py, consumes this route.",
+        "G23 and the launch-omp smoke passed in the main chain's PRO session."
       ],
       "host": "mac-studio-client",
       "kind": "client-route",
@@ -419,9 +432,11 @@
         "strata_tag": "v0.2.22"
       },
       "profile_id": "client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0/restored-state.json",
+      "result_refs": [
+        "releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0/manifest.json"
+      ],
+      "status": "qualified"
     }
   ],
   "omp_release": {
@@ -521,7 +536,7 @@
   "release_id": 460941291,
   "repository": "Niko1221/Strata",
   "schema_version": 3,
-  "status": "pending",
+  "status": "complete",
   "tag": "v0.2.23",
   "tag_object_sha": "3cc9d598dcf98b7e7efd3cc706d818c97fceb292"
 }
