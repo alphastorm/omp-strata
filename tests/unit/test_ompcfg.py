@@ -225,7 +225,7 @@ class OmpConfigTests(unittest.TestCase):
 
     def test_route_and_discovery_override_flags_are_refused(self):
         flags = ("--model", "--models", "--profile", "--alias", "--provider", "--api-key", "--base-url",
-                 "--config", "--config-file", "--models-file", "--smol", "--slow", "--plan",
+                 "--config", "--config-file", "--models-file", "--smol", "--slow", "--plan", "--preset",
                  "--prewalk-into", "--plan-yolo-into", "--extension", "--trusted-extension", "--hook",
                  "--plugin-dir", "--skills", "--from-claude", "--from-codex", "-e")
         for flag in flags:
@@ -255,7 +255,7 @@ class OmpConfigTests(unittest.TestCase):
         self.assertEqual(override, {"compaction": {"thresholdTokens": 2000}, "retry": {"maxRetries": 0}})
 
     def test_v19_disables_background_requests_services_and_foreign_discovery(self):
-        for version in ("18.18.0", "18.18.3", "19.0.0", "19.2.1"):
+        for version in ("18.18.0", "18.18.3", "19.0.0", "19.2.1", "19.3.0"):
             with self.subTest(version=version):
                 profile = self.layout.profile
                 data = {**profile.data, "omp": {**profile.data["omp"], "version": version}}
@@ -264,15 +264,19 @@ class OmpConfigTests(unittest.TestCase):
                 discovery = set(settings["disabledProviders"])
                 foreign = {"ssh-json", "ssh-config", "custom-context"}
                 env = isolated_env(layout, api_key="fixture", base_env={
-                    "PI_AI_CODEX_CLIENT_VERSION": "999.0.0", "OMP_DAEMON_TCP": "localhost:1234"})
+                    "PI_AI_CODEX_CLIENT_VERSION": "999.0.0", "OMP_DAEMON_TCP": "localhost:1234",
+                    "OMP_AUTH_ENCRYPT": "1"})
                 self.assertNotIn("OMP_DAEMON_TCP", env)
+                modern = release_version(version) >= (19, 3, 0)
+                self.assertEqual(env.get("OMP_AUTH_ENCRYPT"), "0" if modern else None)
+                self.assertEqual(settings.get("enabledProviders"), None if modern else ["native"])
                 if release_version(version) >= (19, 0, 0):
                     self.assertEqual(settings["composer"], {"predictions": False})
                     self.assertEqual(settings["launch"], {"enabled": False})
                     self.assertEqual(settings["spelling"], {"autocomplete": "off"})
                     self.assertNotIn("ssh", discovery)
                     self.assertLessEqual(foreign, discovery)
-                    self.assertEqual(env["PI_AI_CODEX_CLIENT_VERSION"], "0.169.0")
+                    self.assertEqual(env["PI_AI_CODEX_CLIENT_VERSION"], "0.172.0" if modern else "0.169.0")
                 else:
                     self.assertTrue({"composer", "launch", "spelling"}.isdisjoint(settings))
                     self.assertIn("ssh", discovery)
@@ -336,9 +340,11 @@ class OmpConfigTests(unittest.TestCase):
         registry = {"retry.enabled", "retry.modelFallback", "retry.fallbackRevertPolicy",
                     "update.auto", "startup.checkUpdate", "startup.setupWizard",
                     "providers.maxInFlightRequests", "compaction.asyncEnabled", "modelRoles",
-                    "enabledProviders", "disabledProviders", "mcp.enableProjectConfig",
+                    "disabledProviders", "mcp.enableProjectConfig",
                     "telemetry.otlpExportEnabled", "dev.autoqa", "dev.autoqaConsent", "task.agentModelOverrides",
                     "composer.predictions", "launch.enabled", "spelling.autocomplete"}
+        if ompcfg.omp_version(self.layout.profile) < (19, 3, 0):
+            registry.add("enabledProviders")
         def check(value, prefix=""):
             for key, child in value.items():
                 dotted = f"{prefix}.{key}" if prefix else key

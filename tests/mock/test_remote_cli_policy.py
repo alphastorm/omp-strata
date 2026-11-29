@@ -1,4 +1,4 @@
-"""Every new value-taking CLI option requires a routing-policy disposition (unchanged through stock 19.2.1)."""
+"""Every new value-taking CLI option requires a routing-policy disposition."""
 import re
 import subprocess
 import unittest
@@ -65,7 +65,8 @@ class RemoteCliPolicyTests(unittest.TestCase):
         allowed = {"--goal", "--system-prompt", "--system-prompt-template", "--append-system-prompt",
                    "--cwd", "--mode", "--add-dir", "-r", "--resume", "--restore", "--session-dir", "--tools",
                    "--thinking", "--service-tier", "--export", "--max-time", "--approval-mode",
-                   "--warn-cost", "--max-cost", "--spinner-interval", "--max-fps", "--motion"}
+                   "--warn-cost", "--max-cost", "--spinner-interval", "--max-fps", "--motion",
+                   "--prepaint"}  # 19.3.0: early display paint only, not model selection
         pattern = re.compile(r"^\s*((?:--[\w-]+|-[A-Za-z])(?:,\s*(?:--[\w-]+|-[A-Za-z]))*)"
                              r"(?:=|\s+)(<[^>]+>|\[[^]]+\])\s*(.*)$")
         seen, unreviewed = set(), []

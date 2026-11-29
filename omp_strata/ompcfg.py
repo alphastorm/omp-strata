@@ -31,7 +31,7 @@ DISCOVERY_OFF = ("--no-extensions", "--no-skills", "--no-rules",
 FORBIDDEN_OMP_OPTIONS = frozenset({
     "--model", "--models", "--profile", "--alias", "--provider", "--api-key", "--base-url",
     "--config", "--config-file", "--config-dir", "--models-file", "--models-config",
-    "--smol", "--slow", "--plan", "--prewalk-into", "--plan-yolo-into",
+    "--smol", "--slow", "--plan", "--preset", "--prewalk-into", "--plan-yolo-into",
     "--extension", "-e", "--extensions", "--trusted-extension",
     "--hook", "--plugin-dir", "--plugins", "--skills", "--from-claude", "--from-codex",
 })
@@ -115,7 +115,8 @@ def inflight_limit(profile) -> int:
 
 def render_config_yml(profile, *, overrides: dict | None = None) -> str:
     model = "strata-local/" + profile.data["strata"]["model_name"]
-    v19 = omp_version(profile) >= (19, 0, 0)
+    version = omp_version(profile)
+    v19 = version >= (19, 0, 0)
     discovery = ("custom-context", "ssh-config", "ssh-json") if v19 else ("ssh",)
     settings = {
         "retry": {"enabled": False, "modelFallback": False, "fallbackRevertPolicy": "never"},
@@ -131,7 +132,8 @@ def render_config_yml(profile, *, overrides: dict | None = None) -> str:
         # Tests pass reduced thresholds as explicit overrides.
         "compaction": {"asyncEnabled": False},
         "modelRoles": {role: model for role in CHAT_ROLES},
-        "enabledProviders": ["native"], "disabledProviders": sorted((*FOREIGN_PROVIDERS, *discovery)),
+        **({"enabledProviders": ["native"]} if version < (19, 3, 0) else {}),
+        "disabledProviders": sorted((*FOREIGN_PROVIDERS, *discovery)),
         "mcp": {"enableProjectConfig": False},
         "telemetry": {"otlpExportEnabled": False},
         "dev": {"autoqa": False, "autoqaConsent": "denied"},
@@ -169,6 +171,15 @@ EGRESS_GUARD_PROXY = "http://127.0.0.1:9"
 EGRESS_GUARD_NO_PROXY = "127.0.0.1,localhost,::1"
 
 
+def omp_env_pins(version: tuple[int, ...]) -> dict[str, str]:
+    """Stock Codex floor skips the npm lookup; a fresh integration store must not use the OS vault."""
+    if version >= (19, 3, 0):
+        return {"PI_AI_CODEX_CLIENT_VERSION": "0.172.0", "OMP_AUTH_ENCRYPT": "0"}
+    if version >= (19, 0, 0):
+        return {"PI_AI_CODEX_CLIENT_VERSION": "0.169.0"}
+    return {}
+
+
 def isolated_env(layout, *, api_key: str | None, base_env: Mapping[str, str] | None = None) -> dict[str, str]:
     if api_key is None or not api_key.strip():
         raise LauncherError("STRATA_API_KEY must be present and nonblank before starting OMP")
@@ -198,8 +209,7 @@ def isolated_env(layout, *, api_key: str | None, base_env: Mapping[str, str] | N
     for spelling in (("NO_PROXY",) if os.name == "nt" else ("NO_PROXY", "no_proxy")):
         env[spelling] = EGRESS_GUARD_NO_PROXY
     env.update(NO_COLOR="1", STRATA_API_KEY=api_key)
-    if omp_version(layout.profile) >= (19, 0, 0):
-        env["PI_AI_CODEX_CLIENT_VERSION"] = "0.169.0"  # v19's built-in floor, packages/catalog/src/wire/codex.ts
+    env.update(omp_env_pins(omp_version(layout.profile)))
     return env
 
 

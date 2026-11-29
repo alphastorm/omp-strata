@@ -52,7 +52,7 @@ from evaluate import EventCounts, run_phase  # noqa: E402  frozen G24 primitives
 from eval.support import run_bounded  # noqa: E402
 from omp_strata.common import atomic_write_json, read_json, sha256_file, utc_now  # noqa: E402
 from omp_strata.ompcfg import (CHAT_ROLES, CONTEXT_SAFETY_TOKENS, OMP_PROFILE, PROVIDER_SLOT_SINCE,  # noqa: E402
-                               direct_daemon_socket, omp_version,
+                               direct_daemon_socket, omp_env_pins, omp_version,
                                drop_native_cache, inflight_limit, install_profile_config, isolated_env, omp_argv,
                                render_config_yml, render_models_yml)
 from omp_strata.profile import load as load_profile  # noqa: E402
@@ -332,9 +332,13 @@ def load_arms(path: Path) -> dict:
         arm["placements"] = list(dict.fromkeys(m["placement"] for m in members))
         arm["_profile"] = single[arm["lead"]["arm"]]["_profile"]
     binary = Path(arms["omp_binary"])
-    pin = arms["arms"][next(iter(arms["arms"]))]["_profile"].omp_artifact("darwin-arm64")
-    if binary.stat().st_size != pin["bytes"] or sha256_file(binary) != pin["sha256"]:
-        raise EvalError("stock OMP binary differs from the profile pin")
+    size, digest = binary.stat().st_size, sha256_file(binary)
+    version = omp_version(next(iter(single.values()))["_profile"])
+    for name, arm in single.items():
+        profile = arm["_profile"]
+        pin = profile.omp_artifact("darwin-arm64")
+        if omp_version(profile) != version or (pin["bytes"], pin["sha256"]) != (size, digest):
+            raise EvalError(f"arm {name}: shared OMP binary differs from the profile version or artifact pin")
     return arms
 
 
@@ -454,14 +458,16 @@ def write_omp_config(home: Path, settings: dict, models: dict) -> None:
     (directory / "models.yml").write_text(json.dumps(models, indent=2) + "\n")
 
 
-def agent_env(ctx: SimpleNamespace, layout, key: str) -> dict:
+def agent_env(ctx: SimpleNamespace, layout, key: str, *, key_env: str | None = None) -> dict:
     env = isolated_env(layout, api_key=key)
-    codex_pin = env.get("PI_AI_CODEX_CLIENT_VERSION")
     env["PATH"] = ctx.agent_path
     env.update(ctx.agent_env)
-    if codex_pin is not None:
-        env["PI_AI_CODEX_CLIENT_VERSION"] = codex_pin  # an arms file cannot re-enable the startup fetch
-    if omp_version(layout.profile) >= PROVIDER_SLOT_SINCE:
+    if key_env is not None:
+        env.pop("STRATA_API_KEY")
+        env[key_env] = key
+    version = omp_version(layout.profile)
+    env.update(omp_env_pins(version))  # private arm settings cannot re-enable the vault or startup fetch
+    if version >= PROVIDER_SLOT_SINCE:
         # Stock honors this override (daemon/paths.ts). No /tmp relocation and no foreign daemon TCP endpoint.
         directory = layout.omp_home.resolve() / "d"
         if direct_daemon_socket(directory) is None:
@@ -475,15 +481,13 @@ def omp_launch(ctx: SimpleNamespace, arm: dict, placement: dict, home: Path, key
     profile = arm["_profile"]
     layout = SimpleNamespace(profile=profile, omp_home=home)
     home.mkdir(parents=True)
-    env = agent_env(ctx, layout, key)
     base_url = f"http://127.0.0.1:{placement['local_port']}/v1"
     argv = omp_argv(layout, binary=ctx.omp_binary, extra=[])
     if arm["api"] == "openai-completions" and "provider" not in arm:
         install_profile_config(layout, base_url=base_url)  # stock Strata
-        return argv, env
+        return argv, agent_env(ctx, layout, key)
     provider, key_env = arm["provider"], arm["key_env"]
-    env.pop("STRATA_API_KEY")
-    env[key_env] = key
+    env = agent_env(ctx, layout, key, key_env=key_env)
     if arm["api"] == "openai-responses":
         env["PI_OPENAI_STATEFUL"] = "1"
     settings = json.loads(render_config_yml(profile))
