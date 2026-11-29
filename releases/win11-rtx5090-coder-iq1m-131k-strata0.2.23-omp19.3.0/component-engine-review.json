@@ -1,0 +1,8 @@
+{
+  "archive_sha256": "b8a45d1c495af4ff37fe7a1db530646214ffee80a99145aefd856f2d9cfd6757",
+  "build_commit": "ebda56cbaa19",
+  "manifest_sha256": "2354706e2df7fffc7a24293971d54da9fd8dac8871bd13e527db4de5d30e22a4",
+  "markers_checked": 10,
+  "note": "The build commit did not resolve in the public upstream review, so the source review is not a source-to-binary attestation; native startup observations remain required.",
+  "status": "unpublished-build-reviewed"
+}

@@ -1,0 +1,264 @@
+{
+  "capabilities": {
+    "durable_engine_state": false,
+    "live_prefix_reuse": true,
+    "long_sessions": true,
+    "multi_tenant": false,
+    "remote_client": false,
+    "text": true,
+    "transcript_replay_after_restart": true,
+    "typed_tools": true,
+    "vision": false
+  },
+  "description": "Stock Strata v0.2.23 with stock OMP 19.3.0; qwen3.8-flash-next-iq3_s on NVIDIA GeForce RTX 3090 + NVIDIA GeForce RTX 4090, native Windows, text only, 262,144-token context. Stock setup-derived thresholds and flags; no hardware qualification or inherited receipts. Stock PLE direct reads pinned: --ple-io direct (the PLE table stays on direct SSD reads instead of the engine's automatic RAM residency). Stock stage weight trim pinned: --trim-stage-weights (each card loads only its own layers' dense weights; needs the manual split point). Stock engine environment pinned: gdn_stack, select_two_pass, sm86_table (config env, stock values). Stock DFlash2 alone pinned: drafting=dflash2, packed offline from immutable inputs; no pipeline windows and no silent MTP fallback. Stock DFlash2 confidence pinned: --draft-conf 0.5 through user_args; every other drafter flag stays stock's. Stock OMP 19.3.0 selects replace editing for Qwen3.8; no edit-mode override is pinned. Stock GPU roles pinned: --gpu-roles 0=main,1=helper (Main GPU 0 last). Stock manual layer split pinned: --layer-split 24.",
+  "host": {
+    "gpus": [
+      {
+        "arch": "86",
+        "display_attached": false,
+        "gpu_index": 1,
+        "gpu_model": "NVIDIA GeForce RTX 3090",
+        "min_gpu_vram_mib": 24576,
+        "pci_bus_id": "00000000:65:00.0"
+      },
+      {
+        "arch": "89",
+        "display_attached": true,
+        "gpu_index": 0,
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "min_gpu_vram_mib": 24564,
+        "pci_bus_id": "00000000:17:00.0"
+      }
+    ],
+    "min_available_ram_gib_at_start": 78,
+    "min_driver_major": 580,
+    "min_free_disk_gib": 93,
+    "min_total_ram_gib": 86,
+    "os": "windows",
+    "route": "native-windows"
+  },
+  "model": {
+    "dflash2_source": {
+      "files": [
+        {
+          "bytes": 1236,
+          "path": "config.json",
+          "sha256": "2409575986f9ea24d455343eb469c0e6940def5edab1d1be503bb8eb4cc3b1b9",
+          "sha256_source": "Stock v0.2.23 drafting.FILES; size and tensor LFS SHA-256 cross-checked at pinned HF revision"
+        },
+        {
+          "bytes": 1206140008,
+          "path": "model.safetensors",
+          "sha256": "d6723f2a359eaf33ec0c95f22ae8edda896774020c552296a85e1913b4d3186f",
+          "sha256_source": "Stock v0.2.23 drafting.FILES; size and tensor LFS SHA-256 cross-checked at pinned HF revision"
+        }
+      ],
+      "kind": "locally-packed",
+      "license": "Apache-2.0",
+      "packs": {
+        "q4_0": {
+          "bytes": 522458112,
+          "file": "qwen3.8-flash-next-dflash2.q4_0.pack",
+          "sha256": "cda40d62d0eb8f37ed6e272142641a1d2f0de4a32f9e14d0416e7a71534849f1"
+        },
+        "selq4": {
+          "bytes": 339694592,
+          "file": "qwen3.8-flash-next-dflash2.q4_0-selq4.pack",
+          "sha256": "4a42b98220ea7880664002c8edda1563aecbae754b762a2e2f31b2b91ee93ecd"
+        }
+      },
+      "repository": "incoai/Qwen3.8-Flash-Next-DFlash2",
+      "revision": "a22a1744e85c17364dcc54a6a420af7135d4c7f6",
+      "runtime_pack": "selq4",
+      "vocab_sha256": "b1e1d3a7a9e4bf862dcd5923ce661fb59bbd07907e594df5cf86a62ac235cb91"
+    },
+    "files": [
+      {
+        "bytes": 54817524224,
+        "path": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+        "sha256": "4c1eb2ceb4915e1192f4f386021897bde56a97f40a0bb78bb86465e0f7d2aca3",
+        "sha256_source": "Hugging Face LFS object id at the pinned revision"
+      },
+      {
+        "bytes": 28800138432,
+        "path": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+        "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113",
+        "sha256_source": "Hugging Face LFS object id at the pinned revision"
+      }
+    ],
+    "license": "apache-2.0",
+    "mtp_source": {
+      "license": "other (Qwen license; see the repository)",
+      "repository": "Qwen/Qwen3.8-Flash-Next",
+      "revision": "de4b8e4d43b917e7706784d8bb445c9af86a3540",
+      "tensor_manifest_sha256": "ced6fb728a94374d1fcbd1938b6543cf8ecb0a936d923cd3eca4923282a814b6"
+    },
+    "quantization": "IQ3_S",
+    "repository": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+    "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+    "variant": "qwen"
+  },
+  "omp": {
+    "artifacts": {
+      "darwin-arm64": {
+        "bytes": 238214448,
+        "file": "omp-darwin-arm64",
+        "sha256": "4272ebfb50198999c5dce3789f431d680d7be53ca782abe3d08da8e186366d83",
+        "sha256_source": "GitHub release asset digest for can1357/oh-my-pi v19.3.0",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-darwin-arm64"
+      },
+      "linux-x64": {
+        "bytes": 309758128,
+        "file": "omp-linux-x64",
+        "sha256": "426c08121237d300912ae86359bc3d5c56feb52e0b8b2159d7ec782468faed96",
+        "sha256_source": "GitHub release asset digest for can1357/oh-my-pi v19.3.0",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-linux-x64"
+      },
+      "windows-x64": {
+        "bytes": 267431936,
+        "file": "omp-windows-x64.exe",
+        "sha256": "b8361858a0232c01dd852e51ed2be313990b6b68cdf8253760cb9a78cd0c4931",
+        "sha256_source": "GitHub release asset digest for can1357/oh-my-pi v19.3.0",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-windows-x64.exe"
+      }
+    },
+    "context_window": 262144,
+    "max_tokens": 32768,
+    "profile_name": "omp-strata",
+    "provider_id": "strata-local",
+    "repository": "can1357/oh-my-pi",
+    "source_commit": "828ffec8b1250c7da95df78d6ce27857ae9a8df7",
+    "tag": "v19.3.0",
+    "version": "19.3.0"
+  },
+  "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0",
+  "schema_version": 1,
+  "server": {
+    "api_key_env": "STRATA_API_KEY",
+    "listen_host": "127.0.0.1",
+    "port": 18090,
+    "ready_timeout_s": 900,
+    "shared_settings": "empty",
+    "stop_timeout_s": 60
+  },
+  "status": "draft",
+  "strata": {
+    "artifacts": {
+      "engine_archive": {
+        "bytes": 494708298,
+        "file": "strata-engine-0.1.70-windows-x86_64-cuda-cuda13.tar.gz",
+        "sha256": "b8a45d1c495af4ff37fe7a1db530646214ffee80a99145aefd856f2d9cfd6757",
+        "sha256_source": "GitHub release asset digest for Niko1221/Strata v0.2.23",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.23/strata-engine-0.1.70-windows-x86_64-cuda-cuda13.tar.gz"
+      }
+    },
+    "commit": "4560d03793482ef367294cfbd86a4df8d5679e72",
+    "drafting": "dflash2",
+    "drafting_args": {
+      "--draft-conf": "0.5"
+    },
+    "engine_component": {
+      "backend": "cuda",
+      "build_commit": "ebda56cbaa19",
+      "build_id": "ebda56cbaa19+cuda13.0",
+      "build_source": "packaging/build_cuda_windows.py",
+      "format": "tar.gz",
+      "manifest_sha256": "2354706e2df7fffc7a24293971d54da9fd8dac8871bd13e527db4de5d30e22a4",
+      "platform": "windows-x86_64",
+      "variant": "cuda13"
+    },
+    "engine_env": {
+      "STRATA_ADAPT_LAG": "2",
+      "STRATA_ATTN_DAILY": "1",
+      "STRATA_B6_MMVQ_ROWS": "1",
+      "STRATA_CPU_IQ_ALL_EXACT1": "1",
+      "STRATA_DEQUANT_SIDE": "1",
+      "STRATA_EXP_MODE": "8",
+      "STRATA_GDN_CONVL2": "2",
+      "STRATA_GDN_TC": "1",
+      "STRATA_GR_UP75": "1",
+      "STRATA_GU_SWIGLU": "1",
+      "STRATA_HC_UPMIX": "1",
+      "STRATA_LFUSE": "1",
+      "STRATA_PF_FUSED_KQ": "1",
+      "STRATA_PLE_COMPACT": "1",
+      "STRATA_PLE_COPY_STREAM": "1",
+      "STRATA_PREFILL_CPU_SHARE_NT": "32",
+      "STRATA_Q80_ROWS1": "1",
+      "STRATA_QSA_ROWS": "1",
+      "STRATA_SELECT_TWO_PASS": "1",
+      "STRATA_SIDE_MIXER": "2",
+      "STRATA_VERIFY_DEVICE_HITS": "1"
+    },
+    "engine_version": "0.1.70",
+    "expected_engine_flags": [
+      "--expert-cache",
+      "auto",
+      "--prefill",
+      "auto",
+      "--spec",
+      "4",
+      "--spec-min-p",
+      "0.5",
+      "--max-context",
+      "262144",
+      "--kv",
+      "int8",
+      "--kv-resident",
+      "32768",
+      "--ple-io",
+      "direct",
+      "--trim-stage-weights"
+    ],
+    "forbidden_engine_flags": [
+      "--adapt-every",
+      "--control-vector-scaled",
+      "--cvec-mode",
+      "--draft",
+      "--draft-conf",
+      "--draft-fallback",
+      "--draft-model",
+      "--draft-vocab",
+      "--expert-profile-save",
+      "--mmap-experts",
+      "--mtp-draft-vocab",
+      "--pcie-frac",
+      "--pool-workers",
+      "--resident-budget-gib",
+      "--resident-experts",
+      "--rope-scale",
+      "--rope-scaling",
+      "--vision"
+    ],
+    "model_name": "qwen3.8-flash-next-iq3_s",
+    "ple_io": "direct",
+    "python_lock": {
+      "path": "locks/strata-python-cp313-win_amd64-strata0.2.11.txt",
+      "python": "3.13",
+      "sha256": "0174631a131ad17525138ec35288107257bcfeadf64792f46a5ea1b58549363b"
+    },
+    "python_min": "3.10",
+    "repository": "https://github.com/Niko1221/Strata.git",
+    "setup_args": {
+      "context": 262144,
+      "experimental_speed_projection": "off",
+      "family": "qwen",
+      "gpu_roles": {
+        "0": "main",
+        "1": "helper"
+      },
+      "gpus": [
+        1,
+        0
+      ],
+      "kv": "int8",
+      "layer_split": "24",
+      "low_ram": "off",
+      "model": "IQ3_S",
+      "vision": "no"
+    },
+    "tag": "v0.2.23",
+    "trim_stage_weights": true,
+    "undeclared_tool_calls": "call"
+  }
+}
