@@ -1,0 +1,194 @@
+{
+  "after_restart": "healthy",
+  "after_stop": "stopped",
+  "before": "healthy",
+  "daemon_socket_in_root": null,
+  "gate": "G20",
+  "gpu_qualification": {
+    "cards": [
+      {
+        "after_restart": {
+          "foreign_compute_count": 0,
+          "memory_used_mib": 22352,
+          "owned_count": 1
+        },
+        "after_stop": {
+          "foreign_compute_count": 0,
+          "memory_used_mib": 0,
+          "owned_count": 0
+        },
+        "arch": "86",
+        "before_stop": {
+          "foreign_compute_count": 0,
+          "memory_used_mib": 22362,
+          "owned_count": 1
+        },
+        "display_attached": false,
+        "gpu_index": 1,
+        "gpu_model": "NVIDIA GeForce RTX 3090",
+        "pci_bus_id": "00000000:65:00.0",
+        "released": true,
+        "restarted_owned": true
+      },
+      {
+        "after_restart": {
+          "foreign_compute_count": 0,
+          "memory_used_mib": 22367,
+          "owned_count": 1
+        },
+        "after_stop": {
+          "foreign_compute_count": 0,
+          "memory_used_mib": 185,
+          "owned_count": 0
+        },
+        "arch": "89",
+        "before_stop": {
+          "foreign_compute_count": 0,
+          "memory_used_mib": 22387,
+          "owned_count": 1
+        },
+        "display_attached": true,
+        "gpu_index": 0,
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:17:00.0",
+        "released": true,
+        "restarted_owned": true
+      }
+    ],
+    "complete": true,
+    "gate": "G20",
+    "missing": [],
+    "profile_fingerprint": "df609c0d8a07b84e6e7de8096ccc59f4358b6f7e9ddb05d9144ac53c3426127f",
+    "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0",
+    "record_type": "gpu_qualification",
+    "runtime_identity_sha256": "3b089f8cc94fb12f3f93cdf3d2b0c2341fd3c6c0c9dc279fb300758b6d4f6807",
+    "schema_version": 1,
+    "stage_order": {
+      "complete": true,
+      "configured": [
+        1,
+        0
+      ],
+      "event": "kept_configured",
+      "staged": [
+        1,
+        0
+      ]
+    }
+  },
+  "host_state_after": {
+    "scheduled_task_states": [
+      "OMP-ThermalSoftwareUpdate=Enabled"
+    ],
+    "stock_strata_appdata_absent": true,
+    "user_omp_baseline": {
+      "source": "requalify run start",
+      "utc": "2026-11-29T15:24:57Z"
+    },
+    "user_omp_dir_untouched_since_baseline": true
+  },
+  "host_state_before": {
+    "scheduled_task_states": [
+      "OMP-ThermalSoftwareUpdate=Enabled"
+    ],
+    "stock_strata_appdata_absent": true,
+    "user_omp_baseline": {
+      "source": "requalify run start",
+      "utc": "2026-11-29T15:24:57Z"
+    },
+    "user_omp_dir_untouched_since_baseline": true
+  },
+  "omp_daemon_survivors": 0,
+  "orphans_after_stop": [],
+  "pass_observed": true,
+  "port_released": true,
+  "profile_fingerprint": "df609c0d8a07b84e6e7de8096ccc59f4358b6f7e9ddb05d9144ac53c3426127f",
+  "provider_slot_daemon": {
+    "exit_after_s": 3.0,
+    "observed": true
+  },
+  "repeat_stop": "stopped",
+  "resource_samples": 48,
+  "resources": {
+    "complete": true,
+    "gpu_used_mib_sum_peak": 44749,
+    "gpus": [
+      {
+        "gpu_index": 1,
+        "pci_bus_id": "00000000:65:00.0",
+        "peak_gpu_used_mib": 22362,
+        "samples": 48,
+        "unavailable_samples": 0
+      },
+      {
+        "gpu_index": 0,
+        "pci_bus_id": "00000000:17:00.0",
+        "peak_gpu_used_mib": 22387,
+        "samples": 48,
+        "unavailable_samples": 0
+      }
+    ],
+    "min_available_ram_bytes": 66556841984,
+    "missing": []
+  },
+  "restart": {
+    "engine_found": true,
+    "ready_s": 52.3,
+    "wall_s": 63.1
+  },
+  "run_id": "g20-20261129T154649Z-238ccb",
+  "runtime_identity_sha256": "3b089f8cc94fb12f3f93cdf3d2b0c2341fd3c6c0c9dc279fb300758b6d4f6807",
+  "second_start_refused": "integration-owned processes already running (descendant[18044], engine, server, server_tree[0], server_tree[1], server_t",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 798720,
+      "peak_working_set": 4259840,
+      "private": 774144,
+      "process": "python.exe",
+      "working_set": 4247552
+    },
+    {
+      "peak_private": 1384448,
+      "peak_working_set": 6762496,
+      "private": 1073152,
+      "process": "conhost.exe",
+      "working_set": 6750208
+    },
+    {
+      "peak_private": 106652368896,
+      "peak_working_set": 58972475392,
+      "private": 106652323840,
+      "process": "strata.exe",
+      "working_set": 58972450816
+    },
+    {
+      "peak_private": 228229120,
+      "peak_working_set": 239796224,
+      "private": 228069376,
+      "process": "python.exe",
+      "working_set": 239697920
+    },
+    {
+      "peak_private": 1110016,
+      "peak_working_set": 6897664,
+      "private": 1081344,
+      "process": "conhost.exe",
+      "working_set": 6885376
+    }
+  ],
+  "smoke_after_restart": {
+    "exit": 0,
+    "has_nonce": true
+  },
+  "stopped": [
+    "server-descendant:conhost.exe",
+    "server-descendant:strata.exe",
+    "server-descendant:python.exe",
+    "server-descendant:conhost.exe",
+    "server:python.exe",
+    "wrapper-descendant:conhost.exe",
+    "wrapper:python.exe"
+  ],
+  "utc": "2026-11-29T15:48:27Z",
+  "wall_s": 97.9
+}

@@ -1,0 +1,58 @@
+{
+  "after": {
+    "available_ram_gib": 120.5,
+    "console_session": "none",
+    "gpu_used_mib": [
+      185,
+      0
+    ],
+    "strata_processes": 0,
+    "user_sessions": 0
+  },
+  "before": {
+    "available_ram_gib": 119.8,
+    "console_session": "none",
+    "gpu_used_mib": [
+      185,
+      0
+    ],
+    "other_engines": "no other engine or omp-strata process",
+    "strata_runtime": "every v0.2.16 root stopped; nothing serving"
+  },
+  "covers": [
+    "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0 (install tracer 2026-11-29 06:08-06:29Z; engine 0.1.70 stage-order measurement 06:30-06:36Z; version A/B against the v0.2.16 --draft-conf 0.5 profile 06:38-07:07Z; requalify chain 15:24-16:06Z, every gate passed)"
+  ],
+  "date": "2026-11-29",
+  "host": "rtx3090-win-a",
+  "method": "lead census over SSH at the start and end of each GPU window: processes from any omp-strata root or other engine, per-GPU memory, user sessions, available RAM; each GPU window held the exclusive host lock throughout",
+  "notes": [
+    "The version A/B missed 45 of 96 checks: cold prompt reads 12-13% slower at every depth from 8K to 200K (prompt tokens/s 0.883 / 0.870 / 0.867 / 0.878), the same shape as v0.2.22, with single-request throughput, typical time to first token and repeated prompts within the bar. Owner decision 2026-11-29: \"Override: run the pair's main gates now (about 25 min), then make it current only if every gate passes\". The requalify chain passed every gate; the profile becomes the pair's current release.",
+    "Engine 0.1.70 kept the configured stage order (CUDA0 layers 0-23, CUDA1 24-47) and the v0.2.22 start lines.",
+    "No user session existed before or after any window; no logoff was needed."
+  ],
+  "schema_version": 1,
+  "strata_runtime_after": "every v0.2.23 and v0.2.16 root stopped after each window; no process from any omp-strata root",
+  "tenant": "no user session before or after any window",
+  "windows": [
+    {
+      "after_utc": "2026-11-29T06:29:08Z",
+      "before_utc": "2026-11-29T06:08:11Z",
+      "work": "v0.2.23 install tracer: link, fetch, install, key generation and reinstall; no server start"
+    },
+    {
+      "after_utc": "2026-11-29T06:36:26Z",
+      "before_utc": "2026-11-29T06:30:56Z",
+      "work": "engine 0.1.70 stage-order measurement (install, start, perf, stop)"
+    },
+    {
+      "after_utc": "2026-11-29T07:07:30Z",
+      "before_utc": "2026-11-29T06:38:52Z",
+      "work": "version A/B against the v0.2.16 --draft-conf 0.5 profile (missed 45 of 96)"
+    },
+    {
+      "after_utc": "2026-11-29T16:07:20Z",
+      "before_utc": "2026-11-29T15:23:25Z",
+      "work": "requalify chain under the owner's override (every gate passed; scored eval 15 of 18)"
+    }
+  ]
+}

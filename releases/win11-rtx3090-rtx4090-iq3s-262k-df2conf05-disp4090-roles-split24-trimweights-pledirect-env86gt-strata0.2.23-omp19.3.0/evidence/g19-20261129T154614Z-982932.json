@@ -1,0 +1,200 @@
+{
+  "automatic_conversation_cache": {
+    "mib": 25600,
+    "source": "auto"
+  },
+  "branch": {
+    "branch_has_nonce": true,
+    "branch_lacks_codeword": true,
+    "branch_point_found": true,
+    "branched": true,
+    "codeword_turn_stop": "stop",
+    "new_session_file": true,
+    "original_keeps_codeword": true,
+    "seed_ok": true
+  },
+  "daemon_socket_in_root": null,
+  "gate": "G19",
+  "interleave": {
+    "a2_correct": true,
+    "a3_resume_correct": true,
+    "b2_correct": true,
+    "exits": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "first_turns_concurrent": false,
+    "per_request_a": [
+      {
+        "cacheRead": 7868,
+        "input": 113,
+        "output": 45,
+        "provider": "strata-local",
+        "stop": "toolUse"
+      },
+      {
+        "cacheRead": 8025,
+        "input": 30,
+        "output": 32,
+        "provider": "strata-local",
+        "stop": "stop"
+      },
+      {
+        "cacheRead": 8086,
+        "input": 48,
+        "output": 62,
+        "provider": "strata-local",
+        "stop": "stop"
+      },
+      {
+        "cacheRead": 8195,
+        "input": 48,
+        "output": 66,
+        "provider": "strata-local",
+        "stop": "stop"
+      }
+    ],
+    "per_request_b": [
+      {
+        "cacheRead": 7868,
+        "input": 112,
+        "output": 51,
+        "provider": "strata-local",
+        "stop": "toolUse"
+      },
+      {
+        "cacheRead": 8030,
+        "input": 29,
+        "output": 31,
+        "provider": "strata-local",
+        "stop": "stop"
+      },
+      {
+        "cacheRead": 8089,
+        "input": 48,
+        "output": 36,
+        "provider": "strata-local",
+        "stop": "stop"
+      }
+    ]
+  },
+  "kept_conversation": {
+    "a2_reused_a1": true,
+    "conversation_cache": {
+      "budget_mib": 25600,
+      "bytes": 3203213876,
+      "enabled": true,
+      "evictions": 8,
+      "last_at": 1795967207.082925,
+      "last_event": "restored",
+      "last_prompt": 20702,
+      "last_refused": null,
+      "last_reused": 20681,
+      "last_tokens": 20681,
+      "parked": 4,
+      "parks": 20,
+      "prompt_tokens": 12553335,
+      "refused": {},
+      "refused_total": 0,
+      "requests": 144,
+      "requests_reused": 137,
+      "restores": 8,
+      "reused_tokens": 11726888,
+      "slots": 4
+    },
+    "turns": {
+      "a1": {
+        "cached_tokens": 0,
+        "prompt_tokens": 20680,
+        "status": 200,
+        "wall_ms": 9513
+      },
+      "a2": {
+        "cached_tokens": 20681,
+        "prompt_tokens": 20702,
+        "status": 200,
+        "wall_ms": 473
+      },
+      "b1": {
+        "cached_tokens": 0,
+        "prompt_tokens": 20764,
+        "status": 200,
+        "wall_ms": 9524
+      }
+    }
+  },
+  "omp_daemon_survivors": 0,
+  "pass_observed": true,
+  "profile_fingerprint": "df609c0d8a07b84e6e7de8096ccc59f4358b6f7e9ddb05d9144ac53c3426127f",
+  "provider_slot_daemon": {
+    "exit_after_s": null,
+    "observed": true
+  },
+  "resource_samples": 17,
+  "resources": {
+    "complete": true,
+    "gpu_used_mib_sum_peak": 44749,
+    "gpus": [
+      {
+        "gpu_index": 1,
+        "pci_bus_id": "00000000:65:00.0",
+        "peak_gpu_used_mib": 22362,
+        "samples": 17,
+        "unavailable_samples": 0
+      },
+      {
+        "gpu_index": 0,
+        "pci_bus_id": "00000000:17:00.0",
+        "peak_gpu_used_mib": 22387,
+        "samples": 17,
+        "unavailable_samples": 0
+      }
+    ],
+    "min_available_ram_bytes": 55145570304,
+    "missing": []
+  },
+  "run_id": "g19-20261129T154614Z-982932",
+  "runtime_identity_sha256": "3b089f8cc94fb12f3f93cdf3d2b0c2341fd3c6c0c9dc279fb300758b6d4f6807",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 856064,
+      "peak_working_set": 4374528,
+      "private": 811008,
+      "process": "python.exe",
+      "working_set": 4349952
+    },
+    {
+      "peak_private": 1372160,
+      "peak_working_set": 6844416,
+      "private": 1093632,
+      "process": "conhost.exe",
+      "working_set": 6844416
+    },
+    {
+      "peak_private": 122307125248,
+      "peak_working_set": 74552254464,
+      "private": 110085926912,
+      "process": "strata.exe",
+      "working_set": 62348505088
+    },
+    {
+      "peak_private": 261857280,
+      "peak_working_set": 273383424,
+      "private": 236584960,
+      "process": "python.exe",
+      "working_set": 247410688
+    },
+    {
+      "peak_private": 1110016,
+      "peak_working_set": 6987776,
+      "private": 1110016,
+      "process": "conhost.exe",
+      "working_set": 6987776
+    }
+  ],
+  "utc": "2026-11-29T15:46:47Z",
+  "wall_s": 32.9
+}

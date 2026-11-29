@@ -1,0 +1,36 @@
+{
+  "evidence": [
+    {
+      "kind": "test_report",
+      "path_or_ref": "evidence/g23-20261129T071423Z.json",
+      "scrubbed": true,
+      "sha256": "5f040c3c3016c0ce49a2b20f572957c3fb0b526a6f92d557fe80cda88ca155d1"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Every route member refuses bad auth, survives tunnel/client/server restart via intact transcript replay, and reports tunnel timing.",
+  "gate_id": "G23",
+  "identity_fingerprint": "6033fe442d90e798a63f5352a62e3f5af180fdde443cf45ee94a33d154ff4213",
+  "implementation_commit": "f4b82d482668b764aface45f697ecf5d54c9184d",
+  "limitations": [
+    "Tunnel TTFT includes server work. No direct-path baseline or SSH-only overhead is inferred.",
+    "Proxy environment is defense in depth, not an OS egress firewall.",
+    "Host-free runs never satisfy a real-host gate; cold transcript re-prefill is expected."
+  ],
+  "metrics": [
+    {
+      "boundary": "client through SSH tunnel",
+      "method": "monotonic_wall_clock",
+      "name": "rtxpro6000-win-a.tunnel_ttft",
+      "unit": "seconds",
+      "value": 0.1384951249929145
+    }
+  ],
+  "observed": "All member scenarios completed.",
+  "profile_id": "client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0",
+  "retry_history": [],
+  "run_id": "ff011f851c2a4a219a0bb9880f9823d9",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-11-29T07:15:52Z"
+}

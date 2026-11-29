@@ -1,0 +1,28 @@
+{
+  "evidence": [
+    {
+      "kind": "config_audit",
+      "path_or_ref": "docs/BASELINE.md",
+      "scrubbed": true,
+      "sha256": null
+    }
+  ],
+  "execution_boundary": "source",
+  "expected": "Actual branch/state/instructions and source decisions recorded; existing work preserved.",
+  "gate_id": "G00",
+  "gate_key": "baseline",
+  "gate_title": "Repository and source audit",
+  "identity_fingerprint": "df609c0d8a07b84e6e7de8096ccc59f4358b6f7e9ddb05d9144ac53c3426127f",
+  "implementation_commit": "f4b82d482668b764aface45f697ecf5d54c9184d",
+  "limitations": [
+    "Source audit, not a claim that the stock tuple is qualified."
+  ],
+  "metrics": [],
+  "observed": "Source/configuration audit at integration commit f4b82d482668b764aface45f697ecf5d54c9184d: stock Strata v0.2.23 annotated tag 3cc9d598dcf98b7e7efd3cc706d818c97fceb292 resolves to 4560d03793482ef367294cfbd86a4df8d5679e72, published 2026-11-27T18:43:32Z; releases/campaigns/v0.2.23+omp19.3.0.json freezes its asset inventory. Windows CUDA 13 component strata-engine-0.1.70-windows-x86_64-cuda-cuda13.tar.gz is pinned at 494708298 bytes, SHA-256 b8a45d1c495af4ff37fe7a1db530646214ffee80a99145aefd856f2d9cfd6757; engine 0.1.70 build ebda56cbaa19+cuda13.0 and engine-component manifest SHA-256 2354706e2df7fffc7a24293971d54da9fd8dac8871bd13e527db4de5d30e22a4 bind the stock runtime members. Component-signature verification is not claimed. OMP is stock 19.3.0 at 828ffec8b1250c7da95df78d6ce27857ae9a8df7, with pinned release binaries. Setup/server/start and explicit engine-env admissions must bind this exact stock source; no private config overrides or inherited source admissions qualify a new engine. The Control activity lease must stay inside the integration root via STRATA_RUNTIME_DIR and root-local LOCALAPPDATA. The pinned Python 3.13 lock is locks/strata-python-cp313-win_amd64-strata0.2.11.txt (SHA-256 0174631a131ad17525138ec35288107257bcfeadf64792f46a5ea1b58549363b); inherited STRATA_* variables are scrubbed. Named stock DFlash2 is required, with immutable source files and locally packed runtime inputs; no silent MTP fallback is admitted. The profile passes stock's own --draft-conf 0.5 through strata.drafting_args and the start must show it. The pair start requires separately measured and reviewed engine-0.1.70 stage order; part-1 measurement is not a qualification receipt. Model pins, setup/engine flags and floors are those of the exact committed profile profiles/win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0.json. Version A/B uses plain paired-geomean 5% bars; first-event and sub-1 ms latency ratios are reported rather than gated. PRO server-decode timings are additionally reported, not gated, because batch-slot server decode accounting includes slot admission since v0.2.12 (#5318/#5307/#4006); None while an admission drains. Client timings and prefill stay gated. Host-free dev-env evidence at f4b82d482668b764aface45f697ecf5d54c9184d passes 1511 tests, 34 skips, no failures/errors in 348.406 s, using the pinned stock frontend and OMP binary. This configuration audit and its suite do not qualify GPU behavior, authorize current/promotion, or inherit hardware receipts. Every lane needs its own real-host gates and restored-state evidence; reviewed source dispositions belong in docs/UPSTREAM.md and the pinned profiles.",
+  "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0",
+  "retry_history": [],
+  "run_id": "g00-baseline-20261129",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-11-29T19:21:22Z"
+}

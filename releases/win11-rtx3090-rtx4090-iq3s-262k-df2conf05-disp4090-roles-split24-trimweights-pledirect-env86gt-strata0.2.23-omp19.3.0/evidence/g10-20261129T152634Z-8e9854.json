@@ -1,0 +1,162 @@
+{
+  "build_info": "Strata 0.1.70",
+  "commit_available_bytes": 31277146112,
+  "commit_limit_bytes": 145695096832,
+  "deep_artifact_verification": {
+    "messages": [],
+    "ok": true,
+    "problems": 0,
+    "seconds": 174
+  },
+  "disk_free_bytes": 441939173376,
+  "doctor_failed": [
+    "ram_available",
+    "gpu_idle.1",
+    "gpu_idle.0"
+  ],
+  "doctor_ok": true,
+  "gate": "G10",
+  "gpu_qualification": {
+    "cards": [
+      {
+        "arch": "86",
+        "display_attached": false,
+        "driver_version": "621.40",
+        "exclusive": true,
+        "foreign_compute_count": 0,
+        "gpu_index": 1,
+        "gpu_model": "NVIDIA GeForce RTX 3090",
+        "graphics_client_count": 0,
+        "memory_total_mib": 24576,
+        "memory_used_mib": 22236,
+        "owned_count": 1,
+        "pci_bus_id": "00000000:65:00.0"
+      },
+      {
+        "arch": "89",
+        "display_attached": true,
+        "driver_version": "621.40",
+        "exclusive": true,
+        "foreign_compute_count": 0,
+        "gpu_index": 0,
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "graphics_client_count": 2,
+        "memory_total_mib": 24564,
+        "memory_used_mib": 22253,
+        "owned_count": 1,
+        "pci_bus_id": "00000000:17:00.0"
+      }
+    ],
+    "complete": true,
+    "gate": "G10",
+    "missing": [],
+    "profile_fingerprint": "df609c0d8a07b84e6e7de8096ccc59f4358b6f7e9ddb05d9144ac53c3426127f",
+    "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0",
+    "record_type": "gpu_qualification",
+    "runtime_identity_sha256": "3b089f8cc94fb12f3f93cdf3d2b0c2341fd3c6c0c9dc279fb300758b6d4f6807",
+    "schema_version": 1,
+    "stage_order": {
+      "complete": true,
+      "configured": [
+        1,
+        0
+      ],
+      "event": "kept_configured",
+      "staged": [
+        1,
+        0
+      ]
+    }
+  },
+  "listener_loopback_only": true,
+  "listener_owned": true,
+  "listeners": [
+    {
+      "local": "127.0.0.1:18090",
+      "owned": true
+    }
+  ],
+  "modalities": {
+    "vision": false
+  },
+  "n_ctx": 262144,
+  "pass_observed": true,
+  "pip_freeze_sha256": null,
+  "profile_fingerprint": "df609c0d8a07b84e6e7de8096ccc59f4358b6f7e9ddb05d9144ac53c3426127f",
+  "ram_available_bytes": 70251888640,
+  "ram_total_bytes": 137105162240,
+  "resource_samples": 86,
+  "resources": {
+    "complete": true,
+    "gpu_used_mib_sum_peak": 44489,
+    "gpus": [
+      {
+        "gpu_index": 1,
+        "pci_bus_id": "00000000:65:00.0",
+        "peak_gpu_used_mib": 22236,
+        "samples": 86,
+        "unavailable_samples": 0
+      },
+      {
+        "gpu_index": 0,
+        "pci_bus_id": "00000000:17:00.0",
+        "peak_gpu_used_mib": 22253,
+        "samples": 86,
+        "unavailable_samples": 0
+      }
+    ],
+    "min_available_ram_bytes": 70133448704,
+    "missing": []
+  },
+  "run_id": "g10-20261129T152634Z-8e9854",
+  "runtime_identity_sha256": "3b089f8cc94fb12f3f93cdf3d2b0c2341fd3c6c0c9dc279fb300758b6d4f6807",
+  "runtime_problems": [],
+  "runtime_ready": true,
+  "server_tree": [
+    "python.exe",
+    "conhost.exe",
+    "strata.exe",
+    "python.exe",
+    "conhost.exe"
+  ],
+  "server_tree_memory_end": [
+    {
+      "peak_private": 815104,
+      "peak_working_set": 4263936,
+      "private": 790528,
+      "process": "python.exe",
+      "working_set": 4251648
+    },
+    {
+      "peak_private": 1372160,
+      "peak_working_set": 6737920,
+      "private": 1064960,
+      "process": "conhost.exe",
+      "working_set": 6725632
+    },
+    {
+      "peak_private": 106084323328,
+      "peak_working_set": 58643353600,
+      "private": 105941237760,
+      "process": "strata.exe",
+      "working_set": 58502365184
+    },
+    {
+      "peak_private": 228388864,
+      "peak_working_set": 239329280,
+      "private": 228147200,
+      "process": "python.exe",
+      "working_set": 239214592
+    },
+    {
+      "peak_private": 1118208,
+      "peak_working_set": 6897664,
+      "private": 1089536,
+      "process": "conhost.exe",
+      "working_set": 6885376
+    }
+  ],
+  "status": "healthy",
+  "utc": "2026-11-29T15:29:31Z",
+  "wall_s": 176.8
+}

@@ -1,0 +1,44 @@
+{
+  "after": {
+    "available_ram_gib": 176.3,
+    "console_session": "the owner's console session, signed in and active as found",
+    "gpu_used_mib": 1977,
+    "ocr_tenant_state": "both containers still exited; left as found",
+    "serving": "nothing from any omp-strata root; the voice tenant's containers still exited, left as found"
+  },
+  "before": {
+    "available_ram_gib": 176.2,
+    "console_session": "the owner's console session, signed in and active",
+    "gpu_used_mib": 1977,
+    "ocr_tenant_state": "both containers already exited",
+    "serving": "nothing from any omp-strata root; the voice tenant's containers already exited"
+  },
+  "covers": [
+    "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0 (install tracer 2026-11-29 06:08-06:34Z; version A/B against the v0.2.22 DFlash2 profile 06:41-06:55Z; requalify chain 06:56-07:13Z, every gate passed)",
+    "client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0 (G23 and launch-omp smoke 07:14-07:16Z in the main chain's PRO session)"
+  ],
+  "date": "2026-11-29",
+  "host": "rtxpro6000-win-a",
+  "method": "lead census over SSH at the start and end of each host-lock window: processes from any omp-strata root or other engine, GPU memory and process types, user sessions, available RAM, OCR and voice-tenant container state; the voice tenant was already exited, so no window stopped or started it",
+  "notes": [
+    "The owner kept his console session signed in throughout; the desktop held 1,977 MiB of GPU memory, under the 4,096 MiB limit for display-attached GPUs.",
+    "The version A/B missed 3 of 90 checks, all in very short prompt reads (4-6 ms more to read 7 new tokens after a 32K cache hit; a first prompt of 61-65 tokens read in 324-345 ms on both, with B's prompts tokenized to 61-64 tokens against A's 64-65), with throughput, typical time to first token, time per token and cold prompt reading level. Owner decision 2026-11-29: \"Override the 3/90 miss: v0.2.23 PRO and Studio route become current. v0.2.22 stays as the rollback.\"",
+    "The install tracer linked and fetched the model files, installed and generated the key, and reinstalled; it started no server and used no GPU.",
+    "The route's G23 passed in the main chain's session."
+  ],
+  "schema_version": 1,
+  "strata_runtime_after": "every v0.2.23 and v0.2.22 root stopped; serving moves to v0.2.23 when the qualification lands",
+  "tenant": "the voice tenant's containers already exited and left as found (no window stopped or started them), two OCR tenant containers already exited and left as found, and the owner's signed-in console session, untouched",
+  "windows": [
+    {
+      "after_utc": "2026-11-29T06:34:13Z",
+      "before_utc": "2026-11-29T06:08:11Z",
+      "work": "v0.2.23 install tracer: link, fetch, install, key generation and reinstall; no server start"
+    },
+    {
+      "after_utc": "2026-11-29T07:16:07Z",
+      "before_utc": "2026-11-29T06:38:34Z",
+      "work": "v0.2.23 DFlash2 version A/B against v0.2.22 (missed 3 of 90), requalify chain (every gate passed; scored eval 15 of 18), Studio route G23 and launch-omp smoke"
+    }
+  ]
+}

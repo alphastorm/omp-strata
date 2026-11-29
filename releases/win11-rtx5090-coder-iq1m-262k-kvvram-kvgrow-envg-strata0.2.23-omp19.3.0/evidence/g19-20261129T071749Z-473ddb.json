@@ -1,0 +1,185 @@
+{
+  "automatic_conversation_cache": {
+    "enabled": true,
+    "mib": null,
+    "source": "engine"
+  },
+  "branch": {
+    "branch_has_nonce": true,
+    "branch_lacks_codeword": true,
+    "branch_point_found": true,
+    "branched": true,
+    "codeword_turn_stop": "stop",
+    "new_session_file": true,
+    "original_keeps_codeword": true,
+    "seed_ok": true
+  },
+  "daemon_socket_in_root": null,
+  "gate": "G19",
+  "interleave": {
+    "a2_correct": true,
+    "a3_resume_correct": true,
+    "b2_correct": true,
+    "exits": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "first_turns_concurrent": false,
+    "per_request_a": [
+      {
+        "cacheRead": 7870,
+        "input": 123,
+        "output": 42,
+        "provider": "strata-local",
+        "stop": "toolUse"
+      },
+      {
+        "cacheRead": 8034,
+        "input": 30,
+        "output": 25,
+        "provider": "strata-local",
+        "stop": "stop"
+      },
+      {
+        "cacheRead": 8088,
+        "input": 48,
+        "output": 45,
+        "provider": "strata-local",
+        "stop": "stop"
+      },
+      {
+        "cacheRead": 8180,
+        "input": 48,
+        "output": 67,
+        "provider": "strata-local",
+        "stop": "stop"
+      }
+    ],
+    "per_request_b": [
+      {
+        "cacheRead": 7870,
+        "input": 122,
+        "output": 43,
+        "provider": "strata-local",
+        "stop": "toolUse"
+      },
+      {
+        "cacheRead": 8034,
+        "input": 30,
+        "output": 56,
+        "provider": "strata-local",
+        "stop": "stop"
+      },
+      {
+        "cacheRead": 8119,
+        "input": 48,
+        "output": 55,
+        "provider": "strata-local",
+        "stop": "stop"
+      }
+    ]
+  },
+  "kept_conversation": {
+    "a2_reused_a1": true,
+    "conversation_cache": {
+      "budget_mib": 4096,
+      "bytes": 3149594500,
+      "enabled": true,
+      "evictions": 17,
+      "last_at": 1795936682.5566413,
+      "last_event": "restored",
+      "last_prompt": 20701,
+      "last_refused": "budget",
+      "last_reused": 20680,
+      "last_tokens": 20680,
+      "parked": 4,
+      "parks": 28,
+      "prompt_tokens": 9594749,
+      "refused": {
+        "budget": 4
+      },
+      "refused_total": 4,
+      "requests": 123,
+      "requests_reused": 116,
+      "restores": 6,
+      "reused_tokens": 8712260,
+      "slots": 4
+    },
+    "turns": {
+      "a1": {
+        "cached_tokens": 0,
+        "prompt_tokens": 20679,
+        "status": 200,
+        "wall_ms": 2442
+      },
+      "a2": {
+        "cached_tokens": 20680,
+        "prompt_tokens": 20701,
+        "status": 200,
+        "wall_ms": 310
+      },
+      "b1": {
+        "cached_tokens": 0,
+        "prompt_tokens": 20765,
+        "status": 200,
+        "wall_ms": 2402
+      }
+    }
+  },
+  "omp_daemon_survivors": 0,
+  "pass_observed": true,
+  "profile_fingerprint": "d1b3e326451b82ebfd34adf2fe138fe62e64a922946500215f7ebcd8b8aea388",
+  "provider_slot_daemon": {
+    "exit_after_s": null,
+    "observed": true
+  },
+  "resource_samples": 7,
+  "resources": {
+    "gpu_used_mib": 30228,
+    "min_available_ram_bytes": 8220667904
+  },
+  "run_id": "g19-20261129T071749Z-473ddb",
+  "runtime_identity_sha256": "f52b6600e5e13a554841e626a6d2d3fa2209e04c90e188c87ec9736a0155c38d",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 819200,
+      "peak_working_set": 4272128,
+      "private": 790528,
+      "process": "python.exe",
+      "working_set": 4259840
+    },
+    {
+      "peak_private": 1404928,
+      "peak_working_set": 7286784,
+      "private": 1101824,
+      "process": "conhost.exe",
+      "working_set": 7270400
+    },
+    {
+      "peak_private": 70025121792,
+      "peak_working_set": 36330209280,
+      "private": 66328006656,
+      "process": "strata.exe",
+      "working_set": 32612544512
+    },
+    {
+      "peak_private": 260255744,
+      "peak_working_set": 271732736,
+      "private": 238604288,
+      "process": "python.exe",
+      "working_set": 248344576
+    },
+    {
+      "peak_private": 1146880,
+      "peak_working_set": 7454720,
+      "private": 1105920,
+      "process": "conhost.exe",
+      "working_set": 7438336
+    }
+  ],
+  "utc": "2026-11-29T07:18:02Z",
+  "wall_s": 12.9
+}
