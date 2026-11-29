@@ -6,36 +6,37 @@ the pinned model (served model)* on Windows 11 hosts, with receipts and scrubbed
 `releases/<profile>/`. Newest figures come first; sections older than 2026-10-11 are collapsed below their
 headings as dated history.
 
-Since the [2026-11-27 qualifications](DECISION.md), stock Strata `v0.2.22` (engine `0.1.69`) with stock OMP `19.2.1` is
-current on `rtxpro6000-win-a`, `rtx5090-win-a` and the Mac Studio route, and stock Strata `v0.2.16` (engine `0.1.62`)
-with stock OMP `19.0.0` stays current on `rtx3090-win-a` because the owner kept it after the `v0.2.22` pair draft missed
-38 of 96 A/B checks (`"Keep v0.2.16 conf05 current"`; `conf05` is the pair's `--draft-conf 0.5` profile). The Mac
+Since the [2026-11-29 qualifications](DECISION.md), stock Strata `v0.2.23` (engine `0.1.70`) with stock OMP `19.3.0` is
+current on `rtxpro6000-win-a`, `rtx5090-win-a`, `rtx3090-win-a` and the Mac Studio route. Every paired version A/B (PRO,
+RTX 5090 262K, pair) missed, every gate of every main chain passed, and every promotion rests on an explicit owner
+override. The Mac
 Studio route is
-`client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1`, rolling back to the `v0.2.16` + OMP
-`19.0.0` DFlash2 route `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.16-omp19.0.0`, and the `v0.2.13`
+`client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0`, rolling back to the `v0.2.22` + OMP
+`19.2.1` DFlash2 route `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1`, and the `v0.2.13`
 `df2tuned` alternate route `client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3` (pinned to the PRO's tuned
 DFlash2 server; [ledger](../releases/client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3/qualification.json)) stays qualified under the owner's
 2026-11-27 decision `"List it again as a qualified PRO alternate"`; the `v0.2.16` tuned
 route `client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.16-omp19.0.0` stays an unqualified draft whose
 G23 never ran, and the `v0.2.12` two-pass route
 `client-rtxpro6000-262k-df2-pledirect-kvvram-envpgt-strata0.2.12-omp18.18.0` stays a draft. Per host: **rtxpro6000-win-a** (RTX PRO 6000,
-`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1`: Qwen3.8-Flash-Next IQ3_S
+`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0`: Qwen3.8-Flash-Next IQ3_S
 at 262,144 tokens, four batch slots with per-slot stock DFlash2 drafters `strata.drafting: "dflash2"` using the
 standard DFlash2 pack under `STRATA_BATCH_DF2` (each start prints `[strata] Drafting: DFlash2, one guess window per
 request slot (spare rows only)`; [batch-slot arm](UPSTREAM.md#stock-dflash2-batch-slot-arm-v0211--0157)), direct
 per-layer embedding (PLE) reads `--ple-io direct` via `strata.ple_io: "direct"`, KV in VRAM `--kv-streaming off` via
 `setup_args.kv_streaming: "off"`, stock `parallel_stack` and `gdn_stack` in `strata.engine_env` (id token `envpg`), the
-RAM conversation cache stock `v0.2.22` sizes when the config sets none (48,640 MiB in G19;
+RAM conversation cache stock sizes when the config sets none (48,384 MiB in G19;
 [UPSTREAM.md](UPSTREAM.md#stock-strata-v0222)), and `strata.undeclared_tool_calls: "call"` (stock default `text`;
-[UPSTREAM.md](UPSTREAM.md#strata-v0216-setup-and-start-path-review-engine-0162)), qualified on 2026-11-27 after the
-owner overrode its 8 of 90 version A/B misses against `v0.2.16` (`"Override: run main + Studio G23 now"`, where every
-miss was a very short prompt read: a 61-token prompt's TTFT `1.082` and prompt tokens/s `0.916`, and a repeated 32K
-prompt with 7 new tokens TTFT `1.335` and prompt time `1.488`, while 1,000-token throughput was `1.022 / 1.050 / 1.036`
-at `c1/c2/c4`) and after its complete-gate rerun at `8a3584b` passed, and rolling back to the `v0.2.16` + OMP `19.0.0`
-four-slot DFlash2 profile
-`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.16-omp19.0.0`; the `v0.2.13` four-slot DFlash2
-profile `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3` is earlier
-qualified history, and its
+[UPSTREAM.md](UPSTREAM.md#strata-v0216-setup-and-start-path-review-engine-0162)), qualified on 2026-11-29 after every
+gate passed and the owner overrode its 3 of 90 version A/B misses against `v0.2.22` (`"Override the 3/90 miss: v0.2.23
+PRO and Studio route become current. v0.2.22 stays as the rollback."`, where every miss was a very short prompt read: a
+first prompt's prefill tokens/s `0.945`, and a repeated 32K prompt with 7 new tokens prefill `0.898` and prompt time
+`1.114`, while 1,000-token throughput was `1.003 / 0.996 / 0.994` at `c1/c2/c4`), and rolling back to the `v0.2.22` +
+OMP `19.2.1` four-slot DFlash2 profile
+`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1`; the `v0.2.16` four-slot DFlash2
+profile `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.16-omp19.0.0` and the `v0.2.13` profile
+`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3` are earlier
+qualified history, and the `v0.2.13`
 tuned-pack alternate `win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3`
 (stock's tuned DFlash2 pack `qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack`, `339,694,592` bytes;
 [tuned DFlash2 pack](UPSTREAM.md#tuned-dflash2-pack-pro-arm); [ledger](../releases/win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3/qualification.json)) stays
@@ -53,22 +54,22 @@ quality-first comparison drafts `win11-rtxpro6000-iq3s-262k-df2-pledirect-kvvram
 `win11-rtxpro6000-ud-q4kxl-262k-slots4-batchmtp-pledirect-parking-strata0.2.11-omp18.16.0` (slower than the `v0.2.11`
 IQ3_S profile in every measured workload: single-request decode `0.85–0.91x`, total throughput `0.73–0.84x`), and the
 `v0.2.9` `UD-IQ4_XS` and `NVFP4-QAD` model candidates and their routes stay drafts), **rtx5090-win-a** (RTX 5090, Qwen3.8-Flash-Next Coder IQ1_M at 262,144 tokens as the
-**default** in `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.22-omp19.2.1`, pinning `--kv-streaming off`
+**default** in `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0`, pinning `--kv-streaming off`
 via `setup_args.kv_streaming: "off"`, elastic KV growth `--kv-grow` via `strata.kv_grow: true` and stock `gdn_stack` in
-`strata.engine_env` (id token `envg`), with a 34 GiB available-RAM start floor, the engine's own 4,352 MiB conversation
-cache (stock's RAM size stays under 8,192 MiB on this host, so the server adds nothing), and stock's re-pinned Coder
-model revision `bba88856f8c3c0c9e40e45f82d05e228b814ac43` (so its A/B mixes a model and an engine change), qualified on
-2026-11-27 after the owner overrode its 6 of 88 version A/B misses against `v0.2.13` (`"Override: one more window runs
-the 262K and 131K mains (production down about 1 to 1.5 h, then restored)"`, where the largest output gap p95 was
-`1.173` `[1.473, 1.082, 1.011]` and max `1.187` and the first queued request's TTFT was `1.085` and prefill `0.911`, while throughput was `w1`
-`1.092` / `w3` `1.121`) and after its complete-gate rerun at `8a3584b` passed G18 with G18L under `"Include it, with its
-one allowed G18l rerun. If G18l fails again, 262K stays on v0.2.13."`, and rolling back to the `v0.2.13` + OMP `18.18.3`
-262K profile `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.13-omp18.18.3`, while 131,072-token Coder
-`win11-rtx5090-coder-iq1m-131k-strata0.2.22-omp19.2.1` is the qualified 131K alternative rolling back to
-`win11-rtx5090-coder-iq1m-131k-strata0.2.16-omp19.0.0`: it had no A/B of its own (as
-in [`v0.2.16`](#strata-v0216-windows-2026-11-19-stock-omp-1900) and
-[`v0.2.13`](#strata-v0213-windows-2026-11-09-stock-omp-18183)), the owner's override of the same window's 262K A/B
-covered both mains, and it passed every gate; full-model `IQ3_S` 131,072-token
+`strata.engine_env` (id token `envg`), with a 34 GiB available-RAM start floor, a 4,096 MiB conversation cache in G19
+(both stock conversation-cache flag rules are unchanged from `v0.2.22`), and stock's Coder model revision
+`bba88856f8c3c0c9e40e45f82d05e228b814ac43` (unchanged from `v0.2.22`), qualified on 2026-11-29 after every gate passed
+and the owner overrode its 8 of 88 version A/B misses against `v0.2.22` (`"Override the 8/88 miss: 262K becomes current
+and 131K a qualified alternate. v0.2.22 262K stays as the rollback."`, mostly single-pair outliers: the largest output
+gap p95 was `1.108` `[0.984, 1.392, 0.993]` and max `1.119`, and a repeated 32K prompt with 7 new tokens had TTFT
+`1.291`, while throughput was `w1` `0.978` / `w3` `0.998`), and rolling back to the `v0.2.22` + OMP `19.2.1` 262K
+profile `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.22-omp19.2.1` (the `v0.2.13` 262K profile
+`win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.13-omp18.18.3` is earlier qualified history), while 131,072-token Coder
+`win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0` is the qualified 131K alternative rolling back to
+`win11-rtx5090-coder-iq1m-131k-strata0.2.22-omp19.2.1`: it had no A/B of its own (as
+in [`v0.2.22`](#strata-v0222-windows-2026-11-26-stock-omp-1921) and
+[`v0.2.16`](#strata-v0216-windows-2026-11-19-stock-omp-1900)), the owner's decision on the same window's 262K A/B
+covered it, and it passed every gate; full-model `IQ3_S` 131,072-token
 low-RAM resident `win11-rtx5090-iq3s-131k-lowram-strata0.2.13-omp18.18.3` — stock's planner pick for this host, with
 `11,616` expert slots in `22.04 GiB` VRAM and `29.77 GiB` of experts page-locked in RAM
 ([UPSTREAM.md](UPSTREAM.md#rtx-5090-low-ram-screen-planning)) — is a qualified non-current alternate while the Coder
@@ -93,7 +94,7 @@ failure kept in its published ledger, `win11-rtx5090-coder-iq1m-131k-strata0.2.1
 after failing G15 twice on 2026-11-06, and the `v0.2.9` unpinned-GDN fallback
 `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-strata0.2.9-omp18.15.0` stays an uninstalled draft), and
 **rtx3090-win-a** (RTX 4090 + RTX 3090 pair,
-`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.16-omp19.0.0`:
+`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0`:
 IQ3_S at 262,144 tokens, stock roles with RTX 4090 as Main staged last, manual layer split 24 `--layer-split 24`, stage
 dense-weight trim `--trim-stage-weights` via `strata.trim_stage_weights: true`, stock's DFlash2 drafter
 `strata.drafting: "dflash2"` (`incoai/Qwen3.8-Flash-Next-DFlash2` with the local `selq4` pack on the last-staged RTX
@@ -101,19 +102,22 @@ dense-weight trim `--trim-stage-weights` via `strata.trim_stage_weights: true`, 
 slot-step value for the pair's per-card slots, which stock cannot compute on a split, written to stock `user_args` with
 stock `write_config` (id token `df2conf05`; [UPSTREAM.md](UPSTREAM.md#reviewed-dflash2-confidence-pins)) — no batch slots,
 display on the RTX 4090, direct PLE reads `--ple-io direct`
-via `strata.ple_io: "direct"`, the engine `0.1.62` `sm_86` table `sm86_table` (8 variables; stock removed
-`STRATA_ADAPT_NOWAIT` for repeatable output), stock `gdn_stack` (id token `env86g`) and exact two-pass
+via `strata.ple_io: "direct"`, the engine `0.1.70` `sm_86` table `sm86_table` (stock's 18 variables, byte-identical to
+engine `0.1.69`), stock `gdn_stack` (id token `env86g`) and exact two-pass
 block selection `select_two_pass` (`STRATA_SELECT_TWO_PASS=1`, id token `t`) in `strata.engine_env`
-([UPSTREAM.md](UPSTREAM.md#strata-v0216-setup-and-start-path-review-engine-0162)), `strata.undeclared_tool_calls:
-"call"`, and the engine's 8,192 MiB automatic conversation
-cache — the `env86gt` id family drops `-parking` only to stay within the 120-character profile-id limit, with the same stock setup tips (including automatic conversation parking) — qualified on
-2026-11-19 under `"Override the miss and qualify it."` over its 30 of 96 version A/B misses against the `v0.2.13`
-`df2conf05` pair profile (cold prompt reads slower at every depth after engine `0.1.62` moved the `sm_86`/`sm_89` prompt
-experts from MMQ to its fused int8 kernels: prompt tokens/s `0.939` at 8K, `0.896` at 32K, `0.885` at 100K and `0.876`
-at 200K, TTFT `1.06–1.14`; [Niko1221/Strata#6308](https://github.com/Niko1221/Strata/issues/6308); decode mostly
-better, cold decode `0.994–1.065`) and passing every gate, and rolling back to the qualified `v0.2.13` + OMP `18.18.3`
+([UPSTREAM.md](UPSTREAM.md#stock-strata-v0223)), `strata.undeclared_tool_calls:
+"call"`, and the RAM conversation cache stock sizes when the config sets none (25,600 MiB in G19)
+— the `env86gt` id family drops `-parking` only to stay within the 120-character profile-id limit, with the same stock setup tips (including automatic conversation parking) — qualified on
+2026-11-29 after every gate passed under the owner's decision `"Override: run the pair's main gates now (about 25
+min), then make it current only if every gate passes"` over its 45 of 96 version A/B misses against the `v0.2.16`
+`df2conf05` pair profile (cold prompt reads slower at every depth: prompt tokens/s `0.883` at 8K, `0.870` at 32K,
+`0.867` at 100K and `0.878` at 200K, TTFT and prompt time `1.13–1.15`; the same shape as `v0.2.22`, and the two-card
+cold-prefill gap discussed in Niko1221/Strata#6583 is unchanged in engine `0.1.70`), and rolling back to the qualified
+`v0.2.16` + OMP `19.0.0` `--draft-conf 0.5` profile
+`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.16-omp19.0.0`; the `v0.2.13`
 `--draft-conf 0.5` profile
-`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.13-omp18.18.3`).
+`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.13-omp18.18.3` is earlier
+qualified history).
 On the pair, the `v0.2.22` `--draft-conf 0.5` draft
 `win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.22-omp19.2.1`
 (missed 38 of 96 checks against the `v0.2.16` profile, with cold prompt reads slower at every depth; kept off under
@@ -131,18 +135,20 @@ cache versus 8,192 MiB with PLE direct), the `v0.2.7` roles draft with PLE in RA
 (1.03 GiB Windows commit headroom versus 27.3 GiB on `v0.2.7` PLE-direct and `v0.2.3` roles, 27.8–27.9 GiB on
 `v0.2.8`, 27.74–27.77 GiB on `v0.2.9`, 27.51–27.54 GiB on `v0.2.10`, and 28.70 GiB on `v0.2.11`, at the same 135.7 GiB
 limit), and the `v0.2.7` default-split draft stays unmeasured. The
-[2026-11-26 windows section](#strata-v0222-windows-2026-11-26-stock-omp-1921) records the `v0.2.22` cold-start version
-A/B runs on the PRO, the RTX 5090 262K and the pair against each lane's current profile, the pair engine `0.1.69` stage-order and start-line measurement, the server
-qualification chains (the PRO G13 and G14 failures, the RTX 5090 262K G18 failure and the complete-gate reruns at
-`8a3584b`), the Studio route's G23 run, each `v0.2.22` release's per-gate figures and the fixes found before and during
-the windows; the [2026-11-19 windows section](#strata-v0216-windows-2026-11-19-stock-omp-1900) holds `v0.2.16` current
-evidence for the pair `df2conf05-...-env86gt`, `v0.2.16` rollback evidence for the PRO `slots4-df2`, the RTX 5090 131K
-Coder alternative and the Studio `df2` route, and the PRO tuned DFlash2 pack A/B; the
+[2026-11-29 windows section](#strata-v0223-windows-2026-11-29-stock-omp-1930) records the `v0.2.23` cold-start version
+A/B runs on the PRO, the RTX 5090 262K and the pair against each lane's current profile, the pair engine `0.1.70`
+stage-order and start-line measurement, the server qualification chains, the Studio route's G23 run, each `v0.2.23`
+release's per-gate figures, the Windows OMP `19.3.0` checks and the one fix made before the windows; the
+[2026-11-26 windows section](#strata-v0222-windows-2026-11-26-stock-omp-1921) holds `v0.2.22` rollback evidence for
+the PRO `slots4-df2`, the RTX 5090 262K `kvvram-kvgrow-envg` default and 131K Coder alternative and the Studio `df2`
+route, and the pair's unqualified `v0.2.22` draft A/B; the
+[2026-11-19 windows section](#strata-v0216-windows-2026-11-19-stock-omp-1900) holds `v0.2.16` rollback evidence for the
+pair `df2conf05-...-env86gt`, earlier qualified history on the PRO `slots4-df2`, the RTX 5090 131K Coder alternative
+and the Studio `df2` route, and the PRO tuned DFlash2 pack A/B; the
 [2026-11-09 windows section](#strata-v0213-windows-2026-11-09-stock-omp-18183) holds `v0.2.13` current evidence for the
 full-model `IQ3_S` 131K low-RAM alternate, the PRO `slots4-df2tuned` alternate and the Studio `df2tuned` alternate
-route, `v0.2.13` rollback evidence for the RTX 5090 262K `kvvram-kvgrow-envg` default
-and the pair `df2conf05-...-env86gt`, and earlier qualified history on the PRO `slots4-df2`, the
-RTX 5090 131K Coder alternative and the Studio `df2` route; the
+route, and earlier qualified history on the PRO `slots4-df2`, the RTX 5090 262K `kvvram-kvgrow-envg` default and 131K
+Coder alternative, the pair `df2conf05-...-env86gt` and the Studio `df2` route; the
 [2026-11-07 windows section](#strata-v0212-windows-2026-11-07-stock-omp-18180) holds `v0.2.12` earlier qualified
 history across all three hosts and the Studio routes; the
 [2026-11-06 quality-first comparison section](#quality-first-comparison-on-the-pro-2026-11-06-stock-strata-v0211-stock-omp-18160)
@@ -213,9 +219,10 @@ was written.
 
 | Date | Hosts | Tuple | What it establishes | Same-file anchor |
 |---|---|---|---|---|
-| 2026-11-26–27 | `rtxpro6000-win-a` (four-slot DFlash2 current), `rtx5090-win-a` (262K Coder current + 131K Coder alternative), `rtx3090-win-a` (pair `df2conf05` draft, not qualified), Mac Studio route (`df2` current) | Stock Strata `v0.2.22` (engine `0.1.69`), stock OMP `19.2.1` | **Current evidence on the PRO (`slots4-df2` rolling back to `v0.2.16` `slots4-df2`), the RTX 5090 262K `kvvram-kvgrow-envg` default (rolling back to `v0.2.13`) and 131K Coder alternative (rolling back to `v0.2.16`), and the Mac Studio `df2` route (rolling back to `v0.2.16` `df2`); the pair stays on `v0.2.16`.** Paired cold-start A/B (`A1 B1 B2 A2 A3 B3`, `A` = each lane's current profile): PRO four-slot DFlash2 misses 8 of 90 checks, all in very short prompt reads (61-token prompt TTFT `1.082` and prompt tokens/s `0.916`; repeated 32K prompt with 7 new tokens TTFT `1.335` and prompt time `1.488`; 1,000-token throughput `1.022 / 1.050 / 1.036`), overridden under `"Override: run main + Studio G23 now"`; RTX 5090 262K `envg` misses 6 of 88 (largest output gap p95 `1.173` `[1.473, 1.082, 1.011]` and max `1.187`, first queued request TTFT `1.085` and prefill `0.911`; throughput `w1` `1.092` / `w3` `1.121`), overridden under `"Override: one more window runs the 262K and 131K mains (production down about 1 to 1.5 h, then restored)"`; pair `--draft-conf 0.5` misses 38 of 96 (cold prompt reads slower at every depth, TTFT `1.14–1.16`, single 32K request `0.893`) and stays a draft under `"Keep v0.2.16 conf05 current"`. The PRO requalify fails G13 and G14 and the RTX 5090 262K requalify fails G18 (`"Include it, with its one allowed G18l rerun. If G18l fails again, 262K stays on v0.2.13."`); after a third fix round (`8a3584b`, `b46516d`) the complete-gate reruns pass, and G15 passes on every lane that ran gates. `G24` `15/18` on the PRO, `14/18` on the RTX 5090 262K, `16/18` on the 131K; Studio `df2` G23 passes (RTT `4.9–6.1 ms`, tunnel TTFT `0.141 s`). | [2026-11-26 windows](#strata-v0222-windows-2026-11-26-stock-omp-1921) |
-| 2026-11-19 | `rtxpro6000-win-a` (four-slot DFlash2 current + tuned DFlash2 draft), `rtx5090-win-a` (131K Coder alternative + 262K draft that failed G15), `rtx3090-win-a` (pair `df2conf05` current), Mac Studio routes (`df2` current + `df2tuned` draft) | Stock Strata `v0.2.16` (engine `0.1.62`), stock OMP `19.0.0` | **Current evidence for the pair `df2conf05-...-env86gt` (rolling back to `v0.2.13`); rollback evidence for the PRO `slots4-df2`, the RTX 5090 131K Coder alternative and the Mac Studio `df2` route; qualified on 2026-11-19.** Paired cold-start A/B (`A1 B1 B2 A2 A3 B3`, `A` = each lane's qualified `v0.2.13` profile): RTX 5090 262K `envg` misses 10 of 88 checks (queued-request TTFT `1.097` and prefill `0.921`, single-request largest gap p95 `1.220`; throughput `w1` `1.050` / `w3` `1.101`, repeated 32K prompt TTFT `0.292`), overridden under `"Override the miss and qualify both lanes."`; PRO four-slot DFlash2 misses 15 of 90 (four concurrent 32K requests: aggregate throughput `0.940`, TPOT p95 `1.257`, largest gap p95 `1.350`; empty-prompt prefill `0.884`; 1,000-token throughput `1.153 / 1.076 / 1.078`), overridden under `"Override the DFlash2 lane's miss: run its main + Studio G23 as the new current release."`; PRO tuned pack misses 17 of 90 (four concurrent 32K requests `0.905`, TPOT p95 `1.403`, largest gap p95 `1.537`) and is not overridden; pair `--draft-conf 0.5` misses 30 of 96 (prompt tokens/s from `0.939` at 8K to `0.876` at 200K; Niko1221/Strata#6308), overridden under `"Override the miss and qualify it."`. The RTX 5090 262K requalify fails G15 and the profile stays a draft (`"Keep v0.2.13 262K as the 5090's current release; v0.2.16 131K qualifies as an alternate"`); the PRO fails G15 once and passes a complete G15 rerun; the RTX 5090 131K and the pair pass every gate, and the pair's five extra G15 runs all pass (restart fault: Niko1221/Strata#6316). `G24` `15/18` on the PRO and RTX 5090 131K, `16/18` on the pair and the failed 262K; Studio `df2` G23 passes (RTT `4.8–5.2 ms`, tunnel TTFT `0.179 s`, `"ROUTE OK"`). | [2026-11-19 windows](#strata-v0216-windows-2026-11-19-stock-omp-1900) |
-| 2026-11-09 | `rtxpro6000-win-a` (four-slot DFlash2 current + tuned DFlash2 alternate + `df2conf055` withdrawn draft), `rtx5090-win-a` (262K Coder current + 131K Coder alternative + full-model `IQ3_S` 131K low-RAM alternate + `envgc` and `IQ3_S` 262K drafts), `rtx3090-win-a` (pair `df2conf05` current + `env86gt` and `env86gts` drafts), Mac Studio routes (`df2` current + `df2tuned` alternate) | Stock Strata `v0.2.13` (engine `0.1.59`), stock OMP `18.18.3` | **Current evidence for the full-model `IQ3_S` 131K low-RAM non-current alternate, the PRO `slots4-df2tuned` non-current alternate and the Mac Studio `df2tuned` alternate route; rollback evidence for the RTX 5090 262K `kvvram-kvgrow-envg` default and the pair `--draft-conf 0.5` `df2conf05-...-env86gt`; earlier qualified history on the PRO `slots4-df2`, the RTX 5090 131K Coder alternative and the Mac Studio `df2` route; qualified on 2026-11-09.** Paired cold-start A/B (`A1 B1 B2 A2 A3 B3`): RTX 5090 262K `envg` passes all 88 checks (`w1` `1.006`, `w3` `0.995`, per-request `1.024 / 0.975`, TTFT p50 `0.989 / 1.002`, TPOT p50 `0.975 / 1.023`, cold decode `0.986–1.018`, prefill `0.998–1.075`); RTX 5090 `STRATA_SPEC_COST=1` (`envgc`) misses 3 of 88 (`1.119` window, `1.711` / `1.771` largest-gap p95/max) and 2 of 88 in three replacement pairs (`1.197` / `1.212`, targeted cold decode `1.012 < 1.02`, not adopted); RTX 5090 `IQ3_S` 131K low-RAM screen vs `v0.2.13` Coder 131K (`11,616` expert slots in `22.04 GiB` VRAM, `29.77 GiB` page-locked in RAM) decodes at `1.046` (8K), `1.093` (32K), `1.071` (100K), `1.094` (warm 32K) and `0.763` (empty prompt) with `0.61–0.95` prefill and qualifies as a non-current alternate under `"Qualify full-model IQ3_S 131K: prune old [rtx5090-win-a] roots for disk, then run its main gates"`, while `IQ3_S` 262K is refused at first start (`"strata.kv_grow: elastic K/V line absent from this start's engine-log interval"`); PRO four-slot DFlash2 (window 8, was 6) misses 11 of 90 checks on window-8 burstiness (`1.171–1.188` inter-output p95, `w2/c1` gap p95 `1.173`, `w2/c4` TTFT p95 `1.118`, TPOT max `1.067`) and PRO tuned pack (at stock `--draft-conf 0.55`) misses 15 of 90 (`1.169–1.172` inter-output p95, `w2/c1` gap p95 `2.151`, `w2/c4` TTFT p50 `1.129`, `w2/c2` per-request `1.084`, TPOT p50 `0.928`), both qualified under `"Override the base as current, and also qualify the tuned pack as an alternate"`, while PRO `df2conf055` is withdrawn before install; pair `env86gt` misses 6 of 96 on one 32K request, pair `STRATA_QSA_SPLIT_ATTN=1` (`env86gts`) misses 2 of 96 (targeted cold decode `1.003 < 1.02`), and pair `--draft-conf 0.5` (`df2conf05`) passes all 96 plain checks (targeted cold decode `1.021 [1.020, 1.049, 0.993]`) and becomes current under `"Run the --draft-conf 0.5 main; it becomes current if every gate passes"` after `fb8740a` fixes `carry_user_args` on setup re-run. All six qualified server chains pass every gate (`G24` `16/18` on all three RTX 5090 profiles and the pair, `15/18` on both PRO profiles); Studio `df2` G23 (RTT `5.8–7.7 ms`, TTFT `0.217 s`) and `df2tuned` G23 (RTT `6.1–6.8 ms`, TTFT `0.181 s`) pass (`"ROUTE OK"`). | [2026-11-09 windows](#strata-v0213-windows-2026-11-09-stock-omp-18183) |
+| 2026-11-29 | `rtxpro6000-win-a` (four-slot DFlash2 current), `rtx5090-win-a` (262K Coder current + 131K Coder alternative), `rtx3090-win-a` (pair `df2conf05` current), Mac Studio route (`df2` current) | Stock Strata `v0.2.23` (engine `0.1.70`), stock OMP `19.3.0` | **Current evidence on the PRO (`slots4-df2` rolling back to `v0.2.22` `slots4-df2`), the RTX 5090 262K `kvvram-kvgrow-envg` default (rolling back to `v0.2.22`) and 131K Coder alternative (rolling back to `v0.2.22`), the pair `df2conf05-...-env86gt` (rolling back to `v0.2.16`) and the Mac Studio `df2` route (rolling back to `v0.2.22` `df2`); qualified on 2026-11-29.** Paired cold-start A/B (`A1 B1 B2 A2 A3 B3`, `A` = each lane's current profile): PRO four-slot DFlash2 misses 3 of 90 checks, all in very short prompt reads (a first prompt's prefill tokens/s `0.945`; repeated 32K prompt with 7 new tokens prefill `0.898` and prompt time `1.114`; 1,000-token throughput `1.003 / 0.996 / 0.994`), overridden under `"Override the 3/90 miss: v0.2.23 PRO and Studio route become current. v0.2.22 stays as the rollback."`; RTX 5090 262K `envg` misses 8 of 88, mostly single-pair outliers (largest output gap p95 `1.108` `[0.984, 1.392, 0.993]` and max `1.119`, repeated 32K prompt TTFT `1.291`; throughput `w1` `0.978` / `w3` `0.998`), overridden under `"Override the 8/88 miss: 262K becomes current and 131K a qualified alternate. v0.2.22 262K stays as the rollback."`; pair `--draft-conf 0.5` misses 45 of 96 (cold prompt tokens/s `0.883` / `0.870` / `0.867` / `0.878` at 8K / 32K / 100K / 200K, the same shape as `v0.2.22`; Niko1221/Strata#6583), overridden under `"Override: run the pair's main gates now (about 25 min), then make it current only if every gate passes"`. Every gate of every main chain passes, including G15; every window ran the `f4b82d4` tooling and no defect was found during the windows. `G24` `15/18` on the PRO and the pair, `14/18` on the RTX 5090 262K, `17/18` on the 131K; Studio `df2` G23 passes (RTT `4.96–5.58 ms`, tunnel TTFT `0.138 s`). | [2026-11-29 windows](#strata-v0223-windows-2026-11-29-stock-omp-1930) |
+| 2026-11-26–27 | `rtxpro6000-win-a` (four-slot DFlash2 current), `rtx5090-win-a` (262K Coder current + 131K Coder alternative), `rtx3090-win-a` (pair `df2conf05` draft, not qualified), Mac Studio route (`df2` current) | Stock Strata `v0.2.22` (engine `0.1.69`), stock OMP `19.2.1` | **Rollback evidence for the PRO `slots4-df2`, the RTX 5090 262K `kvvram-kvgrow-envg` default and 131K Coder alternative and the Mac Studio `df2` route; the pair's `v0.2.22` draft stays not qualified; qualified on 2026-11-27.** Paired cold-start A/B (`A1 B1 B2 A2 A3 B3`, `A` = each lane's current profile): PRO four-slot DFlash2 misses 8 of 90 checks, all in very short prompt reads (61-token prompt TTFT `1.082` and prompt tokens/s `0.916`; repeated 32K prompt with 7 new tokens TTFT `1.335` and prompt time `1.488`; 1,000-token throughput `1.022 / 1.050 / 1.036`), overridden under `"Override: run main + Studio G23 now"`; RTX 5090 262K `envg` misses 6 of 88 (largest output gap p95 `1.173` `[1.473, 1.082, 1.011]` and max `1.187`, first queued request TTFT `1.085` and prefill `0.911`; throughput `w1` `1.092` / `w3` `1.121`), overridden under `"Override: one more window runs the 262K and 131K mains (production down about 1 to 1.5 h, then restored)"`; pair `--draft-conf 0.5` misses 38 of 96 (cold prompt reads slower at every depth, TTFT `1.14–1.16`, single 32K request `0.893`) and stays a draft under `"Keep v0.2.16 conf05 current"`. The PRO requalify fails G13 and G14 and the RTX 5090 262K requalify fails G18 (`"Include it, with its one allowed G18l rerun. If G18l fails again, 262K stays on v0.2.13."`); after a third fix round (`8a3584b`, `b46516d`) the complete-gate reruns pass, and G15 passes on every lane that ran gates. `G24` `15/18` on the PRO, `14/18` on the RTX 5090 262K, `16/18` on the 131K; Studio `df2` G23 passes (RTT `4.9–6.1 ms`, tunnel TTFT `0.141 s`). | [2026-11-26 windows](#strata-v0222-windows-2026-11-26-stock-omp-1921) |
+| 2026-11-19 | `rtxpro6000-win-a` (four-slot DFlash2 current + tuned DFlash2 draft), `rtx5090-win-a` (131K Coder alternative + 262K draft that failed G15), `rtx3090-win-a` (pair `df2conf05` current), Mac Studio routes (`df2` current + `df2tuned` draft) | Stock Strata `v0.2.16` (engine `0.1.62`), stock OMP `19.0.0` | **Rollback evidence for the pair `df2conf05-...-env86gt`; earlier qualified history on the PRO `slots4-df2`, the RTX 5090 131K Coder alternative and the Mac Studio `df2` route; qualified on 2026-11-19.** Paired cold-start A/B (`A1 B1 B2 A2 A3 B3`, `A` = each lane's qualified `v0.2.13` profile): RTX 5090 262K `envg` misses 10 of 88 checks (queued-request TTFT `1.097` and prefill `0.921`, single-request largest gap p95 `1.220`; throughput `w1` `1.050` / `w3` `1.101`, repeated 32K prompt TTFT `0.292`), overridden under `"Override the miss and qualify both lanes."`; PRO four-slot DFlash2 misses 15 of 90 (four concurrent 32K requests: aggregate throughput `0.940`, TPOT p95 `1.257`, largest gap p95 `1.350`; empty-prompt prefill `0.884`; 1,000-token throughput `1.153 / 1.076 / 1.078`), overridden under `"Override the DFlash2 lane's miss: run its main + Studio G23 as the new current release."`; PRO tuned pack misses 17 of 90 (four concurrent 32K requests `0.905`, TPOT p95 `1.403`, largest gap p95 `1.537`) and is not overridden; pair `--draft-conf 0.5` misses 30 of 96 (prompt tokens/s from `0.939` at 8K to `0.876` at 200K; Niko1221/Strata#6308), overridden under `"Override the miss and qualify it."`. The RTX 5090 262K requalify fails G15 and the profile stays a draft (`"Keep v0.2.13 262K as the 5090's current release; v0.2.16 131K qualifies as an alternate"`); the PRO fails G15 once and passes a complete G15 rerun; the RTX 5090 131K and the pair pass every gate, and the pair's five extra G15 runs all pass (restart fault: Niko1221/Strata#6316). `G24` `15/18` on the PRO and RTX 5090 131K, `16/18` on the pair and the failed 262K; Studio `df2` G23 passes (RTT `4.8–5.2 ms`, tunnel TTFT `0.179 s`, `"ROUTE OK"`). | [2026-11-19 windows](#strata-v0216-windows-2026-11-19-stock-omp-1900) |
+| 2026-11-09 | `rtxpro6000-win-a` (four-slot DFlash2 current + tuned DFlash2 alternate + `df2conf055` withdrawn draft), `rtx5090-win-a` (262K Coder current + 131K Coder alternative + full-model `IQ3_S` 131K low-RAM alternate + `envgc` and `IQ3_S` 262K drafts), `rtx3090-win-a` (pair `df2conf05` current + `env86gt` and `env86gts` drafts), Mac Studio routes (`df2` current + `df2tuned` alternate) | Stock Strata `v0.2.13` (engine `0.1.59`), stock OMP `18.18.3` | **Current evidence for the full-model `IQ3_S` 131K low-RAM non-current alternate, the PRO `slots4-df2tuned` non-current alternate and the Mac Studio `df2tuned` alternate route; earlier qualified history on the PRO `slots4-df2`, the RTX 5090 262K `kvvram-kvgrow-envg` default and 131K Coder alternative, the pair `--draft-conf 0.5` `df2conf05-...-env86gt` and the Mac Studio `df2` route; qualified on 2026-11-09.** Paired cold-start A/B (`A1 B1 B2 A2 A3 B3`): RTX 5090 262K `envg` passes all 88 checks (`w1` `1.006`, `w3` `0.995`, per-request `1.024 / 0.975`, TTFT p50 `0.989 / 1.002`, TPOT p50 `0.975 / 1.023`, cold decode `0.986–1.018`, prefill `0.998–1.075`); RTX 5090 `STRATA_SPEC_COST=1` (`envgc`) misses 3 of 88 (`1.119` window, `1.711` / `1.771` largest-gap p95/max) and 2 of 88 in three replacement pairs (`1.197` / `1.212`, targeted cold decode `1.012 < 1.02`, not adopted); RTX 5090 `IQ3_S` 131K low-RAM screen vs `v0.2.13` Coder 131K (`11,616` expert slots in `22.04 GiB` VRAM, `29.77 GiB` page-locked in RAM) decodes at `1.046` (8K), `1.093` (32K), `1.071` (100K), `1.094` (warm 32K) and `0.763` (empty prompt) with `0.61–0.95` prefill and qualifies as a non-current alternate under `"Qualify full-model IQ3_S 131K: prune old [rtx5090-win-a] roots for disk, then run its main gates"`, while `IQ3_S` 262K is refused at first start (`"strata.kv_grow: elastic K/V line absent from this start's engine-log interval"`); PRO four-slot DFlash2 (window 8, was 6) misses 11 of 90 checks on window-8 burstiness (`1.171–1.188` inter-output p95, `w2/c1` gap p95 `1.173`, `w2/c4` TTFT p95 `1.118`, TPOT max `1.067`) and PRO tuned pack (at stock `--draft-conf 0.55`) misses 15 of 90 (`1.169–1.172` inter-output p95, `w2/c1` gap p95 `2.151`, `w2/c4` TTFT p50 `1.129`, `w2/c2` per-request `1.084`, TPOT p50 `0.928`), both qualified under `"Override the base as current, and also qualify the tuned pack as an alternate"`, while PRO `df2conf055` is withdrawn before install; pair `env86gt` misses 6 of 96 on one 32K request, pair `STRATA_QSA_SPLIT_ATTN=1` (`env86gts`) misses 2 of 96 (targeted cold decode `1.003 < 1.02`), and pair `--draft-conf 0.5` (`df2conf05`) passes all 96 plain checks (targeted cold decode `1.021 [1.020, 1.049, 0.993]`) and becomes current under `"Run the --draft-conf 0.5 main; it becomes current if every gate passes"` after `fb8740a` fixes `carry_user_args` on setup re-run. All six qualified server chains pass every gate (`G24` `16/18` on all three RTX 5090 profiles and the pair, `15/18` on both PRO profiles); Studio `df2` G23 (RTT `5.8–7.7 ms`, TTFT `0.217 s`) and `df2tuned` G23 (RTT `6.1–6.8 ms`, TTFT `0.181 s`) pass (`"ROUTE OK"`). | [2026-11-09 windows](#strata-v0213-windows-2026-11-09-stock-omp-18183) |
 | 2026-11-07–08 | `rtxpro6000-win-a` (four-slot DFlash2 current + tuned DFlash2 alternate + two-pass draft), `rtx5090-win-a` (262K current + 131K alternative + two-pass draft), `rtx3090-win-a` (pair two-pass current + standard DFlash2 rollback + W4A8 draft), Mac Studio routes (`df2` current + `df2tuned` alternate + `envpgt` draft) | Stock Strata `v0.2.12` (engine `0.1.58`), stock OMP `18.18.0` | **Earlier qualified history across all three hosts and the Mac Studio routes (PRO `slots4-df2` and `slots4-df2tuned`, RTX 5090 262K `kvvram-kvgrow-envg` default and 131K alternative, pair `df2-...-env86gt` and `df2-...-env86g-parking`, Mac Studio `df2` and `df2tuned`); qualified on 2026-11-07–08.** Paired cold-start A/B (`A1 B1 B2 A2 A3 B3`): PRO `v0.2.12` vs `v0.2.11` misses 1 of 90 checks (`w2` two-request max TPOT `1.057 [0.978, 0.976, 1.239]`; owner override `"Override: main + G23 after tuned arm"`); RTX 5090 262K passes all 88 checks (throughput `1.000 / 0.997`, TTFT p50 `1.005 / 1.001`, decode `0.980–1.012`, prefill `0.983–1.063`); pair `v0.2.12` vs `v0.2.11` misses 7 of 88 checks (cold 8K decode `0.943 [0.967, 0.917, 0.947]`, queued depth-0 decode `0.937 [0.929, 0.935, 0.946]`, server decode times `1.060` and `1.068`, and 32K/depth-0 gap metrics `1.050–1.052`; owner override `"Override: main, then the arms"`); PRO tuned pack misses 6 of 90 against `v0.2.11` and 3 of 90 against `v0.2.12` (slower at one request `0.942 [0.936, 0.935, 0.955]`, faster at two `1.165 [1.023, 1.230, 1.258]`; qualified as alternate under `"Override: qualify tuned as alternate"`); `STRATA_SELECT_TWO_PASS=1` is adopted on the pair (passes all 96 checks, 200K cold TTFT `0.976 [0.981, 0.977, 0.970]`) and not adopted on the PRO (misses 3 of 96, `"Keep the base"`) or RTX 5090 (passes 96 A/B checks, 200K cold TTFT `0.971 [0.969, 0.971, 0.974]`, fails G18, `"Keep envg current"`); pair `STRATA_IQ4_W4A8=2` is not adopted (cold-TTFT geomean `1.000`, 32K decode `0.917 [0.926, 0.932, 0.894]`). All six qualified server ledgers have 21 pass and 3 not applicable, with G24 15/18 on each (17/18 on the failed RTX 5090 two-pass draft); Studio `df2` G23 (RTT `5.9–7.4 ms`, TTFT `0.247 s`) and `df2tuned` G23 (RTT `12.1–16.1 ms`, TTFT `0.317 s`) pass. | [2026-11-07 windows](#strata-v0212-windows-2026-11-07-stock-omp-18180) |
 | 2026-11-06–07 | `rtxpro6000-win-a` (four-slot `IQ3_S` DFlash2 incumbent + one-slot `IQ3_S`, one-slot `UD-Q5_K_XL` and six-expert `DeepSeek V4.1-Flash IQ2_XS` drafts) | Stock Strata `v0.2.11` (Qwen engine `0.1.57`, `strata-dsv41` `0.1.57`), stock OMP `18.16.0` | **Comparison-only quality-first evaluation (no gate or ledger changes; current PRO four-slot `IQ3_S` DFlash2 profile and Studio route unchanged and re-verified at `f9f9680`, owner decisions 2026-11-07 `"Skip second trials"`, `"We don't need to artificially restrict it to 1 session, C=4 is fine."` and, stopping the DeepSeek trial, `"Let's be pragmatic: Yes, it's safe to stop now."`).** Screens (`install, keygen, start, g10, tracer, [g14, g14q,] perf, stop`, 3/3 typed-tool tracers each): one-slot `IQ3_S` starts in `71 s` (`404.4 tok/s` decode and `8,610 tok/s` prefill at 32K, TTFT `3.86 s` / `11.56 s` at 32K / 100K, `99.42 GiB` commit headroom); one-slot `UD-Q5_K_XL` starts in `85.7 s` (`296.7 tok/s` decode, `7,712 tok/s` prefill, TTFT `4.29 s` / `12.83 s`, `22,209 / 24,576` experts in `82.80 GiB` VRAM at `98.4–99.9%` hit rate, `17.12 GiB` commit headroom); six-expert `DeepSeek IQ2_XS` starts in `54.8 s` (`45.7 tok/s` decode, `2,655 tok/s` prefill, TTFT `12.4 s` / `32.4 s`, `9,344 / 15,360` experts in `91.05 GB` VRAM and `6,016` copied into `58.4 GB` RAM, DSpark declined under `auto`, `52.70 GiB` commit headroom). On 22 private tasks (16 hard + 6 base, one attempt per arm via `scripts/eval_taskset.py`, `+3` paired-net replacement bar), the incumbent passed `21/22` (`215.4 s` median, `5,498.6 s` total, 1 critical mid-run empty reply on a passing task, capping any candidate's paired net at `+1`), one-slot `UD-Q5_K_XL` passed `20/22` (`278.9 s` median, `6,437.9 s` total, paired net `-1`, `p = 1.0`, wall ratio `1.26`), and `DeepSeek IQ2_XS` passed `5/7` before the owner stopped its trial after `7` of `22` tasks (paired net `-2` over those `7`, `p = 0.5`, wall ratio `3.9`; best reachable net `-1`). Four long-session reconnect runs on the incumbent (`L64` `64,341` to `LC` `219,899` compacting `222,486 -> 25,396`) passed all recalls and final edits. | [2026-11-06 quality-first comparison](#quality-first-comparison-on-the-pro-2026-11-06-stock-strata-v0211-stock-omp-18160) |
 | 2026-11-06 | `rtxpro6000-win-a` (four-slot DFlash2 current + batch-MTP rollback + `UD-Q4_K_XL` screen), `rtx5090-win-a` (262K current; 131K unqualified after 2x G15 fail), `rtx3090-win-a` (pair DFlash2 current), Mac Studio routes (`df2` current + `batchmtp` rollback) | Stock Strata `v0.2.11` (engine `0.1.57`), stock OMP `18.16.0` | **Earlier qualified history on the PRO (`slots4-df2` and `slots4-batchmtp`), RTX 5090 262K default (`kvvram-kvgrow-envg`), pair (`df2-...-env86g`) and Mac Studio routes (`df2` and `batchmtp`); qualified by the owner on 2026-11-06 (`01b4d9b`, CI matrix `69de6d2`), while the RTX 5090 131K alternative stayed on `v0.2.10` at the time after failing G15 twice on `v0.2.11`.** Paired cold-start version A/B against `v0.2.10` (`A1 B1 B2 A2 A3 B3`, `B` = `v0.2.11` over `A` = `v0.2.10`): PRO batch-MTP passes 97/100 (`w2` aggregate `0.983–0.998`, `w3` `1.011`, decode `0.975–1.011`; misses 3/100 on `w2/c2` `per_req_tps_p50` `0.923`, `tpot_p50` `1.070` and `max_gap_p50` `1.232` from an A3 baseline outlier); PRO four-slot DFlash2 vs `v0.2.11` batch-MTP delivers `+20–26%` single-request decode (`1.201` at 0, `1.258` at 8K, `1.203` at 32K, `1.142` at 100K, `1.216` on warm 32K) and `w3` `0.995` while missing 35/100 on `w2` `c=2/c=4` short-request throughput/latency and output-burst inter-token/inter-event gaps; comparison-only PRO `UD-Q4_K_XL` screen (`strata_kq.dll`, `STRATA_MMQ_KQ=1`) is slower than `v0.2.11` IQ3_S in every measured workload (single-request decode `0.848–0.915`, prefill `0.789–0.855`, TTFT `1.168–1.267`, `w2/w3` aggregate throughput `0.731–0.844`); RTX 5090 262K passes 77/88 (`w1` `1.011`, decode `0.965–1.008`, prefill `0.988–1.138`, 100K TTFT `0.969`; misses 11/88 on `w3` 32K single-request `agg_tps` `0.917`, TTFT `1.097`, TPOT `1.051` from engine `0.1.57`'s 32,768-token bare-auto chunk ceiling vs `0.1.56`'s `prompt chunk auto: 8192`); pair DFlash2 passes 84/88 (`w1` `1.008`, `w3` `0.999`, decode `0.966–1.022`, prefill `0.988–1.062`; misses 4/88 on burstiness only: `w1` `max_gap_p50/p95/max` `1.125–1.126` and depth-0 inter-event p95 `1.096`). All four qualified `v0.2.11` server ledgers have 21 pass and 3 not applicable; G24 scored 15/18 on PRO `df2` (pilot 5/6, 627.3 s; initial G15 failure retained beside passing `b812df9` rerun), 16/18 on PRO `batchmtp` (pilot 5/6, 549.4 s), 17/18 on RTX 5090 262K (pilot 6/6, 843.1 s) and 15/18 on pair `df2` (pilot 5/6, 896.4 s; initial G13 forced-compaction failure retained beside passing `611c342` rerun); Studio `df2` G23 pass (`b812df9`, RTT 6.0–10.1 ms, TTFT 0.270 s) and `batchmtp` G23 pass (`9c6318b`, RTT 5.3–6.5 ms, TTFT 0.174 s). | [2026-11-06 windows](#strata-v0211-windows-2026-11-06-stock-omp-18160) |
@@ -250,6 +257,160 @@ was written.
 | 2026-10-01 | `rtx3090-win-a` (64 GiB), `rtx4090-win-a` (32 GiB low-RAM) | Stock Strata `v0.1.31`, stock OMP `18.4.8` | **Unqualified historical rollback installations (draft ledgers; OMP `18.4.8` failed G04).** First 24 GB host measurements (Coder IQ1_M G24 17/18 on RTX 3090, 15/18 on RTX 4090 with 0.37 GB minimum RAM during G15 restarts), plus [exploratory RTX 3090 64 GiB IQ3_S run](#exploratory-the-original-model-iq3_s-on-the-rtx-3090-64-gib) (0.72 GB commit spare, G24 15/18, tool-loop 0/3 failing on exact-money precision `12345678901234567890123456790000` vs `12345678901234567890123456789012`). | [2026-10-01 third tuple](#third-tuple-on-24-gb-hosts-2026-10-01-stock-strata-v0131-stock-omp-1848) |
 | 2026-10-01 | `rtx5090-win-a` | Stock Strata `v0.1.30`, stock OMP `18.4.6` | **Unqualified historical candidate (rollback installation).** Second RTX 5090 candidate (G24 scored 15/18, pilot 5/6, tool-loop 0/3; second-root G26 install), plus the 2026-10-10 Issue #3 evidence reconciliation (`test_cross_account_dedup_voids_and_exact_signed_money` named in all four `tool-loop` failures; original Coder causal mechanism unproved without per-attempt `result.json` and `candidate.patch`). | [2026-10-01 Candidate 2](#candidate-2-2026-10-01-stock-strata-v0130-stock-omp-1846) |
 | 2026-09-30 | `rtx5090-win-a` | Stock Strata `v0.1.27`, stock OMP `18.4.0` | **Unqualified historical candidate (rollback installation).** Original `rtx5090-win-a` hardware baseline and measurement-boundary definitions (`wall`, `server`, `sampler`, process-cold/file-cache-warm); 1,024-token OMP window margin (`130,048` vs `131,072`); ETW egress guard (`244` non-loopback events unguarded vs `0` of `3,711` guarded); G24 scored 16/18 (pilot 5/6); G26 clean install in a new root. | [2026-09-30 Candidate 1](#candidate-1-2026-09-30-stock-strata-v0127-stock-omp-1840) |
+
+## Strata v0.2.23 windows (2026-11-29): stock OMP 19.3.0
+
+This section records the `2026-11-29` host measurements (all times UTC) for stock Strata `v0.2.23` (annotated tag
+object `3cc9d598dcf98b7e7efd3cc706d818c97fceb292`, commit `4560d03793482ef367294cfbd86a4df8d5679e72`, published
+`2026-11-27T18:43:32Z`, app `0.2.23`, Control and the Windows and Mac `strata-engine` `0.1.70`; Windows CUDA 13 engine
+component `0.1.70`, build `ebda56cbaa19+cuda13.0`, archive `strata-engine-0.1.70-windows-x86_64-cuda-cuda13.tar.gz`,
+`494,708,298` bytes, whose build commit does not resolve in the public upstream, so the source review is not a
+source-to-binary attestation and native startup observations remain required) with stock OMP `19.3.0` (tag `v19.3.0` on
+commit `828ffec8b1250c7da95df78d6ce27857ae9a8df7`, published `2026-11-29T00:31:19Z`; `windows-x64` binary `267,431,936`
+bytes, `darwin-arm64` binary `238,214,448` bytes) across `rtxpro6000-win-a`, `rtx5090-win-a`, `rtx3090-win-a` and the Mac
+Studio route (`mac-studio-client`). Both were still the newest stable releases at `2026-11-29 08:01Z`. Four `v0.2.23`
+server profiles and one `v0.2.23` Mac Studio route are qualified: on `rtxpro6000-win-a`,
+`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0` is current
+(`tests/candidate.py` `CURRENT`), rolling back to the `v0.2.22` four-slot DFlash2 profile
+`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1`, with the `v0.2.13` tuned-pack profile
+`win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3` still its qualified non-current
+alternate; on `rtx5090-win-a`, `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0` is the current 262K default,
+rolling back to `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.22-omp19.2.1`, and
+`win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0` is the qualified 131K Coder alternative, rolling back to
+`win11-rtx5090-coder-iq1m-131k-strata0.2.22-omp19.2.1`, while the full-model `IQ3_S` 131K low-RAM alternate
+`win11-rtx5090-iq3s-131k-lowram-strata0.2.13-omp18.18.3` keeps its role; on `rtx3090-win-a` (RTX 4090 + RTX 3090),
+`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0` is current,
+rolling back to the `v0.2.16` `--draft-conf 0.5` profile
+`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.16-omp19.0.0`, and the `v0.2.22` draft
+`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.22-omp19.2.1` stays unqualified; and on
+`mac-studio-client`, `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0` is current, rolling back to the
+`v0.2.22` route `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1`, with the `v0.2.13` `df2tuned` route
+`client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3` still the qualified alternate route. The campaign
+`releases/campaigns/v0.2.23+omp19.3.0.json` records every row (PRO, Studio route, RTX 5090 262K and 131K, pair) as
+qualified and the campaign complete in the qualification commit `68a0a52` (runs and receipts published in `a8707cb`);
+`3b3c22c` sets the CI matrix to these currents, rollbacks and alternates.
+
+- **Owner decisions and host state (2026-11-29):**
+  - Under the owner rule, a profile becomes current only if every real-host gate passes and no paired metric is more than
+    5% worse; overrides are explicit owner decisions, quoted verbatim ([decision](DECISION.md)). Every gate of every
+    main chain passed, including restart recall (`G15`); every paired version A/B (PRO, RTX 5090 262K, pair) missed, so
+    every promotion rests on an owner override. A decision made before the windows (`2026-11-29 06:11Z`) set what a
+    paired version miss would do: the PRO window would still run its main chain and the Studio route's G23, and the RTX
+    5090 window both main chains, under the same host lock or fleet custody (one window per host); the miss would stay
+    the record, and promotion would still need the owner's override. That decision did not cover the pair.
+    - **PRO (`rtxpro6000-win-a`, host lock; the owner kept his console session signed in; the voice tenant's containers
+      were already exited and stayed as found; nothing from omp-strata serves there between windows):**
+      `"Override the 3/90 miss: v0.2.23 PRO and Studio route become current. v0.2.22 stays as the rollback."` after the
+      four-slot DFlash2 `v0.2.23` vs `v0.2.22` A/B missed 3 of 90 checks, all in very short prompt reads. The requalify
+      chain passed every gate, and the Studio route's G23 passed.
+    - **RTX 5090 (`rtx5090-win-a`, one fleet-custody window, production NInfer down `06:38–07:57Z`, with full
+      restoration: a new `"WSL integration ... provisioned"` line at `07:55:43Z`, fleet return to Fleet/unreserved
+      generation 13, production health `200` at `07:56:57Z`, lane healthy at `07:57:29Z`; no session before or
+      after):** `"Override the 8/88 miss: 262K becomes current and 131K a qualified alternate. v0.2.22 262K stays as the
+      rollback."` after the 262K `envg` `v0.2.23` vs `v0.2.22` A/B missed 8 of 88 checks, mostly single-pair outliers.
+      Both requalify chains, 262K and 131K, passed every gate.
+    - **Pair (`rtx3090-win-a`, RTX 4090 + RTX 3090, host lock; no session):** `"Override: run the pair's main gates now
+      (about 25 min), then make it current only if every gate passes"` after the `--draft-conf 0.5` `v0.2.23` vs
+      `v0.2.16` A/B missed 45 of 96 checks. The requalify chain under that override passed every gate, so the `v0.2.23`
+      pair profile became current, with the `v0.2.16` `--draft-conf 0.5` profile as its rollback, despite the recorded
+      45-of-96 cold-prefill miss.
+
+### Paired cold-start version A/B (`v0.2.23` vs each lane's current) and the pair's engine `0.1.70` stage order
+
+Observed on `2026-11-29` (UTC): ratios are `B / A` geometric means over three interleaved pairs (`A1 B1 B2 A2 A3 B3`,
+cold starts), with `A` = each lane's current profile (`v0.2.22` on the PRO and the RTX 5090 262K, `v0.2.16` on the
+pair). Two-value `a / b` ratios on the RTX 5090 report `w1` and `w3` as defined in the `v0.2.13` section below; PRO
+three-value ratios report `c1/c2/c4`:
+
+| Comparison (`B` over `A`) | Verdict & checks | Notable passes / ratios (`B/A`) | Misses (`B/A`) | Disposition |
+|---|---|---|---|---|
+| **PRO four-slot DFlash2 (`v0.2.23` vs `v0.2.22`)**<br>`B`: `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0`<br>`A`: `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1` | **MISS 3 of 90**<br>(owner override) | 1,000-token throughput `1.003 / 0.996 / 0.994` (`c1/c2/c4`); four concurrent 32K requests `1.006`; per-request rate `0.999–1.016`, TTFT p50 `0.986–1.022`, TPOT p50 `0.985–1.001`; cold prefill 8K / 32K / 100K `0.997 / 0.999 / 0.998`; request wall `0.992–1.024` | All in very short prompt reads: a first prompt's prefill tokens/s **`0.945`** `[0.937, 0.993, 0.905]` (`A` read 65/64/65 tokens in 328/324/327 ms, `B` 61/64/62 tokens in 328/327/345 ms); a repeated 32K prompt with 7 new tokens prefill **`0.898`** and prompt time **`1.114`** (37–43 ms -> 43–47 ms) | Window `2026-11-29 06:41–06:55Z`. Qualified as PRO **current** under `"Override the 3/90 miss: v0.2.23 PRO and Studio route become current. v0.2.22 stays as the rollback."` after every gate passed (`v0.2.22` four-slot DFlash2 is rollback); its Studio route `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0` also becomes current |
+| **RTX 5090 262K `envg` (`v0.2.23` vs `v0.2.22`)**<br>`B`: `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0`<br>`A`: `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.22-omp19.2.1` | **MISS 8 of 88**<br>(owner override) | Throughput `w1` `0.978` / `w3` `0.998`, per-request `0.974 / 1.006`, TTFT p50 `1.006 / 1.004`, TPOT p50 `1.026 / 0.994`; cold prefill 8K / 32K / 100K `1.001 / 1.000 / 0.999`; request walls `0.98–1.02` | Mostly single-pair outliers: largest output gap p95 **`1.108`** `[0.984, 1.392, 0.993]` and max **`1.119`** `[0.984, 1.436, 0.992]`; the second queued request's prefill **`0.927`** `[0.848, 0.938, 1.000]`; a first prompt's prefill **`0.949`** (`A` 63/62/64 tokens in 316/317/319 ms, `B` 66/60/59 tokens in 346/316/319 ms); a repeated 32K prompt with 7 new tokens TTFT **`1.291`** `[1.526, 1.298, 1.085]`, prefill **`0.899`** and prompt time **`1.112`** (`A` 37/37/38 ms, `B` 50/39/38 ms) | Window `06:57–07:08Z`. Overridden under `"Override the 8/88 miss: 262K becomes current and 131K a qualified alternate. v0.2.22 262K stays as the rollback."`; after every gate passed it is the RTX 5090 **current** (`v0.2.22` 262K is rollback). 131K Coder `win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0` follows this window without a separate A/B and qualifies as the 131K alternative (`v0.2.22` 131K rollback) |
+| **Pair `--draft-conf 0.5` (`v0.2.23` vs `v0.2.16`)**<br>`B`: `win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0`<br>`A`: `win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.16-omp19.0.0` | **MISS 45 of 96**<br>(owner override) | Single-request throughput `0.974`, per-request `0.96–0.97`, TTFT p50 `0.871`, TPOT p50 `1.03–1.04`; repeated prompts prefill `1.019`, wall `1.023` | Cold prompt reads slower at every depth: prompt tokens/s **`0.883`** (8K), **`0.870`** (32K), **`0.867`** (100K), **`0.878`** (200K); TTFT and prompt time **`1.13–1.15`**; request wall **`1.11–1.14`**; decode right after a short prompt **`0.878`** (8K `0.949`); a single 32K request **`0.892`** (TTFT `1.127`). The same shape as `v0.2.22` (`0.873 / 0.872 / 0.865 / 0.876`): the two-card cold-prefill gap discussed in Niko1221/Strata#6583 is unchanged in engine `0.1.70` | Window `06:38–07:07Z`. Overridden under `"Override: run the pair's main gates now (about 25 min), then make it current only if every gate passes"`; after every gate passed it is the pair **current** (`v0.2.16` `--draft-conf 0.5` is rollback) |
+
+- **PRO install tracer and first engine `0.1.70` start:** the install tracer on `rtxpro6000-win-a` (`2026-11-29
+  06:08–06:34Z`) ran link, fetch, install, key generation and reinstall, with no server start. The first engine `0.1.70`
+  start (install chain) showed the DFlash2 drafter on with 4 slot drafters, conversation cache 48,384 MiB of 192 GiB,
+  `OMP_NUM_THREADS` 15 from the pool workers, tail skip at the stock default 0 and prompt kernels from 1,024-token
+  chunks.
+- **RTX 5090 install chains:** 262K `06:41–06:47Z`, 131K `06:50–06:56Z` (link, fetch, install, key, start, probe, stop).
+- **Engine `0.1.70` stage order and start lines on the pair:** measured first on `rtx3090-win-a` (`2026-11-29
+  06:30–06:36Z`): the configured order is kept, CUDA0 (RTX 3090) layers 0-23 with an 18.73 GiB expert cache and CUDA1
+  (RTX 4090) 24-47 with 17.14 GiB, 77% of the experts resident, DFlash2 alone with `--draft-conf 0.5` and the default
+  draft vocabulary, conversation cache 25,344 MiB of 128 GiB, tail skip at the stock default 0, the split's CPU prefill
+  share armed, fused prompt kernels from 3,072-token chunks: all identical to `v0.2.22`.
+
+### Server qualification chains and Studio route G23 (2026-11-29)
+
+Each requalify run exits `1` when any coding-evaluator attempt fails; gate verdicts are separate. OMP `19.3.0`'s fixed
+context grew to 7,228 tokens on macOS, so `G13` and `G18` force compaction at 12,000 tokens and `G17` reserves 8,346
+tokens of overhead ([UPSTREAM.md](UPSTREAM.md#stock-omp-1930-surface)); on Windows it measured 7,188 tokens (below).
+Stock's `async.printWake: true` (print waits for its own background jobs) is accepted, so `G24`, pilot and quickstart
+figures are reported, not like-for-like with `19.2.1`.
+
+| Host or route | Profile id & role | Gate outcomes | `G24` `synthetic-1` / `G23` route details |
+|---|---|---|---|
+| `rtxpro6000-win-a`<br>(RTX PRO 6000) | `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0`<br>(**current**; rollback `v0.2.22` four-slot DFlash2) | Requalify (`2026-11-29 06:56–07:13Z`): `G10`, the tracer, `G12`, `G13`, `G14`, `G14q`, `G15`, `G16`–`G20`, `G26` (quickstart) and `G21` pass | Scored **15/18** (`tool-loop` failed all three attempts; no protocol errors, timeouts or compactions); pilot 5/6 |
+| `rtx5090-win-a`<br>(RTX 5090 262K) | `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0`<br>(**current**; rollback `v0.2.22` 262K) | Requalify (`07:10–07:30Z`): every gate passes (`G10`–`G21`, `G26`, `G18` with `G18L`) | Scored **14/18** (`tool-loop` 0/3, `multifile-regression` 2/3); pilot 6/6 |
+| `rtx5090-win-a`<br>(RTX 5090 131K Coder **alternative**) | `win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0`<br>(**qualified 131K alternative**; rollback `v0.2.22` 131K) | Requalify (`07:32–07:53Z`): every gate passes. Follows the 262K A/B without a separate A/B | Scored **17/18** (`tool-loop` 2/3); pilot 4/6 |
+| `rtx3090-win-a`<br>(RTX 4090 + RTX 3090 pair) | `win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0`<br>(**current** under the owner's override; rollback `v0.2.16` `--draft-conf 0.5`) | Requalify under the override (`15:24–16:06Z`; no session before or after): every gate passes (`G10`, the tracer, `G12`, `G13`, `G14`, `G14q`, `G15`, `G16`–`G20` with `G18L`, `G26` and `G21`) | Scored **15/18** (`tool-loop` 0/3; no protocol errors, timeouts or compactions); pilot 5/6 |
+| `mac-studio-client` -> `rtxpro6000-win-a` | `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0`<br>(**current** Studio route; rollback `v0.2.22` route) | `G23: pass` (`2026-11-29 07:14–07:16Z`); launch-omp smoke rc `0` | Missing key refused before launch; wrong key HTTP `401`; health RTT `4.96–5.58 ms`; tunnel TTFT `0.138 s`; a tunnel drop failed the turn in flight; server and client restart recall; resume `0.63 s` (tunnel) / `0.52 s` (client) / `1.12 s` (server); the provider-slot worker exited `3.195 s` after the client |
+
+### Per-gate figures of the v0.2.23 releases
+
+Figures come from each release's published receipts and evidence. `G24` is the scored batch of each main chain; the
+pilot is reported, not part of the published `G24` receipt.
+
+| Release | Figures (published receipts and evidence) |
+|---|---|
+| `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0` | G10: 124.98 GiB available RAM, 77.96 GiB Windows commit headroom of a 219.70 GiB limit; G12: 12 continuations with engine-reported reuse; G13: 0 non-loopback / 2,953 ETW events, 1 compactions; G15: recall 18.1 s (idle kill), 17.8 s (mid-generation kill); readiness G16 18.8 s, G20 18.8 s, G21 19.1 s; G17: near-limit task 22.1 s; G18: production 1 / reduced-threshold 6 compactions; G19: 48 uncached tokens on the controlled continuation, 35 parks, conversation cache 48,384 MiB; lowest available RAM 112.55 GiB in G19 / 115.05 GiB in G18L; G24: 15/18, pilot 5/6, batch wall 359 s; G26: install 14.2 s, start 23.4 s |
+| `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0` | G10: 12.63 GiB available RAM, 10.88 GiB Windows commit headroom of a 77.15 GiB limit; G12: 13 continuations with engine-reported reuse; G13: 0 non-loopback / 2,497 ETW events, 1 compactions; G15: recall 15.3 s (idle kill), 13.7 s (mid-generation kill); readiness G16 15.2 s, G20 15.6 s, G21 15.4 s; G17: near-limit task 25.7 s; G18: production 1 / reduced-threshold 5 compactions; G19: 48 uncached tokens on the controlled continuation, 28 parks, conversation cache 4,096 MiB; lowest available RAM 7.66 GiB in G19 / 8.31 GiB in G18L; G24: 14/18, pilot 6/6, batch wall 490 s; G26: install 10.0 s, start 18.5 s |
+| `win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0` | G10: 10.93 GiB available RAM, 10.57 GiB Windows commit headroom of a 77.15 GiB limit; G12: 13 continuations with engine-reported reuse; G13: 0 non-loopback / 2,575 ETW events, 1 compactions; G15: recall 26.4 s (idle kill), 26.8 s (mid-generation kill); readiness G16 14.7 s, G20 14.6 s, G21 14.9 s; G17: near-limit task 14.0 s; G18: production 1 / reduced-threshold 7 compactions; G19: 48 uncached tokens on the controlled continuation, 41 parks, conversation cache 3,584 MiB; lowest available RAM 6.88 GiB in G19 / 7.12 GiB in G18L; G24: 17/18, pilot 4/6, batch wall 509 s; G26: install 10.4 s, start 30.1 s |
+| `win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0` | G10: 65.43 GiB available RAM, 29.13 GiB Windows commit headroom of a 135.69 GiB limit; G12: 12 continuations with engine-reported reuse; G13: 0 non-loopback / 3,013 ETW events, 1 compactions; G15: recall 59.0 s (idle kill), 57.0 s (mid-generation kill); readiness G16 51.9 s, G20 52.3 s, G21 52.1 s; G17: near-limit task 72.3 s; G18: production 1 / reduced-threshold 1 compactions; G19: 48 uncached tokens on the controlled continuation, 20 parks, conversation cache 25,600 MiB; lowest available RAM 51.36 GiB in G19 / 51.12 GiB in G18L; G24: 15/18, pilot 5/6, batch wall 792 s; G26: install 31.8 s, start 62.9 s |
+
+### Source admissions, window fixes and restored state (2026-11-29)
+
+- **What changed in stock `v0.2.23` and OMP `19.3.0` for these lanes** is reviewed in
+  [UPSTREAM.md](UPSTREAM.md#stock-strata-v0223) and [OMP 19.3.0 surface](UPSTREAM.md#stock-omp-1930-surface): setup
+  writes the same config as `v0.2.22` on all four lanes, the server start contract is unchanged for these Qwen lanes,
+  engine `0.1.70` leaves every pinned environment group byte-identical, and every model and drafting pin is unchanged.
+  Every OMP launch now runs with `OMP_AUTH_ENCRYPT=0` ([SECURITY.md](SECURITY.md#client-isolation-launch-omp)).
+- **Observed on Windows before the windows** (stock OMP `19.3.0` against a loopback scripted server on `rtx5090-win-a`,
+  in both an SSH context and a session-0 process context):
+  - Fixed context 7,188 tokens (tool schemas 4,173), under the 7,680 that would raise the 12,000-token compaction
+    threshold.
+  - The provider-slot worker exited 2.98–3.08 s after its client with 0 survivors; after a client kill, the replacement
+    worker (parent = the client) was attributed and retired 3.13 s after the kill; a client arriving while a refused
+    client's worker was still alive waited about 1.7 s for it.
+  - `cmdkey /list` showed no visible target before or after in either context. Those logons cannot see the user's
+    Credential Manager, so no `G20` vault check was added.
+- **Admissions (branch `feat/strata-0223-omp-1930`, PR `alphastorm/omp-strata#106`):** `ebcc93d` freeze pre-admission
+  rollback identities; `70d4ea5` admit the engine `0.1.70` startup contract; `912b37b` freeze rollback renders and
+  isolated environments through `19.2.x`; `2398b4f` isolate the `19.3` credential store and pin every shared client;
+  `0846f24` calibrate compaction and probe stock `19.3` client behavior; `3939f7e` record stock `19.3` isolation and
+  measured gate budgets; `c0fe04f` select stock setup reviews by release family; `baf0759` admit stock Strata `v0.2.23`
+  drafts; `5a8ed84` keep reviewed server files equal to the engine start identity; `c882bbb` drafts (four profiles, the
+  Studio route, campaign `releases/campaigns/v0.2.23+omp19.3.0.json`).
+- **Fix before the windows:** `f4b82d4` fits mounted-tool turns inside the byte-token window. On Linux CI, two
+  stock-MockEngine tests' default-tool turn overflowed the 32,768-byte window once OMP `19.3.0`'s fixed context grew;
+  the `19.3+` fixture uses the short system prompt the other frontend probes use. Hosted CI run 46233559732 at
+  `f4b82d4`: every job green. Every window ran the `f4b82d4` tooling, and no defect was found during the windows.
+- **Restored state after the 2026-11-29 windows:**
+  - `rtxpro6000-win-a`: host-lock window; the owner kept his console session signed in, and the voice tenant's
+    containers were already exited and stayed as found. Nothing from omp-strata serves on the PRO between windows; the
+    owner's Studio launcher moves to the `v0.2.23` route when PR `alphastorm/omp-strata#106` lands.
+  - `rtx5090-win-a`: one fleet-custody window, with production NInfer down `06:38–07:57Z` and full restoration (a new
+    `"WSL integration ... provisioned"` line at `07:55:43Z`, fleet return to Fleet/unreserved generation 13, production
+    health `200` at `07:56:57Z`, lane healthy at `07:57:29Z`); no session before or after.
+  - `rtx3090-win-a`: host-lock windows; no session before or after.
+
+### Earlier windows: Strata v0.2.22 (2026-11-26–27)
+
+The 2026-11-26 `v0.2.22` section below remains the rollback qualification record for the PRO four-slot DFlash2 profile
+(`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1`), the RTX 5090 262K default
+(`win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.22-omp19.2.1`) and 131K Coder alternative (`win11-rtx5090-coder-iq1m-131k-strata0.2.22-omp19.2.1`) and
+the Mac Studio route (`client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1`), and records the pair's unqualified `v0.2.22` draft
+A/B; its headings and tables keep the roles those profiles held when the section was written.
 
 ## Strata v0.2.22 windows (2026-11-26): stock OMP 19.2.1
 
