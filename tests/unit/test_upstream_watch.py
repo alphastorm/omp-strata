@@ -851,10 +851,12 @@ class LocalSource(unittest.TestCase):
         (self.src / "strata_control").mkdir()
         (self.src / "strata_control/user_args.py").write_text(
             (REPO / "tests/fixtures/strata_0_2_1_user_args.py").read_text())
-        if app_version in ("0.2.13", "0.2.16", "0.2.22"):
+        if app_version in ("0.2.13", "0.2.16", "0.2.22", "0.2.23"):
+            config_version = "0.2.22" if app_version == "0.2.23" else app_version
+            config_fixture = "strata_" + config_version.replace(".", "_") + "_setup_config.py"
             (self.src / "strata_control/setup_config.py").write_text(
-                (REPO / "tests/fixtures" / fixture.replace("_plan.py", "_setup_config.py")).read_text())
-        if app_version in ("0.2.16", "0.2.22"):
+                (REPO / "tests/fixtures" / config_fixture).read_text())
+        if app_version in ("0.2.16", "0.2.22", "0.2.23"):
             terminal = self.src / "terminal"
             terminal.mkdir()
             for name in ("setup.py", "serve", "strata_control", "tools", "requirements.txt", "requirements-build.txt"):
@@ -889,29 +891,90 @@ class LocalSource(unittest.TestCase):
             variant="cuda13", engine_archive=archive)
 
     def test_0222_coder_draft_refuses_wrong_lfs_digest_before_reserving_output(self):
-        api, options = self.prepare_component_draft(engine_version="0.1.69", app_version="0.2.22")
+        self.check_coder_shard_one("0.1.69", "0.2.22")
+
+    def test_0223_coder_draft_refuses_wrong_lfs_digest_before_reserving_output(self):
+        self.check_coder_shard_one("0.1.70", "0.2.23")
+
+    def prepare_coder_shard_draft(self, engine_version, app_version, *, shard_one=None):
+        api, options = self.prepare_component_draft(engine_version=engine_version, app_version=app_version)
         model = load(self.parent).data["model"]
         revision = "bba88856f8c3c0c9e40e45f82d05e228b814ac43"
-        shard_one = "bfa3644db4adfff072fc946c20994f2909d2cf89879d83f80a4c811d4016c211"
         rows = [{"path": row["path"], "size": row["bytes"],
                  "lfs": {"size": row["bytes"], "oid": row["sha256"]}} for row in model["files"]]
+        if shard_one is not None:
+            rows[0]["lfs"]["oid"] = shard_one
         url = f"{watch.HF}/api/models/{model['repository']}/tree/{revision}/IQ1_M?limit=100"
         self.responses[url] = (rows, {})
         options.update(ram=45, vram=31.8, undeclared_tool_calls="call")
+        self.enterContext(patch.object(watch, "source_server_review", return_value=app_version))
+        self.enterContext(patch.object(watch, "dependency_review", return_value={"status": "unchanged"}))
+        return api, options, rows
+
+    def check_coder_shard_one(self, engine_version, app_version):
+        api, options, rows = self.prepare_coder_shard_draft(engine_version, app_version)
+        if app_version == "0.2.23":
+            archive = options["engine_archive"]
+            artifact = {"file": archive.name, "bytes": archive.stat().st_size, "sha256": watch.sha256_file(archive)}
+            pin = watch.inspect_archive(archive, artifact)["pin"]
+            review = {"kind": "unpublished", "archive": archive.name, "archive_sha256": artifact["sha256"],
+                      "build_id": pin["build_id"], "build_commit": pin["build_commit"],
+                      "manifest_sha256": pin["manifest_sha256"], "member": "strata.exe",
+                      "present": {"engine": 1}, "absent": ("engine=0.1.69",), "diff_allowed_if_resolved": set()}
+            self.enterContext(patch.dict(watch.COMPONENT_ENGINE_SOURCE_REVIEWS, {app_version: review}))
+        revision = "bba88856f8c3c0c9e40e45f82d05e228b814ac43"
+        shard_one = "bfa3644db4adfff072fc946c20994f2909d2cf89879d83f80a4c811d4016c211"
         candidate = options["profile_id"]
         before = self.parent.read_bytes()
-        with patch.object(watch, "source_server_review", return_value="0.2.22"), \
-                patch.object(watch, "dependency_review", return_value={"status": "unchanged"}):
-            with self.assertRaisesRegex(watch.Incomplete, "CODER_FILES shard 1"):
-                watch.draft(api, self.product, self.parent, **options)
-            self.assertFalse((self.product / "profiles" / f"{candidate}.json").exists())
-            self.assertFalse((self.product / "releases" / candidate).exists())
-            rows[0]["lfs"]["oid"] = shard_one
-            result = watch.draft(api, self.product, self.parent, **options)
+        with self.assertRaisesRegex(watch.Incomplete, "CODER_FILES shard 1"):
+            watch.draft(api, self.product, self.parent, **options)
+        self.assertFalse((self.product / "profiles" / f"{candidate}.json").exists())
+        self.assertFalse((self.product / "releases" / candidate).exists())
+        rows[0]["lfs"]["oid"] = shard_one
+        result = watch.draft(api, self.product, self.parent, **options)
         draft = load(self.product / result["profile"]).data
         self.assertEqual(revision, draft["model"]["revision"])
         self.assertEqual(shard_one, draft["model"]["files"][0]["sha256"])
         self.assertEqual(before, self.parent.read_bytes())
+        if app_version == "0.2.23":
+            evidence = read_json(self.product / "releases" / candidate / "component-engine-review.json")
+            self.assertEqual(result["component_engine_review"], evidence)
+            self.assertEqual(artifact["sha256"], evidence["archive_sha256"])
+            self.assertEqual("unpublished-build-reviewed", evidence["status"])
+        else:
+            self.assertNotIn("component_engine_review", result)
+            self.assertFalse((self.product / "releases" / candidate / "component-engine-review.json").exists())
+
+    def test_0223_draft_refuses_unreviewed_build_before_creating_any_output(self):
+        api, options, _ = self.prepare_coder_shard_draft(
+            "0.1.70", "0.2.23", shard_one="bfa3644db4adfff072fc946c20994f2909d2cf89879d83f80a4c811d4016c211")
+        with self.assertRaisesRegex(watch.Incomplete, "component build is not the reviewed unpublished build"):
+            watch.draft(api, self.product, self.parent, **options)
+        candidate = options["profile_id"]
+        self.assertFalse((self.product / "profiles" / f"{candidate}.json").exists())
+        self.assertFalse((self.product / "releases" / candidate).exists())
+
+    def test_0223_candidate_report_checks_the_selected_archive_digest_without_its_bytes(self):
+        api, options = self.prepare_component_draft(engine_version="0.1.70", app_version="0.2.23")
+        tag = options["strata_tag"]
+        snapshot = watch.discover_release(api, watch.REPOS["strata"], tag)
+        asset = next(row for row in snapshot["assets"] if row["name"] == options["engine_archive"].name)
+        self.assertNotEqual(watch.COMPONENT_ENGINE_SOURCE_REVIEWS["0.2.23"]["archive_sha256"], asset["sha256"])
+        with patch.object(watch, "discover_release", return_value=snapshot), \
+                patch.object(watch, "checklist", return_value={"lost_routes": {}}), \
+                patch.object(watch, "source_server_review", return_value="0.2.23"):
+            def report():
+                return watch.candidate_report(api, self.product, self.parent, strata_tag=tag, strata_src=self.src,
+                                              variant="cuda13")
+
+            with self.assertRaisesRegex(watch.Incomplete, "release asset SHA-256 differs"):
+                report()
+            asset["sha256"] = watch.COMPONENT_ENGINE_SOURCE_REVIEWS["0.2.23"]["archive_sha256"]
+            result = report()
+        self.assertEqual(3, result["exit_code"])
+        review = result["checklist"]["component_engine"]
+        self.assertFalse(review["archive_checked"])
+        self.assertIn("unpublished build ebda56cbaa19, reviewed", review["summary"])
 
     def test_0222_engine_source_review_refuses_source_delta_between_build_and_tag(self):
         directory = self.src / "engine"

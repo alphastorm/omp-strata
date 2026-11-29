@@ -170,6 +170,9 @@ class TerminalDFlash2(unittest.TestCase):
             result = pins()
             self.assertEqual([], dflash2.validate_source({"dflash2_source": result}))
             self.assertEqual(("selq4", dflash2.PACKS), (result["runtime_pack"], result["packs"]))
+            with patch.dict(watch.DRAFTING_FETCH_REVIEWS, {}, clear=True), \
+                    self.assertRaisesRegex(watch.Incomplete, r"no reviewed drafting_fetch digest for 0\.2\.16"):
+                pins()
             paths[packer] = fixture("dflash2_pack.py", "13")
             with self.assertRaisesRegex(watch.Incomplete, "DFlash2 module changed"):
                 pins()

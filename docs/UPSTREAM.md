@@ -174,6 +174,103 @@ references them any more, so a later install of an existing profile may fail onc
 the rewritten commits. The same notes number the hotfix `v0.1.40.1` with four parts, which `upstream_watch`
 now reads (stock setup reads it as 0.1.40).
 
+## Stock Strata v0.2.23
+
+This is source and draft admission only, not hardware qualification.
+[Stock v0.2.23](https://github.com/Niko1221/Strata/releases/tag/v0.2.23) peels to
+`4560d03793482ef367294cfbd86a4df8d5679e72`. The native Windows CUDA 13 Qwen component is `strata-engine`
+`0.1.70`; the `strata-inkling` `0.1.71` assets in the re-uploaded inventory are not eligible for these lanes.
+
+### Setup and offline inputs
+
+Stock still takes the local-input path: explicit built-in family and model, a pre-staged engine and MTP layer,
+a folder of pinned GGUF shards, `--yes --no-start`, no `--custom-label` and no `--drafter`. This keeps the
+generated config and argument order unchanged for the four-slot IQ3_S lane, both Coder lanes and the manually
+split IQ3_S pair. The registry CPU-name lookup and video-controller cache are read-only; neither is used by
+the planner. The staged-input and write reviews do not run stock `main`, import setup, or execute a write.
+
+The following SHA-256 AST digests were recomputed from `4560d037` with Python 3.13:
+
+| Setup boundary | SHA-256 | Why the path is unchanged for these lanes |
+| --- | --- | --- |
+| `SETUP_MAIN_0_2_23` | `08ef9c5b72b59ae04c326654c07d262d89f504ec0ce5eea16f9b73979d9850cb` | [`main`](https://github.com/Niko1221/Strata/blob/4560d037/terminal/setup.py#L11735-L12876) adds the custom-label path and the stock run tag helper. With no label the official tag and folder are kept; the custom file path is not taken. |
+| `SETUP_SUPPORT_0_2_23` | `f83958aaba4a24cd46d0830aca065d824f3716b54f65719d10b9a795b08b09d6` | Pins [`custom_requested`, `run_tag`, `add_custom_fields`, `_CUSTOM`, `_OWN_FIRST`](https://github.com/Niko1221/Strata/blob/4560d037/terminal/setup.py#L7814-L7901) and the [local shard selection and check](https://github.com/Niko1221/Strata/blob/4560d037/terminal/setup.py#L12650-L12654). Both helpers run for `--gguf-dir`; `_OWN_FIRST` stays `None` and `_CUSTOM` stays empty. The original support subset still hashes to `882467463265f86e097f13923931c05327916d6da626209da16cab438b57ffaa`. |
+| `MAIN_GUARDS_0_2_23` feed pre-scan | `2d3b95569f30c9e3ae47466e8a188a39125653dec595b9d0c50204a3af7bf657` | The [guard](https://github.com/Niko1221/Strata/blob/4560d037/terminal/setup.py#L11765-L11769) short-circuits for explicit Qwen/Coder. The probe refuses if the guard ever reaches `sizes_of_family`; it does not read a feed or run that helper. |
+| `FRESH_WRITE_0_2_23` `write_setup_config` | `562ddc14102c7f5989b287b7b20a9f8471b49c451c6ed2922fd1d3a72a2347f0` | The [new call](https://github.com/Niko1221/Strata/blob/4560d037/terminal/setup.py#L7903-L7924) to `add_custom_fields` returns immediately on the empty `_CUSTOM`. Carry, explicit arguments and the write caller match the previous pins. |
+| `SETUP_CONFIG_0_2_22` and preamble | `aaf0f17f5588f033991a67ca1b886515b4d7471946a99a65ce38772312df802d` / `74baa693680380ab6cf6143a91d2bd2b9dd19d32f4da0d3af6a1b027e6b0103c` | Reused unchanged: module, config identity bindings, imports and main seam. |
+| `DEFAULT_RECOMMENDATION_0_2_13` | `acfbf04b3f09603fbb0f0b9d100b5ea39fc6535bcac7b4f58ce424bb0f9956ff` | Reused unchanged, including the installed-size and tier bindings. |
+| Other reused setup pins | Match the existing digests | The other three main guards, shape declaration/reset, 35 reviewed setup helpers, four skipped config branches, work-budget call, explicit MTP, parallel and CPU advice, user-args module and fresh-write carry/explicit helpers and caller all match. |
+
+The Windows dependency lock is unchanged. The Ornith `HF_REVISIONS` entry is not selected. IQ3_S `ed59f920`,
+Coder IQ1_M `bba88856` (shard 1 `bfa3644d`, cross-checked against [`CODER_FILES`](https://github.com/Niko1221/Strata/blob/4560d037/terminal/setup.py#L450-L456)),
+MTP `de4b8e4d`, and DFlash2 `a22a1744` retain their pinned revisions and file content. The route census found no
+lost routes and no change to generated config keys or other config writes. The two unclassified model-ID GET
+prefixes (`/models/` and `/v1/models/`) are already in v0.2.22; they are new only compared with the pair's
+v0.2.16 predecessor.
+
+### Server start and drafting
+
+The reviewed Windows Qwen engine argv, child environment, leased runtime paths, readiness, authenticated
+endpoints and three-deaths-in-600s restart limit are unchanged. The engine-death description (#7245) changes
+human-facing text, not any parsed start or crash-loop line. The new Inkling drafting, vision and tail options
+are not selected. These are the recomputed server and drafter AST reviews:
+
+| Boundary | SHA-256 | Review |
+| --- | --- | --- |
+| `own_path_context_warning` | `d90fb926056942fb28d3279e69550188659d12e94be4273fce1e8ad669a43964` | [`engines.py`](https://github.com/Niko1221/Strata/blob/4560d037/terminal/serve/server_parts/engines.py#L789-L801) now checks custom-model metadata first. These configs select neither custom nor own-path fit; the function is advisory only. |
+| `serve/server_parts/engines.py` | `c21c84a93fd5af98d9cedb9f2a72a9ba6e2db039407c085f1e0a2d2fc4c04939` | Binds the changed helper and the unchanged engine spawn and argv support. |
+| `serve/inkling_kind.py` | `c3703130c199f95611c53142b947adc38b7a6f85771cc77b6d498164e47b1119` | Inkling drafter and reader selection is outside this Qwen component and config. |
+| `serve/inkling_dialect.py` | `a5f359b1f527f56d03bcf8784220169aedf534c06460213c4d818ad2ee351504` | Inkling's effort and tail markers do not change the Qwen dialect or our argv. |
+| `strata_control/speed_switches.py` | `f803a3339ffff846c2b243eca0ce16beda1a3c7f06bfdcd4ef9ec4b0bcdbdfe8` | The added `inkling-tail` switch is Inkling only. The stock `STRATA_ROUTE_TAIL_SKIP=0` start default is unchanged. |
+| `strata_control/custom_models.py` | `f06688fbcd6f3f078220a87a31760cddde5d0915fcb98916478ea19c5b38b485` | New lazy import: module initialization performs no I/O; no custom fit is selected. |
+| `strata_control/own_path_fit.py` | `fcfcec8a8374c840bb8e3ce631756c5db32abd44ec3ae2bb2211465508756c20` | The other lazy import adds Ornith fit rules, not selected for Qwen3.8. |
+| `strata_control/vision_reader.py` | `4730c6699fbf61d207c6b41d47634b6bd511d228e1ad839cc1cb6901bfb9578e` | Top-level import; changed Inkling reader selection is unused in the text-only Qwen lanes. |
+| Server import slice | `5b4d8575d7bb78e5bf8dd8c9c95517bc8aa6262c15c4f2e14f6295997e02cef5` | Binds the existing [`vision_reader` import](https://github.com/Niko1221/Strata/blob/4560d037/terminal/serve/server.py#L347) as well; the prior slice still matches `e89677688b596b7a5b56c86f86ea9c3a5529343f02ff8e4dfc830225a26f5ce9`. |
+| Other reused server pins | Match the existing digests | 46 callable closure pins, 18 module/source AST pins, 10 exact Git blobs, and `DRAFT_COSTS_DEFAULT` match. |
+| `drafting_fetch.py` / `dflash2_pack.py` | `4664a6a1e958d02cc9495d3d6bfc18260b5732f79a0c2d4079f60e3f32d56054` / `4480e1982b497123c58a2de4fca2cff4a03f34c3ce259d754062aeb3fbc15388` | Both match their predecessor digests. The Qwen offline pack, selector, vocabulary, confidence and startup marker contracts remain unchanged. |
+
+A one-off AST census followed module-scope imports (including conditional branches) and imports inside the
+reviewed closure functions, resolving only checkout modules. It found 61 files including `serve/server.py`
+(60 on v0.2.22): 26 already in the v0.2.22 pin set, the three added pins above, and 32 unpinned files identical
+by Git blob ID. There was no changed unpinned file in this closure; this was a static census, not a start.
+
+Both conversation-cache flag rules and the stock `OMP_NUM_THREADS` binding are cross-checked for 0.1.70.
+The C++ NVIDIA defaults, header, arch defaults and fused-tile rules are byte-identical to those at v0.2.22.
+The mixed pair still requires both cards above 16 GiB for the 18-value sm_86 table, with
+`STRATA_VERIFY_DEVICE_HITS=1` and neither adapt-fetch switch selected. The public tag changes CPU `dot_x4`
+defaults (#7075), fixes the Windows GGUF-in-place resident stage pool, adds an opt-in fused-expert diagnostic,
+and defaults the Turing series on for sm_75 only. These source observations do not settle the pair's cold-prefill
+gap or prove a speed result on any lane.
+
+### Unpublished Windows CUDA 13 build
+
+`strata-engine-0.1.70-windows-x86_64-cuda-cuda13.tar.gz` is 494,708,298 bytes. Archive SHA-256:
+`b8a45d1c495af4ff37fe7a1db530646214ffee80a99145aefd856f2d9cfd6757`; schema-2 `engine-component.json` SHA-256:
+`2354706e2df7fffc7a24293971d54da9fd8dac8871bd13e527db4de5d30e22a4`. `inspect_archive` verified the six
+members against the manifest. The build ID is `ebda56cbaa19+cuda13.0`; `BUILD.json` names
+`packaging/build_cuda_windows.py` as its source.
+Local `git rev-parse --disambiguate=ebda56cbaa19`, filtered by `git cat-file -t` for commit objects, found
+none. The build commit did not resolve in the public upstream review, so the source review is not a source-to-binary attestation; native startup observations remain required.
+
+The report identifies the reviewed build and checks the release asset digest when available; it does not
+claim to have inspected local archive bytes. Drafting requires the reviewed build ID and commit, both digests,
+and the following counts of exact byte strings in `strata.exe`, without extracting or executing it.
+If the commit later resolves, the archive checks still apply and `engine/` must match the tagged source
+with no changed path; ambiguous commit prefixes refuse. Future component releases need their own review.
+
+| Checked marker (print format for the first row) | 0.1.69 archive | 0.1.70 archive |
+| --- | ---: | ---: |
+| `INFO logit_bias=1 … engine=0.1.70` | 0 | 1 |
+| `STRATA_PF_SYNC_DEBUG` | 0 | 2 |
+| `--conversation-cache-mib` | 9 | 9 |
+| `--conversation-cache-min-tokens` | 2 | 2 |
+| `strata serve: DFlash2 drafter on (` | 1 | 1 |
+| `STRATA_BATCH_DF2: ` | 4 | 4 |
+| `strata generate: layer split: CUDA` | 11 | 11 |
+| `strata generate: elastic K/V: ` | 1 | 1 |
+| `strata generate: 0-slot expert cache mode (k_floor = 0):` | 1 | 1 |
+| `engine=0.1.69` (must be absent in the candidate) | 1 | 0 |
+
 ## Stock Strata v0.2.22
 
 This section records the source and draft admission before hardware qualification; on 2026-11-27 the PRO's four-slot

@@ -22,6 +22,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 from types import SimpleNamespace
 import urllib.error
@@ -29,7 +30,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from omp_strata.common import (IntegrityError, atomic_write_bytes, flag_pairs, prerelease_tag, read_json, release_version,
+from omp_strata.common import (CHUNK, IntegrityError, atomic_write_bytes, flag_pairs, prerelease_tag, read_json, release_version,
                                sha256_bytes, sha256_file)
 from omp_strata.engine_component import archive_markers, inspect_archive
 from omp_strata import dflash2, nvfp4
@@ -40,8 +41,8 @@ from omp_strata.profile import (BATCH_MTP_SINCE, CALIBRATION_DEFAULTS, CONVERSAT
                                 CONVERSATION_CACHE_MIN_TOKENS, DFLASH2_START_FLAGS, DRAFTING_SINCE, DRAFTING_SLOTS_SINCE,
                                 ENGINE_ENV_GROUPS, ENGINE_ENV_REVIEWED_ENGINES, GPU_MODEL_ARCH,
                                 KV_GROW_SINCE, KV_STREAMING_OFF_SINCE, PLE_RESIDENCY_SINCE, PROFILE_ID,
-                                SM86_VERIFY_HITS_MIN_VRAM_MIB, START_PATH_REVIEW_SINCE, STOCK_START_ENV_DEFAULTS, STOCK_START_SINCE,
-                                STOCK_START_POOL_ENV, UNSLOTH_RESIDENT_SETUP_ENV, Profile, engine_env_groups,
+                                SM86_VERIFY_HITS_MIN_VRAM_MIB, START_PATH_REVIEW_SINCE, STOCK_START_ENV_DEFAULTS,
+                                STOCK_START_POOL_ENV, STOCK_START_SINCE, UNSLOTH_RESIDENT_SETUP_ENV, Profile, engine_env_groups,
                                 engine_env_group_values, engine_env_preconditions, engine_env_union, gpu_requirements, load, validate)
 from omp_strata.receipts import schema_errors
 from scripts import realhost_gates, render_compatibility
@@ -390,6 +391,16 @@ FRESH_WRITE_0_2_22 = FRESH_WRITE_0_2_13 | {
     "carry_user_args": "53e9edbeb145ac4be13df44601d08b0884a1ee5878e2723c742963bd508959cf",
 }
 
+# 4560d037: explicit built-in Qwen/Coder leaves both custom-model fields at their fresh defaults.
+SETUP_MAIN_0_2_23 = "08ef9c5b72b59ae04c326654c07d262d89f504ec0ce5eea16f9b73979d9850cb"
+SETUP_SUPPORT_0_2_23 = "f83958aaba4a24cd46d0830aca065d824f3716b54f65719d10b9a795b08b09d6"
+MAIN_GUARDS_0_2_23 = {k: v for k, v in MAIN_GUARDS_0_2_22.items() if v != "feed pre-scan"} | {
+    "2d3b95569f30c9e3ae47466e8a188a39125653dec595b9d0c50204a3af7bf657": "feed pre-scan",
+}
+FRESH_WRITE_0_2_23 = FRESH_WRITE_0_2_22 | {
+    "write_setup_config": "562ddc14102c7f5989b287b7b20a9f8471b49c451c6ed2922fd1d3a72a2347f0",
+}
+
 # Select the latest applicable setup family. Exact server/engine reviews are a separate boundary.
 FLAT_SETUP_REVIEW = {
     "config": (SETUP_CONFIG_0_2_13, SETUP_CONFIG_PREAMBLE_0_2_13),
@@ -411,6 +422,11 @@ TERMINAL_SETUP_REVIEWS = {
         "non_planning": NON_PLANNING_BRANCHES_0_2_22,
         "work_budget": WORK_BUDGET_CALL_0_2_22,
     },
+}
+TERMINAL_SETUP_REVIEWS[(0, 2, 23)] = TERMINAL_SETUP_REVIEWS[(0, 2, 22)] | {
+    "entry": (SETUP_MAIN_0_2_23, SETUP_SUPPORT_0_2_23),
+    "guards": MAIN_GUARDS_0_2_23,
+    "fresh_writes": ((FRESH_WRITE_0_2_23, WRITE_CALL_0_2_10, True),),
 }
 
 
@@ -1217,10 +1233,39 @@ _terminal_server_0_2_22["files"] = tuple(sorted({
     *dict(_terminal_server_0_2_22["modules"].values()),
 }))
 
+# v0.2.23: the own-path warning adds two lazy imports. Bind the top-level reader import as well.
+_terminal_server_0_2_23 = SERVER_REVIEWS["0.2.23"] = {
+    **_terminal_server_0_2_22,
+    "engine": "0.1.70",
+    "functions": _terminal_server_0_2_22["functions"] | {
+        "own_path_context_warning": "d90fb926056942fb28d3279e69550188659d12e94be4273fce1e8ad669a43964",
+    },
+    "imports": "5b4d8575d7bb78e5bf8dd8c9c95517bc8aa6262c15c4f2e14f6295997e02cef5",
+    "modules": _terminal_server_0_2_22["modules"] | {
+        "inkling_kind": ("serve/inkling_kind.py", "c3703130c199f95611c53142b947adc38b7a6f85771cc77b6d498164e47b1119"),
+        "inkling_dialect": ("serve/inkling_dialect.py", "a5f359b1f527f56d03bcf8784220169aedf534c06460213c4d818ad2ee351504"),
+        "speed_switches": ("strata_control/speed_switches.py", "f803a3339ffff846c2b243eca0ce16beda1a3c7f06bfdcd4ef9ec4b0bcdbdfe8"),
+        "vision_reader": ("strata_control/vision_reader.py", "4730c6699fbf61d207c6b41d47634b6bd511d228e1ad839cc1cb6901bfb9578e"),
+    },
+    "sources": _terminal_server_0_2_22["sources"] | {
+        "serve/server_parts/engines.py": "c21c84a93fd5af98d9cedb9f2a72a9ba6e2db039407c085f1e0a2d2fc4c04939",
+        "strata_control/custom_models.py": "f06688fbcd6f3f078220a87a31760cddde5d0915fcb98916478ea19c5b38b485",
+        "strata_control/own_path_fit.py": "fcfcec8a8374c840bb8e3ce631756c5db32abd44ec3ae2bb2211465508756c20",
+    },
+}
+_terminal_server_0_2_23["files"] = tuple(sorted({
+    "serve/server.py", *_terminal_server_0_2_23["sources"], *_terminal_server_0_2_23["blobs"],
+    *dict(_terminal_server_0_2_23["modules"].values()),
+}))
+
 
 def _review_matches(review, functions, tree, module_digests):
     if not all(len(functions.get(name, [])) == 1 and reviewed_hash(functions[name][0]) == digest
                for name, digest in review["functions"].items()):
+        return False
+    sources = dict(review["modules"].values()) | review["sources"]
+    # An older checkout need not contain files pinned only by a later review.
+    if sources and (module_digests is None or any(module_digests.get(path) != digest for path, digest in sources.items())):
         return False
     closure, pending = set(), list(review["roots"])
     while pending:
@@ -1252,8 +1297,7 @@ def _review_matches(review, functions, tree, module_digests):
         if review.get("parts") and [reviewed_hash(n) for n in tree.body if assigned(n, "DRAFT_COSTS_DEFAULT")] != [
                 "2a44992e05e71d75d26ce6172326ad31d7810cf840804de9145d9c48b09f03b5"]:
             return False
-    sources = dict(review["modules"].values()) | review["sources"]
-    return all((module_digests or {}).get(path) == digest for path, digest in sources.items())
+    return True
 
 
 def _engine_env_literals(source, function):
@@ -1371,6 +1415,7 @@ def _sm86_table_0_1_69(source, header, card_vram_mib):
 SM86_EXTRACTORS = {
     "0.2.16": lambda source, _header, _vram: _engine_env_literals(source, "sm86"),
     "0.2.22": _sm86_table_0_1_69,
+    "0.2.23": _sm86_table_0_1_69,
 }
 
 
@@ -1670,9 +1715,10 @@ def fresh_write_review(tree, body, ns, *, reviews=FRESH_WRITES, since_0222=False
     digests = {}
     for name in FRESH_WRITE_0_2_1:
         nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name]
-        if len(nodes) != 1 or not any(reviewed_hash(nodes[0]) == defs[name] for defs, _, _ in reviews):
+        digest = reviewed_hash(nodes[0]) if len(nodes) == 1 else None
+        if not any(digest == defs[name] for defs, _, _ in reviews):
             raise Incomplete(f"stock fresh-config {name} changed; review required")
-        digests[name] = reviewed_hash(nodes[0])
+        digests[name] = digest
     matched = next((entry for entry in reviews if entry[0] == digests), None)
     writes = [n for n in body if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call)
               and isinstance(n.value.func, ast.Name) and n.value.func.id == "write_setup_config"]
@@ -1722,7 +1768,11 @@ def budget_lane_review(tree):
     return matches[0]
 
 
-def _setup_shape_guards(tree, body, ns, family, model, fam, guards, *, since_0222=False):
+def _no_family_sizes(_family):
+    raise Incomplete("feed pre-scan reached sizes_of_family")
+
+
+def _setup_shape_guards(tree, body, ns, family, model, fam, guards, *, since_0222=False, since_0223=False):
     """Project only the reviewed built-in, explicit --family/--model --yes lane; never run feed/shape IO."""
     declarations = [n for n in tree.body if isinstance(n, ast.AnnAssign)
                     and isinstance(n.target, ast.Name) and n.target.id == "SHAPE_ENGINE"]
@@ -1739,6 +1789,8 @@ def _setup_shape_guards(tree, body, ns, family, model, fam, guards, *, since_022
                   "_peek": lambda flag: {"--family": family, "--model": model}.get(flag)}
     if since_0222:
         probe.update(HY4_FAMILIES={}, INKLING_FAMILIES={}, model_alias=lambda name: name)
+    if since_0223:
+        probe["sizes_of_family"] = _no_family_sizes
     for pin, label in guards.items():
         nodes = [n for n in body if digest(n) == pin]
         if len(nodes) != 1 or not isinstance(nodes[0], ast.If):
@@ -1788,6 +1840,7 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
     tree = ast.parse(source)
     strata_version = release_version(strata_tag) or ()
     since_0222 = strata_version >= (0, 2, 22)
+    since_0223 = strata_version >= (0, 2, 23)
     terminal = has_terminal_layout(strata_tag) or engine_version == (0, 1, 62)
     setup_review = FLAT_SETUP_REVIEW
     main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
@@ -1800,8 +1853,12 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
                          "get_llama_cpp", "llama_override", "gguf_py_env"}
         if since_0222:
             support_names.update({"model_alias", "work_budget_key", "WORK_BUDGET_KEY", "flag_value"})
+        if since_0223:
+            support_names.update({"custom_requested", "run_tag", "add_custom_fields", "_CUSTOM", "_OWN_FIRST",
+                                  "gguf_dir_shards", "gguf_dir_problem"})
         support = [n for n in tree.body if getattr(n, "name", None) in support_names
-                   or isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) in support_names]
+                   or isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) in support_names
+                   or since_0223 and isinstance(n, ast.AnnAssign) and getattr(n.target, "id", None) in support_names]
         main_digest, support_digest = setup_review["entry"]
         if (reviewed_hash(main) != main_digest
                 or reviewed_hash(ast.Module(body=support, type_ignores=[])) != support_digest):
@@ -1991,7 +2048,8 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
     model_files = [ns["model_file"](fam, model, i) if "model_file" in ns else fam["file"].format(q=model, i=i)
                    for i in range(1, shard_count + 1)]
     body = main.body
-    _setup_shape_guards(tree, body, ns, family, model, fam, setup_review["guards"], since_0222=since_0222)
+    _setup_shape_guards(tree, body, ns, family, model, fam, setup_review["guards"],
+                        since_0222=since_0222, since_0223=since_0223)
     starts = [i for i, n in enumerate(body) if assigned(n, "args")]
     config_body, model_args_end = body, starts[0] if len(starts) == 1 else None
     if not starts:
@@ -2484,6 +2542,10 @@ def candidate_report(api, root, predecessor, *, strata_tag, strata_src,
     selected = select_strata_assets(snapshot, platform=platform, backend=backend, variant=variant)
     engine = artifact_pin(snapshot, selected["engine"])
     changes = checklist(strata_src, pinned["tag"], strata_tag)
+    component_check = _component_engine_checklist(strata_src, strata_tag, snapshot["peeled_commit"],
+                                                 selected=selected["engine"])
+    if component_check is not None:
+        changes["component_engine"] = component_check
     groups = engine_env_groups(pinned["engine_env"], pinned["engine_version"]) if "engine_env" in pinned else frozenset()
     since_0222 = release_version(strata_tag) >= (0, 2, 22)
     sm86 = ({"sm86_vram_mib": min(card["min_gpu_vram_mib"] for card in original.gpu_requirements)}
@@ -2536,11 +2598,14 @@ def report(api, root, watch, *, strata_src=None, pinned_tag=None, strata_tag=Non
                                    if not prerelease_tag(p[component]["tag"])), key=version)
     except (OSError, ValueError, KeyError) as exc:
         incomplete("profiles", type(exc).__name__)
+    strata_rows = []
     for component, repo in REPOS.items():
         try:
             if component not in pins:
                 raise Incomplete("no pinned tag")
             rows = api.pages(f"{GITHUB}/repos/{repo}/releases?per_page=100")
+            if component == "strata":
+                strata_rows = rows
             newer, skipped = [], []
             for row in rows:
                 if (not isinstance(row, dict) or not isinstance(row.get("tag_name"), str)
@@ -2585,6 +2650,11 @@ def report(api, root, watch, *, strata_src=None, pinned_tag=None, strata_tag=Non
             newer = result["releases"].get("strata", {}).get("newer", [])
             new = strata_tag or (newer[-1]["tag"] if newer else old)
             result["checklist"] = checklist(strata_src, old, new)
+            assets = next((row.get("assets") or () for row in strata_rows
+                           if isinstance(row, dict) and row.get("tag_name") == new), ())
+            component_check = _component_engine_checklist(strata_src, new, assets=assets)
+            if component_check is not None:
+                result["checklist"]["component_engine"] = component_check
             if result["checklist"]["lost_routes"]:
                 raise Incomplete("route census lost routes the pinned release serves; review required")
         except (Incomplete, KeyError, ValueError, TypeError, NameError, StopIteration) as exc:
@@ -2644,17 +2714,22 @@ DRAFTING_FETCH_REVIEWS = {
     "0.2.13": "feee8d364e1aa16caa18202fbc9898087e35afbc814f2d1d7cd9fd373af34fa3",
     "0.2.16": "340c0af7d624d0a994b276341e70b17bb2ce4402f06921ee4968ff480f89e5a8",
     "0.2.22": "4664a6a1e958d02cc9495d3d6bfc18260b5732f79a0c2d4079f60e3f32d56054",
+    "0.2.23": "4664a6a1e958d02cc9495d3d6bfc18260b5732f79a0c2d4079f60e3f32d56054",
 }
 # Install's packer is unchanged at v0.2.10 through v0.2.13.
 DFLASH2_PACK_TOOL_0_2_10 = "57ac7a9d4d2132714cd022e7b38bc69cec390a62b76147f7e685e22ce73ba05b"
 DFLASH2_PACK_TOOL_0_2_16 = "4480e1982b497123c58a2de4fca2cff4a03f34c3ce259d754062aeb3fbc15388"
+_DFLASH2_ARCHIVE_MARKERS = (dflash2.MARK_ON, dflash2.MARK_VOCAB, dflash2.MARK_SELQ4)
 
 
-def dflash2_pins(api, strata_src, commit, engine_archive, engine_pin, *, server_key, strata_tag):
+def dflash2_pins(api, strata_src, commit, engine_archive, engine_pin, *, server_key, strata_tag, marker_counts=None):
     """Bind stock's constants, HF revision metadata, shipped vocabulary and engine capabilities without executing."""
+    fetch_digest = DRAFTING_FETCH_REVIEWS.get(server_key)
+    if fetch_digest is None:
+        raise Incomplete(f"no reviewed drafting_fetch digest for {server_key}")
     reviewed = {
         **dict(SERVER_REVIEWS[server_key]["modules"].values()),
-        "strata_control/drafting_fetch.py": DRAFTING_FETCH_REVIEWS[server_key],
+        "strata_control/drafting_fetch.py": fetch_digest,
         "tools/dflash2_pack.py": (DFLASH2_PACK_TOOL_0_2_16 if release_version(server_key) >= (0, 2, 16)
                                  else DFLASH2_PACK_TOOL_0_2_10),
     }
@@ -2687,8 +2762,8 @@ def dflash2_pins(api, strata_src, commit, engine_archive, engine_pin, *, server_
         files.append({"path": path, "bytes": size, "sha256": sha,
                       "sha256_source": f"Stock {strata_tag} drafting.FILES; size and tensor LFS SHA-256 cross-checked at pinned HF revision"})
     vocab = stock_file(strata_src, commit, strata_tag, "data/draft_vocab.bin", binary=True)
-    markers = archive_markers(Path(engine_archive), engine_pin,
-                              (dflash2.MARK_ON, dflash2.MARK_VOCAB, dflash2.MARK_SELQ4))
+    markers = (archive_markers(Path(engine_archive), engine_pin, _DFLASH2_ARCHIVE_MARKERS)
+               if marker_counts is None else {m: marker_counts[m.decode("ascii")] for m in _DFLASH2_ARCHIVE_MARKERS})
     if not markers[dflash2.MARK_ON] or not markers[dflash2.MARK_VOCAB]:
         raise Incomplete("pinned engine lacks the reviewed DFlash2 serve/vocab-file markers")
     return {"repository": dflash2.REPO, "revision": dflash2.REVISION, "license": dflash2.LICENSE,
@@ -3025,11 +3100,176 @@ def dependency_review(src, old, candidate, constants, prior, *, new_lock=None, s
             "note": "CUDA_WHEELS and LLAMA_CPP_COMMIT unchanged; only cmake/ninja moved to build requirements."}
 
 
-def _review_component_engine_source(src, commit, build_commit):
-    # The shipped 0.1.69 build predates the tag. Its engine/ differs only in the Windows clang symbol flags.
+# The complete stock printf format keeps the version in the same printable run as INFO logit_bias=1.
+_COMPONENT_ENGINE_INFO = (
+    "INFO logit_bias=1 context=%lld kv=%s kv_resident=%lld expert_slots=%lld experts=%lld expert_cache_mib=%lld "
+    "expert_slots_primary=%lld expert_cache_primary_mib=%lld spec=%d "
+    "mtp_max=%d lookup=%d vram_free_mib=%lld cvec=%s arena_mib=%lld pool_workers=%d pcie_frac=%.2f "
+    "spec_min_p=%.2f conversation_cache_mib=%lld conversation_cache_slots=%d "
+    "conversation_cache_min_free_mib=%lld conversation_cache_min_tokens=%lld "
+    "tail_role_token=%lld vram_elastic=%d "
+    "prefill_cap=%lld prefill_stages=%d stream_all_min=%lld prefill_pipe=%g%s engine={version}\n"
+)
+
+COMPONENT_REVIEW_SINCE = (0, 2, 22)
+_SYMBOL_FLAGS_ONLY = frozenset({"engine/cmake/strata_symbols.cmake"})
+_UNPUBLISHED_BUILD_NOTE = (
+    "The build commit did not resolve in the public upstream review, so the source review is not a source-to-binary "
+    "attestation; native startup observations remain required."
+)
+COMPONENT_ENGINE_SOURCE_REVIEWS = {
+    # The shipped 0.1.69 build predates the tag. Its only engine/ delta is the Windows clang symbol flags.
+    "0.2.22": {"kind": "diff", "allowed": _SYMBOL_FLAGS_ONLY},
+    "0.2.23": {
+        "kind": "unpublished",
+        "build_commit": "ebda56cbaa19",
+        "build_id": "ebda56cbaa19+cuda13.0",
+        "archive": "strata-engine-0.1.70-windows-x86_64-cuda-cuda13.tar.gz",
+        "archive_sha256": "b8a45d1c495af4ff37fe7a1db530646214ffee80a99145aefd856f2d9cfd6757",
+        "manifest_sha256": "2354706e2df7fffc7a24293971d54da9fd8dac8871bd13e527db4de5d30e22a4",
+        "member": "strata.exe",
+        "present": {
+            _COMPONENT_ENGINE_INFO.format(version="0.1.70"): 1,
+            "STRATA_PF_SYNC_DEBUG": 2,
+            "--conversation-cache-mib": 9,
+            "--conversation-cache-min-tokens": 2,
+            "strata serve: DFlash2 drafter on (": 1,
+            "STRATA_BATCH_DF2: ": 4,
+            "strata generate: layer split: CUDA": 11,
+            "strata generate: elastic K/V: ": 1,
+            "strata generate: 0-slot expert cache mode (k_floor = 0):": 1,
+        },
+        "absent": ("engine=0.1.69",),
+        "diff_allowed_if_resolved": frozenset(),
+    },
+}
+
+
+def _review_component_engine_source(src, commit, build_commit, *, allowed=_SYMBOL_FLAGS_ONLY,
+                                    refusal="component build and Strata tag differ in reviewed engine sources"):
     changes = git(src, "diff", "--name-only", "--no-renames", build_commit, commit, "--", "engine/").splitlines()
-    if set(changes) - {"engine/cmake/strata_symbols.cmake"}:
-        raise Incomplete("component build and Strata tag differ in reviewed engine sources")
+    if set(changes) - allowed:
+        raise Incomplete(refusal)
+
+
+def git_commits_for_prefix(src, prefix):
+    """Find commit objects, without resolving ref names or guessing from git's ambiguous-revision diagnostics."""
+    objects = git(src, "rev-parse", f"--disambiguate={prefix}").splitlines()
+    return [object_id for object_id in objects if git(src, "cat-file", "-t", object_id).strip() == "commit"]
+
+
+def archive_member_marker_counts(archive, member, patterns) -> dict[str, int]:
+    """Count literal non-overlapping byte matches in one member of an already inspected engine archive."""
+    encoded = {pattern: pattern.encode("ascii") for pattern in patterns}
+    if not encoded:
+        return {}
+    if not all(encoded.values()):
+        raise ValueError("an engine marker cannot be empty")
+    counts, next_start = dict.fromkeys(encoded, 0), dict.fromkeys(encoded, 0)
+    overlap = max(map(len, encoded.values())) - 1
+    try:
+        with tarfile.open(archive, "r|gz") as tar:
+            for info in tar:
+                if info.name != member:
+                    continue
+                if not info.isreg() or info.issparse():
+                    raise Incomplete(f"engine marker scan: {member} is not a regular file")
+                with tar.extractfile(info) as stream:
+                    previous, consumed = b"", 0
+                    for block in iter(lambda: stream.read(CHUNK), b""):
+                        window = previous + block
+                        base = consumed - len(previous)
+                        for marker, pattern in encoded.items():
+                            # Ignore hits entirely in the earlier block and preserve non-overlap across the seam.
+                            start = max(next_start[marker] - base, len(previous) - len(pattern) + 1, 0)
+                            while (hit := window.find(pattern, start)) >= 0:
+                                counts[marker] += 1
+                                start = hit + len(pattern)
+                                next_start[marker] = base + start
+                        previous = window[-overlap:] if overlap else b""
+                        consumed += len(block)
+                return counts
+    except (tarfile.TarError, EOFError):
+        raise Incomplete("engine marker scan: archive unreadable") from None
+    raise Incomplete(f"engine marker scan: {member} is missing")
+
+
+def _component_engine_review_entry(tag, reviews):
+    if release_version(tag) < COMPONENT_REVIEW_SINCE:
+        return None
+    key = tag.removeprefix("v")
+    if key not in reviews:
+        raise Incomplete(f"no reviewed component engine source review for v{key}")
+    return reviews[key]
+
+
+def _unpublished_build_status(src, tag, tag_commit, review):
+    commits = git_commits_for_prefix(src, review["build_commit"])
+    if not commits:
+        return "unpublished-build-reviewed", _UNPUBLISHED_BUILD_NOTE
+    if len(commits) != 1:
+        raise Incomplete("component build commit prefix is ambiguous in the local Strata clone")
+    _review_component_engine_source(
+        src, tag_commit, commits[0], allowed=review["diff_allowed_if_resolved"],
+        refusal=f"component build commit now resolves and engine/ differs from v{tag.removeprefix('v')}; review required",
+    )
+    return "source-diff-reviewed (build commit resolved)", "The build commit now resolves; update UPSTREAM.md."
+
+
+def review_component_engine(src, tag, tag_commit, component, archive_path, *,
+                            reviews=COMPONENT_ENGINE_SOURCE_REVIEWS, marker_counts=None) -> dict:
+    """Check the inspected component against the exact release review; optionally share the draft's marker scan."""
+    review = _component_engine_review_entry(tag, reviews)
+    if review is None:
+        return {"status": "not-reviewed-before-0.2.22"}
+    pin = component["pin"]
+    if review["kind"] == "diff":
+        _review_component_engine_source(src, tag_commit, pin["build_commit"], allowed=review["allowed"])
+        return {"status": "source-diff-reviewed"}
+    if (pin["build_commit"], pin["build_id"]) != (review["build_commit"], review["build_id"]):
+        raise Incomplete("component build is not the reviewed unpublished build")
+    status, note = _unpublished_build_status(src, tag, tag_commit, review)
+    if sha256_file(archive_path) != review["archive_sha256"]:
+        raise Incomplete("component archive SHA-256 differs from the reviewed unpublished build")
+    if pin["manifest_sha256"] != review["manifest_sha256"]:
+        raise Incomplete("component manifest SHA-256 differs from the reviewed unpublished build")
+    expected = review["present"] | dict.fromkeys(review["absent"], 0)
+    extra = () if marker_counts is None else tuple(m.decode("ascii") for m in _DFLASH2_ARCHIVE_MARKERS)
+    found = archive_member_marker_counts(archive_path, review["member"], (*expected, *extra))
+    for marker, count in expected.items():
+        if found[marker] != count:
+            raise Incomplete(f"reviewed {review['member']} marker missing or changed: {marker.rstrip()}")
+    if marker_counts is not None:
+        marker_counts.update(found)
+    return {"status": status, "build_commit": pin["build_commit"], "archive_sha256": review["archive_sha256"],
+            "manifest_sha256": pin["manifest_sha256"], "markers_checked": len(expected), "note": note}
+
+
+def _component_engine_checklist(src, tag, tag_commit=None, *, assets=(), selected=None):
+    review = _component_engine_review_entry(tag, COMPONENT_ENGINE_SOURCE_REVIEWS)
+    # Historical report bytes did not include the v0.2.22 source diff (the draft still checks it).
+    if review is None or review["kind"] == "diff":
+        return None
+    if selected is not None:
+        if selected["name"] != review["archive"]:
+            raise Incomplete("selected component archive is not the reviewed unpublished build archive")
+        assets = (selected,)
+    commit = tag_commit or git(src, "rev-parse", f"{tag}^{{commit}}").strip()
+    status, note = _unpublished_build_status(src, tag, commit, review)
+    for asset in assets:
+        if asset["name"] == review["archive"]:
+            digest = asset.get("sha256", asset.get("digest"))
+            if digest is not None and digest.removeprefix("sha256:") != review["archive_sha256"]:
+                raise Incomplete("component release asset SHA-256 differs from the reviewed unpublished build")
+    prefix = f"component engine v{tag.removeprefix('v')}: "
+    build = review["build_commit"]
+    if status == "unpublished-build-reviewed":
+        count = len(review["present"]) + len(review["absent"])
+        summary = (f"{prefix}unpublished build {build}, reviewed (archive, manifest, {count} markers); "
+                   "not a source-to-binary attestation")
+    else:
+        summary = f"{prefix}build {build} now resolves; source diff reviewed; update UPSTREAM.md"
+    return {"status": status, "build_commit": build, "archive_checked": False, "summary": summary, "note": note}
 
 
 def _check_coder_shard_one(source, files):
@@ -3131,8 +3371,13 @@ def draft(api, root, predecessor, *, strata_tag, omp_tag, profile_id, strata_src
     omp_commit, omp_tag_object = omp_identity if downloads is not None else api.commit(REPOS["omp"], omp_tag)
     if git(strata_src, "rev-parse", f"{strata_tag}^{{commit}}").strip() != strata_commit:
         raise Incomplete("local candidate tag differs from live GitHub commit")
-    if since_0222 and component:
-        _review_component_engine_source(strata_src, strata_commit, component["pin"]["build_commit"])
+    component_review = None
+    marker_counts = {} if (drafting or data["strata"].get("drafting")) == "dflash2" else None
+    if component is not None:
+        component_review = review_component_engine(strata_src, strata_tag, strata_commit, component,
+                                                   Path(engine_archive), marker_counts=marker_counts)
+        if "archive_sha256" not in component_review:
+            component_review = None  # Preserve the historical report and draft artifacts.
     old = data["strata"]["commit"]
     old_tag = data["strata"]["tag"]
     def candidate_file(path, *, binary=False):
@@ -3395,7 +3640,7 @@ def draft(api, root, predecessor, *, strata_tag, omp_tag, profile_id, strata_src
     if since_0222 and plan["setup_args"]["family"] == "coder":
         _check_coder_shard_one(source, files)
     drafter_source = (dflash2_pins(api, strata_src, strata_commit, engine_archive, engine,
-                                  server_key=server_key, strata_tag=strata_tag)
+                                  server_key=server_key, strata_tag=strata_tag, marker_counts=marker_counts or None)
                       if drafting is not None else None)
     if tuned:
         if drafter_source["runtime_pack"] != "selq4":
@@ -3680,6 +3925,8 @@ def draft(api, root, predecessor, *, strata_tag, omp_tag, profile_id, strata_src
         raise Incomplete("OMP git tag changed during drafting")
     contents = {"qualification.json": ledger_bytes, "manifest.json": json_bytes(manifest),
                 "source-release.json": json_bytes(snapshot)}
+    if component_review is not None:
+        contents["component-engine-review.json"] = json_bytes(component_review)
     from scripts.campaign import campaign_lock
 
     compatibility = "docs/COMPATIBILITY.md"
@@ -3713,6 +3960,7 @@ def draft(api, root, predecessor, *, strata_tag, omp_tag, profile_id, strata_src
             "compatibility": compatibility,
             "planning": plan, "stock_plan": stock_setup_plan, "host_floors": host_floors, "dropped_stock_tips": dropped,
             "source_release": snapshot, "dependency_review": dependencies,
+            **({"component_engine_review": component_review} if component_review is not None else {}),
             "tag_object_shas": {name: sha for name, sha in (("strata", strata_tag_object), ("omp", omp_tag_object))
                                 if sha is not None},
             "omp_declared_context": data["omp"]["context_window"] - CONTEXT_SAFETY_TOKENS}
@@ -3899,6 +4147,9 @@ def main(argv=None):
                 result = report(api, ROOT, json.loads((ROOT / "upstream-watch.json").read_text()),
                                 strata_src=args.strata_src, pinned_tag=args.pinned_strata_tag, strata_tag=args.strata_tag)
             print(json.dumps(result, indent=2))
+            component_check = result.get("checklist", {}).get("component_engine")
+            if component_check is not None:
+                print(component_check["summary"], file=sys.stderr)
             count = sum(len(r.get("newer", [])) for r in result["releases"].values())
             print(f"{'INCOMPLETE' if not result['complete'] else 'NEWS' if result['news'] else 'NO NEWS'}: "
                   f"{count} newer releases; {len(result['tracked'])} tracked items; {len(result['errors'])} errors", file=sys.stderr)
