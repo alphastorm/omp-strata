@@ -195,8 +195,7 @@ class StrataFrontendMock(OmpTestCase):
 
     def mounted_device_call(self, strata_config=None):
         """launch-omp's tool surface: stock OMP mounts `ast_edit` instead of declaring it, and the model
-        calls it by name. The profile's own window keeps stock OMP from writing a handoff document for this larger
-        prompt, as it does in a 32K window; every request stays well inside the MockEngine's context."""
+        calls it by name. Keep the profile's own window so OMP does not write a handoff document for a 32K window."""
         (self.repo / "fixture.py").write_text('print("old")\n', encoding="utf-8")
         rewrite = json.dumps([{"pat": 'print("old")', "out": 'print("new")'}])
         scripts = [qwen_call("ast_edit", ops=rewrite, paths='["fixture.py"]')]
@@ -210,7 +209,10 @@ class StrataFrontendMock(OmpTestCase):
             scripts += [resolve,
                         "</think>\n\nRewrote the fixture."]
         self.start_frontend(scripts, context_window=None, strata_config=strata_config)
-        return self.run_omp(tools=None, prompt="Make fixture.py print new.")
+        # On 19.3 the full system prompt leaves too little room on Linux in the byte-counting MockEngine.
+        # Shorten only the fixture prompt: passing --tools would declare the built-ins instead of mounting them.
+        run = self.run_frontend_omp if omp_version(self.layout.profile) >= (19, 3, 0) else self.run_omp
+        return run(tools=None, prompt="Make fixture.py print new.")
 
     @unittest.skipUnless(STRATA_UNDECLARED_CALL_POLICY, "the undeclared_tool_calls setting ships in Strata v0.2.12")
     def test_mounted_device_called_by_name_ends_the_turn_as_text(self):

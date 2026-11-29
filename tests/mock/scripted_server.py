@@ -381,10 +381,13 @@ class OmpTestCase(unittest.TestCase):
         return max(sessions, key=lambda path: path.stat().st_mtime_ns)
 
     def assert_success(self, result, text=None):
-        self.assertEqual(result["returncode"], 0, result["stderr"][-1800:])
         assistants = [m for m in result["messages"] if m.get("role") == "assistant"]
-        self.assertTrue(assistants, result["stderr"][-1800:])
-        self.assertEqual(assistants[-1]["stopReason"], "stop")
+        # In JSON print mode a provider refusal can be an assistant errorMessage with empty stderr.
+        error = next((m["errorMessage"] for m in reversed(assistants) if m.get("errorMessage")), "")
+        detail = (result["stderr"].strip() or error or result["stdout"])[-1800:]
+        self.assertEqual(result["returncode"], 0, detail)
+        self.assertTrue(assistants, detail)
+        self.assertEqual(assistants[-1]["stopReason"], "stop", detail)
         if text is not None:
             self.assertEqual("".join(b.get("text", "") for b in assistants[-1]["content"]
                                      if b.get("type") == "text"), text)
