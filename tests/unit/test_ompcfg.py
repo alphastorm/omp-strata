@@ -33,7 +33,7 @@ def rollback_renders(repo, root):
         for path in sorted((repo / kind).glob("*.json")):
             route = load_route(path) if kind == "routes" else None
             profile = route.main if route else load(path)
-            if release_version(profile.data["omp"]["version"]) >= (19, 2, 0):
+            if release_version(profile.data["omp"]["version"]) >= (19, 3, 0):
                 continue
             layout = Layout(root, profile)
             installed = install_route_config(layout, route) if route else install_profile_config(layout)
@@ -53,6 +53,28 @@ def rollback_renders(repo, root):
     return result
 
 
+def rollback_env(repo, root):
+    """Frame each profile's empty-base environment with its name, independent of the fixture HOME."""
+    digest = hashlib.sha256()
+    count = 0
+    for path in sorted((repo / "profiles").glob("*.json")):
+        profile = load(path)
+        if release_version(profile.data["omp"]["version"]) >= (19, 3, 0):
+            continue
+        layout = Layout(root, profile)
+        env = isolated_env(layout, api_key="fixture", base_env={})
+        home = str(layout.omp_home.resolve())
+        if os.name != "nt":
+            for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"):
+                if env.pop(name.lower()) != env[name]:
+                    raise AssertionError("mismatched POSIX proxy spellings")
+        normalized = {k: v.replace(home, "<HOME>").replace(os.sep, "/") if v.startswith(home) else v
+                      for k, v in env.items()}
+        digest.update(path.name.encode() + b"\0" + json.dumps(normalized, sort_keys=True).encode() + b"\0")
+        count += 1
+    return {"count": count, "sha256": digest.hexdigest()}
+
+
 class OmpConfigTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -63,6 +85,7 @@ class OmpConfigTests(unittest.TestCase):
         repo = Path(__file__).resolve().parents[2]
         golden = json.loads((repo / "tests/fixtures/omp-rollback-renders.json").read_text())
         self.assertEqual(golden["renders"], rollback_renders(repo, self.layout.root.resolve()))
+        self.assertEqual(golden["env"], rollback_env(repo, self.layout.root.resolve()))
 
     def test_offline_is_only_a_literal_on_v19_routes(self):
         profile = self.layout.profile
