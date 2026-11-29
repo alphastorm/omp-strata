@@ -82,6 +82,15 @@ class IsolationGate(OmpTestCase):
                 else:
                     self.fail(f"emitted setting is absent from pinned OMP registry: {dotted}")
         check(wanted)
+        if release_version(self.layout.profile.data["omp"]["version"]) >= (19, 3, 0):
+            # Stock 828ffec8 discovery/index.ts imports these providers. There is no replacement allowlist;
+            # compare the reviewed IDs with the *effective* settings, not the integration's provider constant.
+            non_native = {"agent-plugins", "agents", "agents-md", "claude", "claude-md", "claude-plugins",
+                          "codex", "custom-context", "mcp-json", "omp-plugins", "opencode", "skillshare",
+                          "ssh-config", "ssh-json"}
+            disabled = set(effective["disabledProviders"]["value"])
+            self.assertLessEqual(non_native, disabled)
+            self.assertNotIn("native", disabled)
         self.assertEqual(self.config("get", "retry.enabled", "--json").returncode, 0)
 
     def test_invalid_models_schema_cannot_dispatch(self):

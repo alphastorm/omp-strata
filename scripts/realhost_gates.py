@@ -817,7 +817,11 @@ def cors_preflight(url: str) -> dict:
 
 
 # (forced threshold, dense digit rows): ceil1K(1.25 * fixed / .8), then measure the Qwen tool turn.
-FORCED_COMPACTION = {(19, 0, 0): (10_000, 112), (19, 2, 0): (11_000, 120)}
+FORCED_COMPACTION = {(19, 0, 0): (10_000, 112), (19, 2, 0): (11_000, 120), (19, 3, 0): (12_000, 133)}
+
+# G17's instruction and one-word attachment: Qwen overhead plus ~300 tokens of slack. The 19.3.0
+# estimate uses the Darwin first-body delta against 19.2.1; native token counts are measured in qualification.
+G17_OVERHEAD = {(0,): 7_300, (19, 2, 0): 7_900, (19, 3, 0): 8_346}
 
 
 def forced_compaction(profile) -> tuple[int, int]:
@@ -1667,8 +1671,8 @@ def g17(layout: Layout, key: str, ev: Path) -> dict:
         over_ok = over["status"] == 400 and boundary["over"]["never_truncated_message"]
     # 3. OMP near-limit typed tool follow-up with the production configuration. Stock OMP fits each request's
     # max_tokens to the room it estimates is left, so the wire cap is sampled from /status, not assumed.
-    # Qwen BPE with the G17 instruction and one-word attachment: 7,604 on 19.2.1. Keep ~300 tokens of slack.
-    overhead = 7_900 if ompcfg.omp_version(layout.profile) >= (19, 2, 0) else 7_300
+    version = ompcfg.omp_version(layout.profile)
+    overhead = G17_OVERHEAD[max(key for key in G17_OVERHEAD if key <= version)]
     target_first = g17_near_limit_tokens(omp_window(layout.profile.data),
                                         omp_version=layout.profile.data["omp"]["version"])
     lines = int((target_first - overhead) / per_line)

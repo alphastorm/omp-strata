@@ -6,6 +6,7 @@ import threading
 import unittest
 
 from omp_strata.remote import RemoteSession
+from omp_strata.ompcfg import omp_version
 from omp_strata.transcript import find_sessions, load
 from scripts.fanout_proof import delivered_results, run_fanout
 import tests.mock.test_remote_client as fixtures
@@ -136,6 +137,11 @@ class FleetRoutingTests(unittest.TestCase):
 
     def test_named_scout_cannot_execute_mutating_tools(self):
         f = self.fixture
+        if omp_version(f.profile) >= (19, 3, 0):
+            # With a prompted judge, stock's auto mode omits find. Enable it in this disposable project
+            # to distinguish a conditional builtin from a silently ignored name in the scout frontmatter.
+            (f.root / ".omp").mkdir()
+            (f.root / ".omp/config.yml").write_text('{"find":{"enabled":"on"}}\n')
         edited = f.root / "existing.txt"
         edited.write_text("ORIGINAL\n")
         written, executed = f.root / "written.txt", f.root / "executed.txt"
@@ -166,6 +172,8 @@ class FleetRoutingTests(unittest.TestCase):
         self.assertEqual(0, code, (out[-5000:], err))
         self.assertEqual(2, len(attempts), "rejected calls must return control to the scout")
         self.assertLessEqual(tool_names(attempts[0]), {"read", "find", "grep", "glob", "yield"})
+        if omp_version(f.profile) >= (19, 3, 0):
+            self.assertLessEqual({"read", "find", "grep", "glob"}, tool_names(attempts[0]))
         self.assertFalse(written.exists())
         self.assertFalse(executed.exists())
         self.assertEqual("ORIGINAL\n", edited.read_text())

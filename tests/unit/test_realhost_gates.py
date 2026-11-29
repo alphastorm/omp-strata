@@ -127,8 +127,15 @@ class StockCompactionCases(unittest.TestCase):
         # with the real probe's 112-line note and max_tokens 1024), so the mock run reads 80 lines with a 256-token
         # answer budget (macOS: 29,997 bytes). At 19.2.1 12 rows use 30,436 bytes and leave Linux 1,308
         # bytes before the 1,024-token minimum answer reserve. Keep the real forced threshold in both cases.
-        threshold, _ = gates.forced_compaction(f.layout.profile)
-        modern = gates.ompcfg.omp_version(f.layout.profile) >= (19, 2, 0)
+        threshold, real_rows = gates.forced_compaction(f.layout.profile)
+        version = gates.ompcfg.omp_version(f.layout.profile)
+        modern = version >= (19, 2, 0)
+        subset = version >= (19, 3, 0)
+        rows = 12 if modern else 80
+        if subset:
+            # Full-tool 19.3.0 reached 32,131 byte-tokens with just 12 rows on macOS. Mount only the
+            # two exercised tools and cross a byte-token threshold with the same note as the real gate.
+            threshold, rows = 17_000, real_rows
         base, _ = f.start_frontend(
             [qwen_call("read", path="note.txt"), qwen_call("bash", command="git status --short"),
              "</think>\n\negress", ok], max_tokens=256, context_window=None,
@@ -140,9 +147,14 @@ class StockCompactionCases(unittest.TestCase):
             binary = f.layout.omp_binary()
             binary.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f.binary, binary)  # dedicated copy: another dev-env test can have a retiring worker
+        stock_popen = gates.omp_popen
+        def run_client(layout, key, ws, events, args, **kwargs):
+            return stock_popen(layout, key, ws, events, ["--tools", "read,bash", *args], **kwargs)
+
         with patch.object(Layout, "omp_binary", return_value=binary), \
+             patch.object(gates, "omp_popen", run_client if subset else stock_popen), \
              patch.object(gates.NetTrace, "__enter__", lambda trace: trace), \
-             patch.object(gates, "forced_compaction", return_value=(threshold, 12 if modern else 80)):
+             patch.object(gates, "forced_compaction", return_value=(threshold, rows)):
             probe = gates.g13_egress_probe(f.layout, f.api_key, f.layout.root)
         self.assertFalse(probe["started"])
         self.assertEqual(0, probe["omp_daemon_survivors"])
@@ -155,6 +167,14 @@ class StockCompactionCases(unittest.TestCase):
         self.assertGreaterEqual(probe["compactions_observed"], 1)
         ws, = f.layout.work.glob("g13b-*")
         entries = gates.transcript.load(gates.session_for(f.layout, ws))
+        if subset:
+            snapshots = [entry["message"]["contextSnapshot"] for entry in entries
+                         if "contextSnapshot" in entry.get("message", {})]
+            sizes = [s["promptTokens"] for s in snapshots]
+            self.assertLess(snapshots[0]["nonMessageTokens"], .8 * threshold)
+            self.assertLess(sizes[0], threshold)
+            self.assertGreater(sizes[1], threshold)
+            self.assertLess(max(sizes) + 256, 31_744)
         self.assertEqual([(c["name"], c["is_error"]) for c in gates.transcript.tool_cycles(entries)],
                          [("read", False), ("bash", False)])
 
@@ -230,7 +250,7 @@ class StockCompactionCases(unittest.TestCase):
 
     def test_g18_uses_exact_model_entry_only_on_new_lane(self):
         # Stop at the first real client invocation: inspect the actual gate's settings without a GPU or client.
-        for version in ("18.8.6", "18.8.9", "19.0.0", "19.2.1"):
+        for version in ("18.8.6", "18.8.9", "19.0.0", "19.2.1", "19.3.0"):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as root:
                 profile = multi_profile()
                 profile.data["omp"]["version"] = version
@@ -243,7 +263,8 @@ class StockCompactionCases(unittest.TestCase):
                 if version != "18.8.6":
                     self.assertNotIn("thresholdTokens", settings)
                     self.assertEqual(settings["modelThresholds"], {"strata-local/fixture-model":
-                                     {"18.8.9": "f12000", "19.0.0": "f10000", "19.2.1": "f11000"}[version]})
+                                     {"18.8.9": "f12000", "19.0.0": "f10000", "19.2.1": "f11000",
+                                      "19.3.0": "f12000"}[version]})
                 else:
                     self.assertEqual(settings["thresholdTokens"], 12000)
                     self.assertNotIn("modelThresholds", settings)
