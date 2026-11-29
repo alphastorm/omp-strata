@@ -1,0 +1,2082 @@
+{
+  "profiles": {
+    "win11-rtx3090-coder-iq1m-131k-strata0.1.31-omp18.4.8.json": {
+      "fingerprint": "e0ab71bd340c78e578ccdd925e8f26853a045c51c9c2e0e7366f18bf585f33b9",
+      "engine_version": "0.1.31",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.31"
+      ]
+    },
+    "win11-rtx3090-coder-iq1m-131k-strata0.1.34-omp18.4.10.json": {
+      "fingerprint": "2c2c08277a06fc7a4ae89d05692236ab2e440a1f2a6f282fb2270c077cff3ccf",
+      "engine_version": "0.1.34",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.34"
+      ]
+    },
+    "win11-rtx3090-coder-iq1m-131k-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "3aa9946202a8bb8bd9ab985c945281a3be664e24b23c0ccc487e09e06d90c80f",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx3090-coder-iq1m-131k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "38a3e28f5ca424542f77b3506ba20e2693566d5da33e266fb96f541df6aebea1",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx3090-coder-iq1m-131k-strata0.1.39-omp18.5.0.json": {
+      "fingerprint": "ef4b97e88a0921ea44a9e502784481c768e71d3acdf79d85f3a3a2064977d3c7",
+      "engine_version": "0.1.39",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.39"
+      ]
+    },
+    "win11-rtx3090-coder-iq1m-131k-strata0.1.40.3-omp18.8.4.json": {
+      "fingerprint": "54fa22f25e79ecd7ce002109b3cad61e386f6e0fa9ab66e65c00e003ef8b54f7",
+      "engine_version": "0.1.40.3",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.40",
+        "Strata 0.1.40.3"
+      ]
+    },
+    "win11-rtx3090-coder-iq1m-131k-strata0.1.41-omp18.8.6.json": {
+      "fingerprint": "9018212029f979232429ede535bedbafc7ecd5fb761beb65cade39aedb0db3ad",
+      "engine_version": "0.1.41",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.41"
+      ]
+    },
+    "win11-rtx3090-coder-iq1m-262k-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "67f1248f981a15673343ac714f765ef841e386e68340b2ae04faee3c37c5bca5",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx3090-coder-iq1m-524k-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "6a8cccaa0e6c65bdc0b2ff8ae102940cc54087a320c66738ac070d38493feffa",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx3090-iq3s-131k-calibrated-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "5451a224aff6337373f3b01052f07a140f250a6ad59a807123aaa4197ed7aab5",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx3090-iq3s-131k-kvstream-strata0.1.31-omp18.4.8.json": {
+      "fingerprint": "3be7d6a5a0dc4505a4e4d0cbe4e2b6d993cc9d4c47fb0e79fddc4ed2cbbe553f",
+      "engine_version": "0.1.31",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.31"
+      ]
+    },
+    "win11-rtx3090-iq3s-131k-strata0.1.31-omp18.4.8.json": {
+      "fingerprint": "cf08e76f2d368a72a0fadb4bccb2193965facb06717b4f6ec997469d833f255a",
+      "engine_version": "0.1.31",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.31"
+      ]
+    },
+    "win11-rtx3090-iq3s-131k-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "9524f9dcb557494aa30fc00a1ddab09a999ca8340cc2215327a26636cba6f160",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx3090-iq3s-131k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "be2bfff2734413e2ec0192bc32ed117ff998894bc8b8895494dbcb701c3fd505",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx3090-iq3s-131k-strata0.1.39-omp18.5.0.json": {
+      "fingerprint": "7deb693e5cb69b1cd15a928378298a3e2cdc1a13f6dd19a1f2204cd87c943e06",
+      "engine_version": "0.1.39",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.39"
+      ]
+    },
+    "win11-rtx3090-iq3s-262k-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "8f4689fa36aae696c1022d128bb355202aac8baa501506172290d65be2c51d21",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx3090-iq3xxs-131k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "85b9c764c40b2fd2e3f3b0c7338bc0835ea7ea460c0cdf6e1b4faafb16e31e4e",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx3090-rtx4090-coder-iq1m-131k-strata0.1.42-omp18.8.9.json": {
+      "fingerprint": "c6a3bda1dc1ce32d3e11e3ef411d1f94da45b7859194b15871c5e3350c2dcf3b",
+      "engine_version": "0.1.42",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.42"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-131k-calibrated-slots4-tips-strata0.1.42-omp18.8.9.json": {
+      "fingerprint": "50175a0cc1050621183189fbfcee258b7264720321c50ebbf7d7bf65267e389a",
+      "engine_version": "0.1.42",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.42"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-131k-pw2-disp4090-strata0.1.42-omp18.8.9.json": {
+      "fingerprint": "fcc1057f16e09751f2ef90d572f331dd9cf84c32965bd375cb84ac4d9351b07e",
+      "engine_version": "0.1.42",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.42"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-131k-pw2-strata0.1.42-omp18.8.9.json": {
+      "fingerprint": "aaba71a281c7f87f66269291800f4e14bd222d179b59c827b8d0926056328ee4",
+      "engine_version": "0.1.42",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.42"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-131k-strata0.1.42-omp18.8.9.json": {
+      "fingerprint": "fafce9399bdd262b93f66728444c390b796628e3427f7fba2d09595223040e59",
+      "engine_version": "0.1.42",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.42"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-df2-disp4090-roles-split24-trimweights-pledirect-env86g-parking-strata0.2.10-omp18.16.0.json": {
+      "fingerprint": "555d7d258e11af0b9818d51c79fd461a90a2643c3d73ff222a7e60f267535082",
+      "engine_version": "0.1.56",
+      "engine_env_groups": [
+        "gdn_stack",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.56"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-df2-disp4090-roles-split24-trimweights-pledirect-env86g-parking-strata0.2.11-omp18.16.0.json": {
+      "fingerprint": "576dd271abfcbc881ba245580e3cd373db0d0d2649129d5f7a3d2ad3262a2020",
+      "engine_version": "0.1.57",
+      "engine_env_groups": [
+        "gdn_stack",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.57"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-df2-disp4090-roles-split24-trimweights-pledirect-env86g-parking-strata0.2.12-omp18.18.0.json": {
+      "fingerprint": "4099e2443d372b91ae1bb71be3f372e4d3dc93e82008d307ed435f6b730ba811",
+      "engine_version": "0.1.58",
+      "engine_env_groups": [
+        "gdn_stack",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.58"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-df2-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.12-omp18.18.0.json": {
+      "fingerprint": "4e57eb83412445ed09954498c4183ef5b55db972a38aa355f60e88e7406b01b7",
+      "engine_version": "0.1.58",
+      "engine_env_groups": [
+        "gdn_stack",
+        "select_two_pass",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.58"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-df2-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "0e7a57dd0f47f33a275fc0c464b2947a878d23853411d6d9af64d45d0f2c23e3",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [
+        "gdn_stack",
+        "select_two_pass",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-df2-disp4090-roles-split24-trimweights-pledirect-env86gts-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "21749b5536a4f9a071c90bd5d4444cad723940c8c6e9b47d4495b74dd28b56db",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [
+        "gdn_stack",
+        "qsa_split_attn",
+        "select_two_pass",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-df2-disp4090-roles-split24-trimweights-pledirect-env86gw-strata0.2.12-omp18.18.0.json": {
+      "fingerprint": "d0f38180b991ae9bd0ad1e65739156d46537c4036292c50692d16c93e0cc0553",
+      "engine_version": "0.1.58",
+      "engine_env_groups": [
+        "gdn_stack",
+        "iq4nl_w4a8",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.58"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "f006cf73e874d38c0faeb673225684ec2988d4db1f4d471b2237ad450d481f37",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [
+        "gdn_stack",
+        "select_two_pass",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.16-omp19.0.0.json": {
+      "fingerprint": "105f0b044fc25cb547c8f23d6c39d6049bd2767cc74e3aef5761280f8a6ba02c",
+      "engine_version": "0.1.62",
+      "engine_env_groups": [
+        "gdn_stack",
+        "select_two_pass",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.62"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.22-omp19.2.1.json": {
+      "fingerprint": "75adc4b496821025ad620da4b556f00fe172fb6b685e03218c6df3d61cd658ff",
+      "engine_version": "0.1.69",
+      "engine_env_groups": [
+        "gdn_stack",
+        "select_two_pass",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.69"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-k32-parking-strata0.2.3-omp18.12.6.json": {
+      "fingerprint": "36dc406c35a649869f4804cbd4cf82e7b6f703b783bdb24e49109a69de57f0d5",
+      "engine_version": "0.1.48",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.48"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-parking-strata0.1.42-omp18.8.9.json": {
+      "fingerprint": "c9f2cc56932f3f88c791b3a2f21c8c4406a8f608848cceb9e2bae78fce629a77",
+      "engine_version": "0.1.42",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.42"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-parking-strata0.1.43-omp18.10.1.json": {
+      "fingerprint": "ee002a94bf8cb3a6d1957207bcbaca590bd133ed6ec058dbce4aceb1765658ec",
+      "engine_version": "0.1.43",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.43"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-parking-strata0.1.43.1-omp18.10.1.json": {
+      "fingerprint": "5aaa2f482647bd44ab4d34430af579812d8491fd2fe7cc63da42fc35aa0b9bf1",
+      "engine_version": "0.1.43.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.43",
+        "Strata 0.1.43.1"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-parking-strata0.1.44.1-omp18.10.1.json": {
+      "fingerprint": "4eeb95cdbb629061537c2580ac39f9ce96977a254fd44e9030cef99c963d9d23",
+      "engine_version": "0.1.44.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.44",
+        "Strata 0.1.44.1"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-parking-strata0.2.1-omp18.10.1.json": {
+      "fingerprint": "ec16ef36811713251e916de2abbfb4308a5f7e5cf84a34ed978798d99f546044",
+      "engine_version": "0.1.46",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.46"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-parking-strata0.2.3-omp18.12.6.json": {
+      "fingerprint": "97b8725d9b0de43d2b9904cde20a8c48d3341eaaa49630a563e0fa9c268b5678",
+      "engine_version": "0.1.48",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.48"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-parking-strata0.2.7-omp18.13.2.json": {
+      "fingerprint": "6fff71c40334ae12983085f3e2ad7d1b23d69121cbcb4e6d108185cd92177f38",
+      "engine_version": "0.1.52",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.52"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-roles-parking-strata0.2.3-omp18.12.6.json": {
+      "fingerprint": "c9d982ca906ac1b680d5a42d2d1658a1e0263f6836b3b1b4524810a7f2d6347f",
+      "engine_version": "0.1.48",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.48"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-roles-parking-strata0.2.7-omp18.13.2.json": {
+      "fingerprint": "b526cdcb1d7a21359a31d5a07ef14d2b637a7b2dce5d9e5e0fddad06d6e27613",
+      "engine_version": "0.1.52",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.52"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-roles-parking-strata0.2.8-omp18.14.0.json": {
+      "fingerprint": "d8c9e936506be02382ad4e454f0772c4349252a6950969e5fa1c75535dce2c0a",
+      "engine_version": "0.1.54",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.54"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-roles-pledirect-parking-strata0.2.7-omp18.13.2.json": {
+      "fingerprint": "ee5a7297d840094be025bf3121202f2d74e662e7f7d9be02e412f05853a3c97e",
+      "engine_version": "0.1.52",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.52"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-roles-pledirect-parking-strata0.2.8-omp18.14.0.json": {
+      "fingerprint": "60e9c181502d47376aa8d67c174fcbe7d2300defed6724b50202bbe99942aed3",
+      "engine_version": "0.1.54",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.54"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-roles-split24-trimweights-pledirect-env86g-parking-strata0.2.10-omp18.16.0.json": {
+      "fingerprint": "546036d88eb5d9439c8c107dfcfb6c17f04bfe69fdba9757b41e21a880c1ac61",
+      "engine_version": "0.1.56",
+      "engine_env_groups": [
+        "gdn_stack",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.56"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-roles-split24-trimweights-pledirect-env86g-parking-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "45363f01e58127f3065340c861da826e868d7624737c13d1a89370fda5ffab3f",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [
+        "gdn_stack",
+        "sm86_table"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-roles-split24-trimweights-pledirect-parking-strata0.2.8-omp18.14.0.json": {
+      "fingerprint": "d35781251f4535919b54571def7c36b86cb150f264a82552ae2eefd8be344752",
+      "engine_version": "0.1.54",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.54"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3s-262k-pw2-disp4090-roles-split24-trimweights-pledirect-parking-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "f047ce69d596a00b1776292187fa2d13e98c682654c323487d069c09cfe73527",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtx3090-rtx4090-iq3xxs-131k-strata0.1.42-omp18.8.9.json": {
+      "fingerprint": "f2fa05344bec6cc9392fad19d4d5f4e67ea4555ce315d81eaae7763860e1a54c",
+      "engine_version": "0.1.42",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.42"
+      ]
+    },
+    "win11-rtx3090-ud-q4kxl-131k-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "4644a05673037cf0446e8e22019c45d9963ef71bd3e44d23d630c3e9b0982223",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx4090-coder-iq1m-131k-calibrated-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "7a3fd8d72b0b9772f284bb37f6c07c3c5ea0a9aa0567bef44f2bb6f150ca78a5",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx4090-coder-iq1m-131k-lowram-strata0.1.31-omp18.4.8.json": {
+      "fingerprint": "af4a9a21ac43bd847f1744210e40cf3c4df4a035d6832fbfb7a25bd42fa96a99",
+      "engine_version": "0.1.31",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.31"
+      ]
+    },
+    "win11-rtx4090-coder-iq1m-131k-lowram-strata0.1.34-omp18.4.10.json": {
+      "fingerprint": "af58f199d633b86863b2ba843140f332ac56e7f0ef5f4a9f59ec8ca8fe36a1ee",
+      "engine_version": "0.1.34",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.34"
+      ]
+    },
+    "win11-rtx4090-coder-iq1m-131k-strata0.1.31-omp18.4.8.json": {
+      "fingerprint": "6b6e55b9c146caaf2e1179497400f4985442e25aa0e633f0669248fa2e16cdcd",
+      "engine_version": "0.1.31",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.31"
+      ]
+    },
+    "win11-rtx4090-coder-iq1m-131k-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "fa73e4f78ac2586ef912f70a2a89133b2a9bc39942289fb0b4a053a45b20aa1f",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx4090-coder-iq1m-131k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "cfdcc6b15137460b5ec09d86420bdefeb56fa91c95910cc3eb5b6857c52553aa",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx4090-coder-iq1m-262k-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "ad14256cf1591631c44c378a2d577c788d20324a2856dba952d7897e3b38b5f9",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx4090-coder-iq1m-262k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "6fc8890a3df7780b6f71843227544d8eae3ede0c8324d352a565069cb0335db4",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx4090-iq3s-131k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "07af899788d49b27c49c8d84ee24683b09ecc2a89ef61dc86c7436326d1e17fc",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx4090-iq3s-131k-strata0.1.39-omp18.5.0.json": {
+      "fingerprint": "9f237d56b6fc61c2acdca685ee943a88db7dc74fafa34a4959b285cfa651fe7a",
+      "engine_version": "0.1.39",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.39"
+      ]
+    },
+    "win11-rtx4090-iq3s-262k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "64647f5ef0ca7dcb07439f135f9633fe23fe0e79febdfde11b722d364d0cfcdb",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx4090-iq3xxs-131k-calibrated-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "1a921b43f591d6ba3fafb354540c2c1c4aeafbdcbb9c4c94f6b0e3a51b5d87cf",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx4090-iq3xxs-131k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "b7ff7fd909ca27ff43d31224406a023c8d82f07afb8f138d6fdde9add370199d",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx4090-q2-0-131k-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "2eae56ddcd4896e90773355bb32bd36fbb68f5b90de53022320fd6c239aa0501",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx4090-ud-q4kxl-131k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "dbddcab72237556c91835fb3f55d4cd699e77228ce661dd3d7838d7ed9622f20",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.1.30-omp18.4.6.json": {
+      "fingerprint": "4d1e06fbb977fe888823814f9a9cb1e3c81f7279add9821d554e55a344df7af3",
+      "engine_version": "0.1.30",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.30"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.1.34-omp18.4.10.json": {
+      "fingerprint": "f1712e847856bcef46d2866d7fe0d1d718325c339d3e3040184151fbf1aa523d",
+      "engine_version": "0.1.34",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.34"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.1.36-omp18.4.12.json": {
+      "fingerprint": "79e5771f7003bdff61da80b93d5825ee5c3c6c411c362e68769c8e05e33feede",
+      "engine_version": "0.1.36",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.36"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "435d13f071fae7f495e0f18173dd87d7dfda678cb898836b6df3dfcae9086a3d",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.1.40.3-omp18.8.4.json": {
+      "fingerprint": "403438bf98d2c992f8205f419888b885defd3b22eba9f56eb5f849ffe13a48db",
+      "engine_version": "0.1.40.3",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.40",
+        "Strata 0.1.40.3"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.1.41-omp18.8.6.json": {
+      "fingerprint": "0cdf5137ea24145b8cf3f18cbc27f48d6abd415e90ef8d6687ad3cfdfaf77934",
+      "engine_version": "0.1.41",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.41"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.1.42-omp18.8.9.json": {
+      "fingerprint": "e8a6d302a518269ce7ba2adb54dc27b046e27eb2eb742fba4a104f4b7e77021f",
+      "engine_version": "0.1.42",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.42"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.1.43-omp18.10.1.json": {
+      "fingerprint": "5ec70fe3147c6c417564419a72cc5df141ab667ec9fcb9404c70b0b8d0e3bc65",
+      "engine_version": "0.1.43",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.43"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.1.43.1-omp18.10.1.json": {
+      "fingerprint": "a5f1cd405bdd648c95f2676327620d65a09e72d54a1a087d76a353ff0840a89d",
+      "engine_version": "0.1.43.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.43",
+        "Strata 0.1.43.1"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.1.44.1-omp18.10.1.json": {
+      "fingerprint": "9c8297a13c8c1ea12067159ec8f22244e72696d7d9979a8c6cbbde28de68f650",
+      "engine_version": "0.1.44.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.44",
+        "Strata 0.1.44.1"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.1-omp18.10.1.json": {
+      "fingerprint": "a60becd5ead12f58f3357151d60257b0ff54976b38b39cd0b731be1daf665923",
+      "engine_version": "0.1.46",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.46"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.10-omp18.16.0.json": {
+      "fingerprint": "4e1877a9e638609235bc592984a49ce2e9d1b8d31f7a5f4adef581177414160c",
+      "engine_version": "0.1.56",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.56"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.11-omp18.16.0.json": {
+      "fingerprint": "39fadbbebd8e4b90a1106dc97500c41249d1db374e43fda964c73a95246078b9",
+      "engine_version": "0.1.57",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.57"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.12-omp18.18.0.json": {
+      "fingerprint": "99941a03bfbf8aaa533d8fc0e0aee87657f15d2212c6b7482ccc6c49d12e7644",
+      "engine_version": "0.1.58",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.58"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "434035fe1672913aab82db278ffb86e8f61c622441fbe5b1dfd65663d641e91b",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.16-omp19.0.0.json": {
+      "fingerprint": "718e68aa9093ba522bf4f2462d0a9d6b5e472f47c06bae46ebb821fe8be0f7ea",
+      "engine_version": "0.1.62",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.62"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.2-omp18.10.1.json": {
+      "fingerprint": "473990d2f1e973207220460398a61c2011f1f71a3f253083a427fd3d60876168",
+      "engine_version": "0.1.47",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.47"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.22-omp19.2.1.json": {
+      "fingerprint": "ac041c428ab67bda430670c45a741ecdbf0b62f0f926438e0430067467c60ab7",
+      "engine_version": "0.1.69",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.69"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.3-omp18.12.6.json": {
+      "fingerprint": "5b7afa359ee0394f3e9fc8f10843ef5544ae413d9d805edfdc1bcdadded07c80",
+      "engine_version": "0.1.48",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.48"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.7-omp18.13.2.json": {
+      "fingerprint": "59ce01667ce540d8beb0b69de6977e1ec52fa41950cc7b8af4cf04f1549941d1",
+      "engine_version": "0.1.52",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.52"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.8-omp18.14.0.json": {
+      "fingerprint": "561f9ffcd6a6916b1d97f977a75fbbb47050cc2936a6481a1cc07f12a02d454f",
+      "engine_version": "0.1.54",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.54"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "82c7d990060408e7be7847a8087eeeea2a8676fd812d172188037ba3f0a0e9f0",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-131k.json": {
+      "fingerprint": "54b1075f2485b5d12962b627ad1735a80e077d3706b11ee027ac4d97a682d201",
+      "engine_version": "0.1.27",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.27"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.10-omp18.16.0.json": {
+      "fingerprint": "9e7738f3a3e20a2eddd34e4da95c38cca6df50025e6fdbee8f82685847359563",
+      "engine_version": "0.1.56",
+      "engine_env_groups": [
+        "gdn_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.56"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.11-omp18.16.0.json": {
+      "fingerprint": "fcd6086ac97e88a510292d93e69490b277db87bffbcdf4172c8c3449a1d8e427",
+      "engine_version": "0.1.57",
+      "engine_env_groups": [
+        "gdn_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.57"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.12-omp18.18.0.json": {
+      "fingerprint": "83cc077e087e9776d9fb14c3176740197d14c582216c17f0891544eac728520a",
+      "engine_version": "0.1.58",
+      "engine_env_groups": [
+        "gdn_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.58"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "46db7fbd2d00545682e6bae7d860d4fa07e3faf015467a4e884cb907947fde64",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [
+        "gdn_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.16-omp19.0.0.json": {
+      "fingerprint": "abf184029af488fa0354963c470ea24854180592591c476a989af27401db29d6",
+      "engine_version": "0.1.62",
+      "engine_env_groups": [
+        "gdn_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.62"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.22-omp19.2.1.json": {
+      "fingerprint": "6f77013eff6c2d8934634f8288c206b375892d6815af748c3fbfd9aa2a589b63",
+      "engine_version": "0.1.69",
+      "engine_env_groups": [
+        "gdn_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.69"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "d28141f5a51d668194ad41b59f3239811a09f923a6914bd4dd73717ae8e44c57",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [
+        "gdn_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envgc-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "e5eba16e916e8c0651f4a212006c16763e28dd3d5d0500487d93ae621acd7ed1",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [
+        "gdn_stack",
+        "spec_cost"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envgt-strata0.2.12-omp18.18.0.json": {
+      "fingerprint": "d45dc199ca8bcba521164bbd470626d62bb1e3743f041c65c4fabb556789537b",
+      "engine_version": "0.1.58",
+      "engine_env_groups": [
+        "gdn_stack",
+        "select_two_pass"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.58"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "884d940cdba61b52e4201a821f87982045891a00620490704e54f9e95c462b4d",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-strata0.1.44.1-omp18.10.1.json": {
+      "fingerprint": "9ff240c00b8c9099e9f5597faf93527007af4147b54703c0a7de6e2ce9eed9a6",
+      "engine_version": "0.1.44.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.44",
+        "Strata 0.1.44.1"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-strata0.2.1-omp18.10.1.json": {
+      "fingerprint": "2ea639b91f576cbe281945b0239904adeffe820050fde2c0db35706c6b84f88b",
+      "engine_version": "0.1.46",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.46"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-strata0.2.2-omp18.10.1.json": {
+      "fingerprint": "f0c938c478e48a0cadbc465a35ab08ded9a610b45ca3053aa07b67121d7f2a8e",
+      "engine_version": "0.1.47",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.47"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-strata0.2.3-omp18.12.6.json": {
+      "fingerprint": "055c4ecaf6f161ee737d63dabbca9796b57a3494359793cc1ea96cec045896f7",
+      "engine_version": "0.1.48",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.48"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-strata0.2.7-omp18.13.2.json": {
+      "fingerprint": "0d52aaa9dbea5e225781606b0a3ac4566376012cec0d4036a0db9ff0c6eab57f",
+      "engine_version": "0.1.52",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.52"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-strata0.2.8-omp18.14.0.json": {
+      "fingerprint": "a0aaf7852a8b2fe0da26b6992db75fd39213b456f7e1a79cddf550e5cf1195cb",
+      "engine_version": "0.1.54",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.54"
+      ]
+    },
+    "win11-rtx5090-coder-iq1m-262k-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "bf4f1a94783ec0dd4fa2835bff79f135254bfe2a3d1eef1329b54692cdd2c580",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtx5090-iq3s-131k-lowram-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "ea6573f875dd266d2b245824611907079275db507e85bf912672418ac51aa41e",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtx5090-iq3s-262k-lowram-kvvram-kvgrow-envg-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "8d438e09d4dad1643c44be588dc5dce928c8d4953d8c386b453f5a96616625d9",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [
+        "gdn_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtx5090-q2-0-131k-strata0.1.38-omp18.5.0.json": {
+      "fingerprint": "9554a69d8621a5ec9460c647883edcae33f078ffb63e962674dbb23c758d8765",
+      "engine_version": "0.1.38",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.38"
+      ]
+    },
+    "win11-rtxpro6000-coder-iq1m-131k-strata0.1.44.1-omp18.10.1.json": {
+      "fingerprint": "61a2bbc0ecbc797413ac6b0723f3ebfc01e1009b6f57532b254c195277ca4de8",
+      "engine_version": "0.1.44.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.44",
+        "Strata 0.1.44.1"
+      ]
+    },
+    "win11-rtxpro6000-coder-iq1m-262k-strata0.1.44.1-omp18.10.1.json": {
+      "fingerprint": "e62c8583e4d14e400436f39a91b39e35be3ff646b54826e632ddc8f23375a7d2",
+      "engine_version": "0.1.44.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.44",
+        "Strata 0.1.44.1"
+      ]
+    },
+    "win11-rtxpro6000-dsv41-iq2xs-262k-experts6-strata0.2.11-omp18.16.0.json": {
+      "fingerprint": "51642761f608b94cab7cda52d7dee4c48369168e1933776c9d47f71f49b3b23b",
+      "engine_version": "0.1.57",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata ds4-0.1"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-131k-slots4-parking-strata0.1.40.3-omp18.8.3.json": {
+      "fingerprint": "adbb4976f90e37450d931bddc668c976a5ab16835310e8803625eb983a81cc04",
+      "engine_version": "0.1.40.3",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.40",
+        "Strata 0.1.40.3"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-131k-slots4-parking-strata0.1.40.3-omp18.8.4.json": {
+      "fingerprint": "61de544a8f5f003f61b2b987f3b2203a9d20c409970f0a48c363110325adb54b",
+      "engine_version": "0.1.40.3",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.40",
+        "Strata 0.1.40.3"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-131k-slots4-parking-strata0.1.41-omp18.8.6.json": {
+      "fingerprint": "c770ec055524df2f52f12a9d173adda1acc640de067c91f3aac7fb2233d3f9c8",
+      "engine_version": "0.1.41",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.41"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-131k-strata0.1.39-omp18.5.0.json": {
+      "fingerprint": "a6e96c8208f7bdf5cdfb88648002672736804df2dbb75a7c0af4e682f6513041",
+      "engine_version": "0.1.39",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.39"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-131k-strata0.1.40.1-omp18.5.0.json": {
+      "fingerprint": "ef299ef1bcd064d8d4ac705e7989be06cdf87c918e33faf992f9d33dae6c671c",
+      "engine_version": "0.1.40.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.40",
+        "Strata 0.1.40.1"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-131k-strata0.1.40.1-omp18.7.0.json": {
+      "fingerprint": "041c0bb0293cb1399460093e96242ee724fa8d5a96d81ff79ed04e2334d94cb2",
+      "engine_version": "0.1.40.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.40",
+        "Strata 0.1.40.1"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-131k-strata0.1.40.2-omp18.8.0.json": {
+      "fingerprint": "444ba68e9e4061c6eeea712f8994d0144cea4271c4339c905d983ca3f58c0390",
+      "engine_version": "0.1.40.2",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.40",
+        "Strata 0.1.40.2"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-df2-pledirect-kvvram-envg-parking-strata0.2.11-omp18.16.0.json": {
+      "fingerprint": "ab60b81c833c38391e24e8ab8d3c6cc81e7e42a5adef6a231210e13fc4f25a26",
+      "engine_version": "0.1.57",
+      "engine_env_groups": [
+        "gdn_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.57"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-batchmtp-pledirect-kvvram-envpg-parking-strata0.2.10-omp18.16.0.json": {
+      "fingerprint": "29464f66c3d4e692d7fe779507f492d48044b7d27f610abaa0ec387da5e6535a",
+      "engine_version": "0.1.56",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.56"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-batchmtp-pledirect-kvvram-envpg-parking-strata0.2.11-omp18.16.0.json": {
+      "fingerprint": "c24c86c739b0a57cbbfe8c5418ca711200399b389e8ee133487afdc979d68238",
+      "engine_version": "0.1.57",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.57"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-batchmtp-pledirect-kvvram-envpg-parking-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "c18797cf221bccc0d86dc0af3e3c9c082990b0b3949b39f32b9701b1ddbcaa89",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-batchmtp-pledirect-parking-strata0.2.8-omp18.14.0.json": {
+      "fingerprint": "9f4a2da58a71a25236c54e177659295a662fcb477a73d868de8133650ffd96ff",
+      "engine_version": "0.1.54",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.54"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-batchmtp-pledirect-parking-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "00bc4e0d5370c9f8438dedc095668c7c03cf57605262f6fad2e2aea390d4bc79",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.11-omp18.16.0.json": {
+      "fingerprint": "bc2c503183b7800efa12ecd1103072bcc963d5baef1be5bd9e183c7415468e24",
+      "engine_version": "0.1.57",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.57"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.12-omp18.18.0.json": {
+      "fingerprint": "67f439eb7e96a6c4650d615d26a8844b5799dd21a17a5db20c7f122a0fe6ca1d",
+      "engine_version": "0.1.58",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.58"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "777f087782be6d186cb1dbcdc349e0640c912eb3b46934ce968d9d010ec010b3",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.16-omp19.0.0.json": {
+      "fingerprint": "899a4ffa1078182ae326f0bf609a99ecc0d00b09538a9e127d2ec727f6e54dd4",
+      "engine_version": "0.1.62",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.62"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1.json": {
+      "fingerprint": "6f20854e4d38ffe62ec130c0e4068d706100cbc38d12f5bc412ccfad0acf9ddb",
+      "engine_version": "0.1.69",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.69"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpgt-parking-strata0.2.12-omp18.18.0.json": {
+      "fingerprint": "1cc1f7f386f1ca6e5887f204891a4cf949324b7de61f9a2dd7461ea856770dfc",
+      "engine_version": "0.1.58",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack",
+        "select_two_pass"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.58"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-df2conf055-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "36802b405343d8ad1eb35ff5ff8dc6faac4f579da0e4a3261ea1139c1eb03ab7",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.12-omp18.18.0.json": {
+      "fingerprint": "c5e00be6463c6854c292c33eea5dad337d7f524c3cb5f44a4ee42bdcf896357c",
+      "engine_version": "0.1.58",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.58"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3.json": {
+      "fingerprint": "51c637fee04c3de0f7b19bfd65339cf6134e3e72e369cb348dc55b83af9cbecc",
+      "engine_version": "0.1.59",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.59"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.16-omp19.0.0.json": {
+      "fingerprint": "aa548e3e7a2fa3b9117d0506566a116daa2595961e646f43f6a71622b8cd1dc9",
+      "engine_version": "0.1.62",
+      "engine_env_groups": [
+        "gdn_stack",
+        "parallel_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.62"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.1.41-omp18.8.6.json": {
+      "fingerprint": "984598c02aad118b8b2a16ecefdd4d26004fb1f6f9cff1282af4a95fc696b1c6",
+      "engine_version": "0.1.41",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.41"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.1.42-omp18.8.9.json": {
+      "fingerprint": "7ee9263ca729bf308ef3c14a0196e0608b216da93140ee9a5cd6be638a993660",
+      "engine_version": "0.1.42",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.42"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.1.43-omp18.10.1.json": {
+      "fingerprint": "857c0d7f8125f956037b2a0ffde2d3c258fa29333ade6430e53407a251509341",
+      "engine_version": "0.1.43",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.43"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.1.43.1-omp18.10.1.json": {
+      "fingerprint": "eeaf4c597182a8dec8a681c975452bcc4c04970ed69086a72ae4fbf9fc8b8011",
+      "engine_version": "0.1.43.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.43",
+        "Strata 0.1.43.1"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.1.44.1-omp18.10.1.json": {
+      "fingerprint": "80a6a9936a2972a7c7553b9bcef94315f1b2a863ccfc44654023643eb71b4042",
+      "engine_version": "0.1.44.1",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.44",
+        "Strata 0.1.44.1"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.2.1-omp18.10.1.json": {
+      "fingerprint": "7b5d41632623fa8e3bbf78ff23d8413b3a17d7f1997d06f03f390eb38945b969",
+      "engine_version": "0.1.46",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.46"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.2.2-omp18.10.1.json": {
+      "fingerprint": "5adc12db31d6c9636b5d0c455241f3cb5d8ce1dcdc17438182c3098c09f1a9c8",
+      "engine_version": "0.1.47",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.47"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.2.3-omp18.12.6.json": {
+      "fingerprint": "349248ac0b60d278e37d607576a48148fb68ab052f32850c37680b2c659b2468",
+      "engine_version": "0.1.48",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.48"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.2.7-omp18.13.2.json": {
+      "fingerprint": "6f8fc6b2683ef4e1118b36401b93517916b31a1da12949260cc96e85d9f47e3d",
+      "engine_version": "0.1.52",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.52"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.2.8-omp18.14.0.json": {
+      "fingerprint": "5612e5970d1470b9a3bdd70b399e3a2a83946c4cc22bc37d8eb0165e13f883aa",
+      "engine_version": "0.1.54",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.54"
+      ]
+    },
+    "win11-rtxpro6000-iq3s-262k-slots4-pledirect-parking-strata0.2.8-omp18.14.0.json": {
+      "fingerprint": "0c5ba5d66d825ca7a68fe7b198ffef0bf586de0abdddb9c368753aef31a21837",
+      "engine_version": "0.1.54",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.54"
+      ]
+    },
+    "win11-rtxpro6000-nvfp4-qad-262k-slots4-batchmtp-pledirect-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "9a97eaff7b06eed9957e1386be44cc7875a99388089c5aa5fcc5ff95e7131f1c",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtxpro6000-nvfp4-qad-262k-slots4-batchmtp-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "9f87eb77fe23517636aa3ddba7f39766172043bd2cb6f2deee483f0c33c7ddbd",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtxpro6000-nvfp4-qad-262k-slots4-strata0.2.3-omp18.12.6.json": {
+      "fingerprint": "2e19b3444387fc1ff3437edc2648eaa326909c782bacabcbaf23b09cafdcf8f3",
+      "engine_version": "0.1.48",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.48"
+      ]
+    },
+    "win11-rtxpro6000-ud-iq4xs-262k-slots4-batchmtp-pledirect-parking-strata0.2.9-omp18.15.0.json": {
+      "fingerprint": "e982111e03f8133b93859961e14740b6104490da6d0b7cc5926d2ebd7a035b76",
+      "engine_version": "0.1.55",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.55"
+      ]
+    },
+    "win11-rtxpro6000-ud-q4kxl-131k-strata0.1.39-omp18.5.0.json": {
+      "fingerprint": "e60c6bf2cad8a86a9561713fa7e4efde151f39b0769c39dbe66c5954cfc4aafc",
+      "engine_version": "0.1.39",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.39"
+      ]
+    },
+    "win11-rtxpro6000-ud-q4kxl-262k-slots4-batchmtp-pledirect-parking-strata0.2.11-omp18.16.0.json": {
+      "fingerprint": "21605d9cd15eb22a338a6a2de9c00c407293bee4e463854875bb8e6b6acbbe89",
+      "engine_version": "0.1.57",
+      "engine_env_groups": [],
+      "runtime_build_labels": [
+        "Strata 0.1.57"
+      ]
+    },
+    "win11-rtxpro6000-ud-q5kxl-262k-df2-pledirect-kvvram-envg-parking-strata0.2.11-omp18.16.0.json": {
+      "fingerprint": "81cd556548451fe37c92848d368db04e97af0a10272ac922c0d633ccec89564d",
+      "engine_version": "0.1.57",
+      "engine_env_groups": [
+        "gdn_stack"
+      ],
+      "runtime_build_labels": [
+        "Strata 0.1.57"
+      ]
+    }
+  },
+  "engines": {
+    "0.1.31": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.34": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.36": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.38": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.39": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.40.3": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.41": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.42": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": true,
+      "start_fallback_lines": []
+    },
+    "0.1.56": {
+      "start_path_sources": [
+        "serve/server.py",
+        "strata_control/drafting.py",
+        "strata_control/vram_fit.py",
+        "strata_control/draft_layer.py"
+      ],
+      "engine_env_group_values": {
+        "gdn_stack": {
+          "STRATA_GDN_TC": "1",
+          "STRATA_GDN_CONVL2": "2"
+        },
+        "sm86_table": {
+          "STRATA_ADAPT_NOWAIT": "1",
+          "STRATA_ADAPT_LAG": "2",
+          "STRATA_CPU_IQ_ALL_EXACT1": "1",
+          "STRATA_SIDE_MIXER": "2",
+          "STRATA_ATTN_DAILY": "1",
+          "STRATA_GR_UP75": "1",
+          "STRATA_GU_SWIGLU": "1",
+          "STRATA_QSA_ROWS": "1",
+          "STRATA_B6_MMVQ_ROWS": "1"
+        },
+        "parallel_stack": {
+          "STRATA_CKPT_POOL": "1",
+          "STRATA_CKPT_POOL_READY": "4",
+          "STRATA_SLOT_CKPT_MOVE": "1",
+          "STRATA_SLOT_COPY_DIRECT": "1",
+          "STRATA_SLOT_COPY_BATCHSYNC": "1",
+          "STRATA_BATCH_GDN_GROUPS": "1",
+          "STRATA_BATCH_ATTN_ROWS": "1",
+          "STRATA_BATCH_SELF_COMMIT": "1",
+          "STRATA_QSA_SLOTS": "1"
+        }
+      },
+      "stage_order_reviewed": true,
+      "start_fallback_lines": [
+        [
+          "vram_fit",
+          "short of GPU memory: more is read from RAM and the SSD, expect it to be slower"
+        ],
+        [
+          "arena_ram",
+          "strata generate: not enough RAM for the expert arena ("
+        ],
+        [
+          "mtp_dropped",
+          "this start runs without the draft layer (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "small_cache_loan",
+          "prompts are read in smaller chunks, expect them to be slower"
+        ],
+        [
+          "host_output_head",
+          "strata generate: short of GPU memory: the cache had no room, so the output head ("
+        ]
+      ]
+    },
+    "0.1.57": {
+      "start_path_sources": [
+        "serve/server.py",
+        "strata_control/drafting.py",
+        "strata_control/vram_fit.py",
+        "strata_control/draft_layer.py",
+        "serve/nonblocking_out.py",
+        "strata_control/sysinfo.py",
+        "strata_control/targets.py",
+        "strata_control/runtime.py",
+        "strata_control/paths.py"
+      ],
+      "engine_env_group_values": {
+        "gdn_stack": {
+          "STRATA_GDN_TC": "1",
+          "STRATA_GDN_CONVL2": "2"
+        },
+        "sm86_table": {
+          "STRATA_ADAPT_NOWAIT": "1",
+          "STRATA_ADAPT_LAG": "2",
+          "STRATA_CPU_IQ_ALL_EXACT1": "1",
+          "STRATA_SIDE_MIXER": "2",
+          "STRATA_ATTN_DAILY": "1",
+          "STRATA_GR_UP75": "1",
+          "STRATA_GU_SWIGLU": "1",
+          "STRATA_QSA_ROWS": "1",
+          "STRATA_B6_MMVQ_ROWS": "1"
+        },
+        "parallel_stack": {
+          "STRATA_CKPT_POOL": "1",
+          "STRATA_CKPT_POOL_READY": "4",
+          "STRATA_SLOT_CKPT_MOVE": "1",
+          "STRATA_SLOT_COPY_DIRECT": "1",
+          "STRATA_SLOT_COPY_BATCHSYNC": "1",
+          "STRATA_BATCH_GDN_GROUPS": "1",
+          "STRATA_BATCH_ATTN_ROWS": "1",
+          "STRATA_BATCH_SELF_COMMIT": "1",
+          "STRATA_QSA_SLOTS": "1"
+        }
+      },
+      "stage_order_reviewed": true,
+      "start_fallback_lines": [
+        [
+          "vram_fit",
+          "short of GPU memory: more is read from RAM and the SSD, expect it to be slower"
+        ],
+        [
+          "arena_ram",
+          "strata generate: not enough RAM for the expert arena ("
+        ],
+        [
+          "mtp_dropped",
+          "this start runs without the draft layer (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "small_cache_loan",
+          "prompts are read in smaller chunks, expect them to be slower"
+        ],
+        [
+          "host_output_head",
+          "strata generate: short of GPU memory: the cache had no room, so the output head ("
+        ],
+        [
+          "split_host_output_head",
+          ": the cache would have no room, so the output head ("
+        ],
+        [
+          "drafter_dropped",
+          "this start runs without a drafter (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "kv_window",
+          "strata generate: short of GPU memory: the KV window is "
+        ],
+        [
+          "nodraft_retry",
+          "the engine ended before it was ready because a card was short of memory"
+        ],
+        [
+          "kquant_kernels_missing",
+          "strata: K-quant prompt kernels (STRATA_MMQ_KQ=1): "
+        ],
+        [
+          "spill_walk",
+          "strata generate: short of GPU memory: "
+        ]
+      ]
+    },
+    "0.1.58": {
+      "start_path_sources": [
+        "serve/server.py",
+        "strata_control/drafting.py",
+        "strata_control/vram_fit.py",
+        "strata_control/draft_layer.py",
+        "serve/nonblocking_out.py",
+        "strata_control/sysinfo.py",
+        "strata_control/targets.py",
+        "strata_control/runtime.py",
+        "strata_control/paths.py"
+      ],
+      "engine_env_group_values": {
+        "gdn_stack": {
+          "STRATA_GDN_TC": "1",
+          "STRATA_GDN_CONVL2": "2"
+        },
+        "sm86_table": {
+          "STRATA_ADAPT_NOWAIT": "1",
+          "STRATA_ADAPT_LAG": "2",
+          "STRATA_CPU_IQ_ALL_EXACT1": "1",
+          "STRATA_SIDE_MIXER": "2",
+          "STRATA_ATTN_DAILY": "1",
+          "STRATA_GR_UP75": "1",
+          "STRATA_GU_SWIGLU": "1",
+          "STRATA_QSA_ROWS": "1",
+          "STRATA_B6_MMVQ_ROWS": "1"
+        },
+        "select_two_pass": {
+          "STRATA_SELECT_TWO_PASS": "1"
+        },
+        "iq4nl_w4a8": {
+          "STRATA_IQ4_W4A8": "2"
+        },
+        "parallel_stack": {
+          "STRATA_CKPT_POOL": "1",
+          "STRATA_CKPT_POOL_READY": "4",
+          "STRATA_SLOT_CKPT_MOVE": "1",
+          "STRATA_SLOT_COPY_DIRECT": "1",
+          "STRATA_SLOT_COPY_BATCHSYNC": "1",
+          "STRATA_BATCH_GDN_GROUPS": "1",
+          "STRATA_BATCH_ATTN_ROWS": "1",
+          "STRATA_BATCH_SELF_COMMIT": "1",
+          "STRATA_QSA_SLOTS": "1"
+        }
+      },
+      "stage_order_reviewed": true,
+      "start_fallback_lines": [
+        [
+          "vram_fit",
+          "short of GPU memory: more is read from RAM and the SSD, expect it to be slower"
+        ],
+        [
+          "arena_ram",
+          "strata generate: not enough RAM for the expert arena ("
+        ],
+        [
+          "mtp_dropped",
+          "this start runs without the draft layer (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "small_cache_loan",
+          "prompts are read in smaller chunks, expect them to be slower"
+        ],
+        [
+          "host_output_head",
+          "strata generate: short of GPU memory: the cache had no room, so the output head ("
+        ],
+        [
+          "split_host_output_head",
+          ": the cache would have no room, so the output head ("
+        ],
+        [
+          "drafter_dropped",
+          "this start runs without a drafter (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "kv_window",
+          "strata generate: short of GPU memory: the KV window is "
+        ],
+        [
+          "nodraft_retry",
+          "the engine ended before it was ready because a card was short of memory"
+        ],
+        [
+          "kquant_kernels_missing",
+          "strata: K-quant prompt kernels (STRATA_MMQ_KQ=1): "
+        ],
+        [
+          "spill_walk",
+          "strata generate: short of GPU memory: "
+        ]
+      ]
+    },
+    "0.1.59": {
+      "start_path_sources": [
+        "serve/server.py",
+        "strata_control/drafting.py",
+        "strata_control/vram_fit.py",
+        "strata_control/draft_layer.py",
+        "serve/nonblocking_out.py",
+        "strata_control/sysinfo.py",
+        "strata_control/targets.py",
+        "strata_control/runtime.py",
+        "strata_control/paths.py",
+        "tools/strata_tokenizer.py",
+        "serve/toolformat.py"
+      ],
+      "engine_env_group_values": {
+        "gdn_stack": {
+          "STRATA_GDN_TC": "1",
+          "STRATA_GDN_CONVL2": "2"
+        },
+        "select_two_pass": {
+          "STRATA_SELECT_TWO_PASS": "1"
+        },
+        "sm86_table": {
+          "STRATA_ADAPT_NOWAIT": "1",
+          "STRATA_ADAPT_LAG": "2",
+          "STRATA_CPU_IQ_ALL_EXACT1": "1",
+          "STRATA_SIDE_MIXER": "2",
+          "STRATA_ATTN_DAILY": "1",
+          "STRATA_GR_UP75": "1",
+          "STRATA_GU_SWIGLU": "1",
+          "STRATA_QSA_ROWS": "1",
+          "STRATA_B6_MMVQ_ROWS": "1"
+        },
+        "qsa_split_attn": {
+          "STRATA_QSA_SPLIT_ATTN": "1"
+        },
+        "spec_cost": {
+          "STRATA_SPEC_COST": "1"
+        },
+        "parallel_stack": {
+          "STRATA_CKPT_POOL": "1",
+          "STRATA_CKPT_POOL_READY": "4",
+          "STRATA_SLOT_CKPT_MOVE": "1",
+          "STRATA_SLOT_COPY_DIRECT": "1",
+          "STRATA_SLOT_COPY_BATCHSYNC": "1",
+          "STRATA_BATCH_GDN_GROUPS": "1",
+          "STRATA_BATCH_ATTN_ROWS": "1",
+          "STRATA_BATCH_SELF_COMMIT": "1",
+          "STRATA_QSA_SLOTS": "1"
+        }
+      },
+      "stage_order_reviewed": true,
+      "start_fallback_lines": [
+        [
+          "vram_fit",
+          "short of GPU memory: more is read from RAM and the SSD, expect it to be slower"
+        ],
+        [
+          "arena_ram",
+          "strata generate: not enough RAM for the expert arena ("
+        ],
+        [
+          "mtp_dropped",
+          "this start runs without the draft layer (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "small_cache_loan",
+          "prompts are read in smaller chunks, expect them to be slower"
+        ],
+        [
+          "host_output_head",
+          "strata generate: short of GPU memory: the cache had no room, so the output head ("
+        ],
+        [
+          "split_host_output_head",
+          ": the cache would have no room, so the output head ("
+        ],
+        [
+          "drafter_dropped",
+          "this start runs without a drafter (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "kv_window",
+          "strata generate: short of GPU memory: the KV window is "
+        ],
+        [
+          "nodraft_retry",
+          "the engine ended before it was ready because a card was short of memory"
+        ],
+        [
+          "kquant_kernels_missing",
+          "strata: K-quant prompt kernels (STRATA_MMQ_KQ=1): "
+        ],
+        [
+          "spill_walk",
+          "strata generate: short of GPU memory: "
+        ]
+      ]
+    },
+    "0.1.62": {
+      "start_path_sources": [
+        "terminal/serve/server.py",
+        "terminal/strata_control/drafting.py",
+        "terminal/strata_control/vram_fit.py",
+        "terminal/strata_control/draft_layer.py",
+        "terminal/serve/nonblocking_out.py",
+        "terminal/strata_control/sysinfo.py",
+        "terminal/strata_control/targets.py",
+        "terminal/strata_control/runtime.py",
+        "terminal/strata_control/paths.py",
+        "terminal/tools/strata_tokenizer.py",
+        "terminal/serve/toolformat.py",
+        "terminal/serve/frontend.py",
+        "terminal/strata_control/childenv.py",
+        "terminal/strata_control/gpu_roles.py",
+        "terminal/strata_control/retired.py",
+        "terminal/strata_control/user_args.py",
+        "terminal/serve/server_parts/__init__.py",
+        "terminal/serve/server_parts/anthropic_api.py",
+        "terminal/serve/server_parts/base.py",
+        "terminal/serve/server_parts/core.py",
+        "terminal/serve/server_parts/end_tokens.py",
+        "terminal/serve/server_parts/engines.py",
+        "terminal/serve/server_parts/http_api.py",
+        "terminal/serve/server_parts/openai_api.py"
+      ],
+      "engine_env_group_values": {
+        "gdn_stack": {
+          "STRATA_GDN_TC": "1",
+          "STRATA_GDN_CONVL2": "2"
+        },
+        "select_two_pass": {
+          "STRATA_SELECT_TWO_PASS": "1"
+        },
+        "sm86_table": {
+          "STRATA_ADAPT_LAG": "2",
+          "STRATA_CPU_IQ_ALL_EXACT1": "1",
+          "STRATA_SIDE_MIXER": "2",
+          "STRATA_ATTN_DAILY": "1",
+          "STRATA_GR_UP75": "1",
+          "STRATA_GU_SWIGLU": "1",
+          "STRATA_QSA_ROWS": "1",
+          "STRATA_B6_MMVQ_ROWS": "1"
+        },
+        "parallel_stack": {
+          "STRATA_CKPT_POOL": "1",
+          "STRATA_CKPT_POOL_READY": "4",
+          "STRATA_SLOT_CKPT_MOVE": "1",
+          "STRATA_SLOT_COPY_DIRECT": "1",
+          "STRATA_SLOT_COPY_BATCHSYNC": "1",
+          "STRATA_BATCH_GDN_GROUPS": "1",
+          "STRATA_BATCH_ATTN_ROWS": "1",
+          "STRATA_BATCH_SELF_COMMIT": "1",
+          "STRATA_QSA_SLOTS": "1"
+        }
+      },
+      "stage_order_reviewed": true,
+      "start_fallback_lines": [
+        [
+          "vram_fit",
+          "short of GPU memory: more is read from RAM and the SSD, expect it to be slower"
+        ],
+        [
+          "arena_ram",
+          "strata generate: not enough RAM for the expert arena ("
+        ],
+        [
+          "mtp_dropped",
+          "this start runs without the draft layer (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "small_cache_loan",
+          "prompts are read in smaller chunks, expect them to be slower"
+        ],
+        [
+          "host_output_head",
+          "strata generate: short of GPU memory: the cache had no room, so the output head ("
+        ],
+        [
+          "split_host_output_head",
+          ": the cache would have no room, so the output head ("
+        ],
+        [
+          "drafter_dropped",
+          "this start runs without a drafter (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "kv_window",
+          "strata generate: short of GPU memory: the KV window is "
+        ],
+        [
+          "nodraft_retry",
+          "the engine ended before it was ready because a card was short of memory"
+        ],
+        [
+          "kquant_kernels_missing",
+          "strata: K-quant prompt kernels (STRATA_MMQ_KQ=1): "
+        ],
+        [
+          "spill_walk",
+          "strata generate: short of GPU memory: "
+        ]
+      ]
+    },
+    "0.1.69": {
+      "start_path_sources": [
+        "terminal/serve/server.py",
+        "terminal/strata_control/drafting.py",
+        "terminal/strata_control/vram_fit.py",
+        "terminal/strata_control/draft_layer.py",
+        "terminal/serve/nonblocking_out.py",
+        "terminal/strata_control/sysinfo.py",
+        "terminal/strata_control/targets.py",
+        "terminal/strata_control/runtime.py",
+        "terminal/strata_control/paths.py",
+        "terminal/tools/strata_tokenizer.py",
+        "terminal/serve/toolformat.py",
+        "terminal/serve/frontend.py",
+        "terminal/strata_control/childenv.py",
+        "terminal/strata_control/gpu_roles.py",
+        "terminal/strata_control/retired.py",
+        "terminal/strata_control/user_args.py",
+        "terminal/serve/server_parts/__init__.py",
+        "terminal/serve/server_parts/anthropic_api.py",
+        "terminal/serve/server_parts/base.py",
+        "terminal/serve/server_parts/core.py",
+        "terminal/serve/server_parts/end_tokens.py",
+        "terminal/serve/server_parts/engines.py",
+        "terminal/serve/server_parts/http_api.py",
+        "terminal/serve/server_parts/openai_api.py",
+        "terminal/serve/appendlog.py",
+        "terminal/serve/hy4_kind.py",
+        "terminal/serve/hy4_dialect.py",
+        "terminal/serve/inkling_kind.py",
+        "terminal/serve/inkling_dialect.py",
+        "terminal/strata_control/speed_switches.py",
+        "terminal/strata_control/conversation_cache_size.py",
+        "terminal/strata_control/split_engine.py",
+        "terminal/strata_control/cgroup_memory.py"
+      ],
+      "engine_env_group_values": {
+        "gdn_stack": {
+          "STRATA_GDN_TC": "1",
+          "STRATA_GDN_CONVL2": "2"
+        },
+        "select_two_pass": {
+          "STRATA_SELECT_TWO_PASS": "1"
+        },
+        "sm86_table": {
+          "STRATA_ADAPT_LAG": "2",
+          "STRATA_CPU_IQ_ALL_EXACT1": "1",
+          "STRATA_SIDE_MIXER": "2",
+          "STRATA_ATTN_DAILY": "1",
+          "STRATA_GR_UP75": "1",
+          "STRATA_GU_SWIGLU": "1",
+          "STRATA_QSA_ROWS": "1",
+          "STRATA_B6_MMVQ_ROWS": "1",
+          "STRATA_DEQUANT_SIDE": "1",
+          "STRATA_LFUSE": "1",
+          "STRATA_PLE_COMPACT": "1",
+          "STRATA_PLE_COPY_STREAM": "1",
+          "STRATA_PF_FUSED_KQ": "1",
+          "STRATA_HC_UPMIX": "1",
+          "STRATA_Q80_ROWS1": "1",
+          "STRATA_EXP_MODE": "8",
+          "STRATA_PREFILL_CPU_SHARE_NT": "32",
+          "STRATA_VERIFY_DEVICE_HITS": "1"
+        },
+        "parallel_stack": {
+          "STRATA_CKPT_POOL": "1",
+          "STRATA_CKPT_POOL_READY": "4",
+          "STRATA_SLOT_CKPT_MOVE": "1",
+          "STRATA_SLOT_COPY_DIRECT": "1",
+          "STRATA_SLOT_COPY_BATCHSYNC": "1",
+          "STRATA_BATCH_GDN_GROUPS": "1",
+          "STRATA_BATCH_ATTN_ROWS": "1",
+          "STRATA_BATCH_SELF_COMMIT": "1",
+          "STRATA_QSA_SLOTS": "1"
+        }
+      },
+      "stage_order_reviewed": true,
+      "start_fallback_lines": [
+        [
+          "vram_fit",
+          "short of GPU memory: more is read from RAM and the SSD, expect it to be slower"
+        ],
+        [
+          "arena_ram",
+          "strata generate: not enough RAM for the expert arena ("
+        ],
+        [
+          "mtp_dropped",
+          "this start runs without the draft layer (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "small_cache_loan",
+          "prompts are read in smaller chunks, expect them to be slower"
+        ],
+        [
+          "host_output_head",
+          "strata generate: short of GPU memory: the cache had no room, so the output head ("
+        ],
+        [
+          "split_host_output_head",
+          ": the cache would have no room, so the output head ("
+        ],
+        [
+          "drafter_dropped",
+          "this start runs without a drafter (decode is slower; STRATA_MTP_KEEP=1 keeps it)"
+        ],
+        [
+          "kv_window",
+          "strata generate: short of GPU memory: the KV window is "
+        ],
+        [
+          "nodraft_retry",
+          "the engine ended before it was ready because a card was short of memory"
+        ],
+        [
+          "kquant_kernels_missing",
+          "strata: K-quant prompt kernels (STRATA_MMQ_KQ=1): "
+        ],
+        [
+          "spill_walk",
+          "strata generate: short of GPU memory: "
+        ],
+        [
+          "zero_slot_expert_cache",
+          "strata generate: 0-slot expert cache mode (k_floor = 0):"
+        ]
+      ]
+    },
+    "0.1.48": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": true,
+      "start_fallback_lines": []
+    },
+    "0.1.43": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": true,
+      "start_fallback_lines": []
+    },
+    "0.1.43.1": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": true,
+      "start_fallback_lines": []
+    },
+    "0.1.44.1": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": true,
+      "start_fallback_lines": []
+    },
+    "0.1.46": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": true,
+      "start_fallback_lines": []
+    },
+    "0.1.52": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": true,
+      "start_fallback_lines": []
+    },
+    "0.1.54": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": true,
+      "start_fallback_lines": []
+    },
+    "0.1.55": {
+      "start_path_sources": [],
+      "engine_env_group_values": {
+        "gdn_stack": {
+          "STRATA_GDN_TC": "1",
+          "STRATA_GDN_CONVL2": "2"
+        },
+        "sm86_table": {
+          "STRATA_ADAPT_NOWAIT": "1",
+          "STRATA_ADAPT_LAG": "2",
+          "STRATA_CPU_IQ_ALL_EXACT1": "1",
+          "STRATA_SIDE_MIXER": "2",
+          "STRATA_ATTN_DAILY": "1",
+          "STRATA_GR_UP75": "1",
+          "STRATA_GU_SWIGLU": "1",
+          "STRATA_QSA_ROWS": "1",
+          "STRATA_B6_MMVQ_ROWS": "1"
+        },
+        "parallel_stack": {
+          "STRATA_CKPT_POOL": "1",
+          "STRATA_CKPT_POOL_READY": "4",
+          "STRATA_SLOT_CKPT_MOVE": "1",
+          "STRATA_SLOT_COPY_DIRECT": "1",
+          "STRATA_SLOT_COPY_BATCHSYNC": "1",
+          "STRATA_BATCH_GDN_GROUPS": "1",
+          "STRATA_BATCH_ATTN_ROWS": "1",
+          "STRATA_BATCH_SELF_COMMIT": "1",
+          "STRATA_QSA_SLOTS": "1"
+        }
+      },
+      "stage_order_reviewed": true,
+      "start_fallback_lines": []
+    },
+    "0.1.30": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.47": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.27": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.40.1": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    },
+    "0.1.40.2": {
+      "start_path_sources": [],
+      "engine_env_group_values": {},
+      "stage_order_reviewed": false,
+      "start_fallback_lines": []
+    }
+  }
+}
