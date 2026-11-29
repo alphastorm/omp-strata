@@ -863,8 +863,10 @@ def card_observations(profile, *, owned_pids=None) -> list[dict]:
 # v0.2.22 / 0.1.69: the manual order and CUDA speed/VRAM rules and messages are unchanged
 # (terminal/serve/server.py:4006-4009,4037-4046; terminal/strata_control/gpu_roles.py:255-277).
 # The native child_env/engine_args boundary is exercised in test_stage_order_stock; this does not qualify auto K.
+# v0.2.23 / 0.1.70: the tag keeps those order rules and parsed startup messages; native observation is still required.
 STAGE_ORDER_REVIEWED_ENGINES = frozenset({"0.1.42", "0.1.43", "0.1.43.1", "0.1.44.1", "0.1.46", "0.1.48", "0.1.52",
-                                          "0.1.54", "0.1.55", "0.1.56", "0.1.57", "0.1.58", "0.1.59", "0.1.62", "0.1.69"})
+                                        "0.1.54", "0.1.55", "0.1.56", "0.1.57", "0.1.58", "0.1.59", "0.1.62",
+                                        "0.1.69", "0.1.70"})
 # v0.2.11's server prints through a bounded console queue (serve/nonblocking_out.py) that flushes a line's text and
 # its newline separately, so a capture taken at readiness may briefly end mid-line.
 CONSOLE_QUEUE_SINCE = (0, 1, 57)
@@ -1801,15 +1803,23 @@ START_FALLBACK_LINES_0_1_69 = START_FALLBACK_LINES_0_1_57 | {
     # b28ca95e generate.cpp:9375-9395 saves an otherwise refused start by moving all routed experts to host RAM.
     "zero_slot_expert_cache": "strata generate: 0-slot expert cache mode (k_floor = 0):",
 }
+# The v0.2.23 tag keeps the same start fallback diagnostics.
 START_FALLBACK_LINES = {(0, 1, 56): START_FALLBACK_LINES_0_1_56, (0, 1, 57): START_FALLBACK_LINES_0_1_57,
-                        (0, 1, 69): START_FALLBACK_LINES_0_1_69}
+                        (0, 1, 69): START_FALLBACK_LINES_0_1_69, (0, 1, 70): START_FALLBACK_LINES_0_1_69}
 
 
 def start_fallback_lines(engine_version: str) -> dict[str, str]:
-    """Select the engine's reviewed diagnostics without changing qualified rollback checks."""
+    """Require an exact review for stock-start engines; keep the older rollback thresholds."""
     version = release_version(engine_version)
+    if version is None:
+        return {}
+    if version >= STOCK_START_SINCE:
+        markers = START_FALLBACK_LINES.get(version)
+        if markers is None:
+            raise ValueError(f"no reviewed markers for engine {engine_version}")
+        return markers
     for since in sorted(START_FALLBACK_LINES, reverse=True):
-        if version is not None and version >= since:
+        if version >= since:
             return START_FALLBACK_LINES[since]
     return {}
 

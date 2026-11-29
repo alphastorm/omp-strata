@@ -77,6 +77,11 @@ START_PATH_SOURCES_BY_ENGINE[(0, 1, 69)] = START_PATH_SOURCES_BY_ENGINE[(0, 1, 6
         "strata_control/split_engine.py", "strata_control/cgroup_memory.py",
     )
 )
+START_PATH_SOURCES_BY_ENGINE[(0, 1, 70)] = START_PATH_SOURCES_BY_ENGINE[(0, 1, 69)] + tuple(
+    stock_relpath("v0.2.23", rel) for rel in (
+        "strata_control/custom_models.py", "strata_control/own_path_fit.py", "strata_control/vision_reader.py",
+    )
+)
 # Config args must never choose a start-time drafter; stock's reviewed server owns that decision.
 DFLASH2_START_FLAGS = ("--draft", "--draft-model", "--draft-fallback", "--draft-conf", "--mtp-draft-vocab")
 DRAFTING_REVIEWED = frozenset({"dflash2"})
@@ -89,7 +94,9 @@ DRAFTING_SLOTS_SINCE = (0, 1, 57)
 # Two reviewed 0.1.59 opt-ins bring the total to 24 variables; docs/UPSTREAM.md records their narrower lane policy.
 # 64524fb9 engine/src/core/nv_defaults.cpp:33-45 drops NOWAIT; terminal/data/settings-register.json
 # retires IQ4_W4A8 with the MMQ backend. The other groups retain their stock values and read sites.
-ENGINE_ENV_REVIEWED_ENGINES = frozenset({"0.1.55", "0.1.56", "0.1.57", "0.1.58", "0.1.59", "0.1.62", "0.1.69"})
+# 0.1.70: the v0.2.23 tag keeps the stock tables and pinned read sites.
+ENGINE_ENV_REVIEWED_ENGINES = frozenset({"0.1.55", "0.1.56", "0.1.57", "0.1.58", "0.1.59", "0.1.62",
+                                        "0.1.69", "0.1.70"})
 ENGINE_ENV_GROUPS = {
     "parallel_stack": {"STRATA_CKPT_POOL": "1", "STRATA_CKPT_POOL_READY": "4", "STRATA_SLOT_CKPT_MOVE": "1",
                        "STRATA_SLOT_COPY_DIRECT": "1", "STRATA_SLOT_COPY_BATCHSYNC": "1",
@@ -117,6 +124,7 @@ ENGINE_ENV_GROUPS = {
 # PREFILL_CPU_SHARE_NT=32 (prefill/prefill.cpp:720-728,744-746,6034) widens eligible experts, not pool threads;
 # one stage can use the pool at a time. VERIFY_DEVICE_HITS (core/verify.cpp:1415-1428) is read by both verifiers,
 # but the automatic pcie_frac 0 change is explicitly single-card, non-slot (generate.cpp:5581-5588).
+# 0.1.70 PF_FUSED_KQ reads in prefill/moe_fused_iq.cu:2952,2995,3064 only shift from 0.1.69:2920,2963,3032.
 ENGINE_ENV_GROUP_REVISIONS = {
     (0, 1, 69): {
         "sm86_table": {"STRATA_ADAPT_LAG": "2", "STRATA_CPU_IQ_ALL_EXACT1": "1", "STRATA_SIDE_MIXER": "2",

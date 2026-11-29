@@ -1999,6 +1999,9 @@ class MultiGpuLifecycleTests(LifecycleFixture):
                    "(on-device VRAM hit planning; pass --pcie-frac or STRATA_VERIFY_DEVICE_HITS=0 to override)\n")
     SPLIT_CPU_SHARE = ("strata serve: layer split of two cards: the CPU prefill share is armed by default, as on one card "
                        "(STRATA_SPLIT_CPU_SHARE=0 turns it off)\n")
+    ZERO_SLOT_FALLBACK = ("strata generate: 0-slot expert cache mode (k_floor = 0): 4.10 GiB free after trunk and KV; "
+                          "prompt path keeps its own buffers (112 MiB for 256-token chunks) and all routed experts "
+                          "run from host RAM + PCIe share\n")
 
     def stock_lane_transcript(self, lane, *, rollback=False):
         path = REPO / "profiles" / f"win11-{self.LANES[lane]}-strata0.2.16-omp19.0.0.json"
@@ -2125,9 +2128,7 @@ class MultiGpuLifecycleTests(LifecycleFixture):
                 elif change == "dense":
                     engine = engine.replace("strata generate: layer split: CUDA0 loads the dense weights of layers 0-23 only\n", "")
                 elif change == "zero-slot":
-                    engine += ("strata generate: 0-slot expert cache mode (k_floor = 0): 4.10 GiB free after trunk and KV; "
-                               "prompt path keeps its own buffers (112 MiB for 256-token chunks) and all routed experts "
-                               "run from host RAM + PCIe share\n")
+                    engine += self.ZERO_SLOT_FALLBACK
                 self.prepare_start(engine_text=engine, server_text=server)
                 if change in ("drift", "env-drift"):
                     module = "conversation_cache_size.py" if change == "drift" else "speed_switches.py"
@@ -2135,6 +2136,48 @@ class MultiGpuLifecycleTests(LifecycleFixture):
                 with self.assertRaisesRegex(lifecycle.LifecycleError, reason):
                     lifecycle.start(self.layout, tool_argv=["python"], log=self.messages.append)
                 self.assertEqual("stopped", common.read_json(self.layout.run_record)["state"])
+
+    def test_0170_pair_captures_the_configured_stage_order_and_boundaries(self):
+        server, engine = self.stock_lane_transcript("pair")
+        strata = self.layout.profile.data["strata"]
+        strata.update(tag="v0.2.23", engine_version="0.1.70")
+        strata.pop("engine_env")
+        self.prepare_start(server_text=server, engine_text=engine)
+        result = lifecycle.start(self.layout, tool_argv=["python"], log=self.messages.append)
+        stage = result["gpu_stage_order"]
+        self.assertEqual("healthy", result["state"], stage)
+        self.assertTrue(stage["complete"], stage)
+        self.assertEqual(("kept_configured", [1, 0]), (stage["event"], stage["staged"]))
+        self.assertEqual([(1, 0, 23), (0, 24, 47)], [
+            (row["gpu_index"], row["first_layer"], row["last_layer"]) for row in stage["layer_boundaries"]
+        ])
+
+    def test_0170_refuses_the_zero_slot_fallback_in_its_owned_interval(self):
+        server, engine = self.stock_lane_transcript("5090-262k")
+        self.layout.profile.data["strata"].update(tag="v0.2.23", engine_version="0.1.70")
+        self.prepare_start(server_text=server, engine_text=engine + self.ZERO_SLOT_FALLBACK)
+        with self.assertRaisesRegex(lifecycle.LifecycleError, "stock start fallback: strata generate: 0-slot expert cache"):
+            lifecycle.start(self.layout, tool_argv=["python"], log=self.messages.append)
+        self.assertEqual("stopped", common.read_json(self.layout.run_record)["state"])
+
+    def test_0170_refuses_drift_of_added_start_path_sources(self):
+        for name in ("custom_models", "own_path_fit", "vision_reader"):
+            with self.subTest(module=name):
+                server, engine = self.stock_lane_transcript("5090-131k")
+                self.layout.profile.data["strata"].update(tag="v0.2.23", engine_version="0.1.70")
+                self.prepare_start(server_text=server, engine_text=engine)
+                (self.layout.control_root / "strata_control" / f"{name}.py").write_text("# drift after preflight")
+                with self.assertRaisesRegex(lifecycle.LifecycleError, rf"stock start: .*source drifted: .*/{name}\.py"):
+                    lifecycle.start(self.layout, tool_argv=["python"], log=self.messages.append)
+                self.assertEqual("stopped", common.read_json(self.layout.run_record)["state"])
+
+    def test_unreviewed_stock_start_engine_refuses_even_without_a_fallback_line(self):
+        server, engine = self.stock_lane_transcript("5090-131k")
+        self.layout.profile.data["strata"].update(tag="v0.2.24", engine_version="0.1.71")
+        self.prepare_start(server_text=server, engine_text=engine)
+        with self.assertRaisesRegex(lifecycle.LifecycleError, r"stock start fallback: no reviewed markers for engine 0\.1\.71"):
+            lifecycle.start(self.layout, tool_argv=["python"], log=self.messages.append)
+        self.assertEqual("stopped", common.read_json(self.layout.run_record)["state"])
 
     def test_0162_pair_start_has_the_baseline_result_and_run_record_keys(self):
         server, engine = self.stock_lane_transcript("pair", rollback=True)
