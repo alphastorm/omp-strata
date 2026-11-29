@@ -40,7 +40,7 @@ from omp_strata.profile import (BATCH_MTP_SINCE, CALIBRATION_DEFAULTS, CONVERSAT
                                 CONVERSATION_CACHE_MIN_TOKENS, DFLASH2_START_FLAGS, DRAFTING_SINCE, DRAFTING_SLOTS_SINCE,
                                 ENGINE_ENV_GROUPS, ENGINE_ENV_REVIEWED_ENGINES, GPU_MODEL_ARCH,
                                 KV_GROW_SINCE, KV_STREAMING_OFF_SINCE, PLE_RESIDENCY_SINCE, PROFILE_ID,
-                                SM86_VERIFY_HITS_MIN_VRAM_MIB, START_PATH_REVIEW_SINCE, STOCK_START_ENV_DEFAULTS,
+                                SM86_VERIFY_HITS_MIN_VRAM_MIB, START_PATH_REVIEW_SINCE, STOCK_START_ENV_DEFAULTS, STOCK_START_SINCE,
                                 STOCK_START_POOL_ENV, UNSLOTH_RESIDENT_SETUP_ENV, Profile, engine_env_groups,
                                 engine_env_group_values, engine_env_preconditions, engine_env_union, gpu_requirements, load, validate)
 from omp_strata.receipts import schema_errors
@@ -388,6 +388,29 @@ NON_PLANNING_BRANCHES_0_2_22 = {
 WORK_BUDGET_CALL_0_2_22 = "a3ec6a9a5732e453701aa15247bd49525a7adc6d8b0054a8b78dff3756e33e63"
 FRESH_WRITE_0_2_22 = FRESH_WRITE_0_2_13 | {
     "carry_user_args": "53e9edbeb145ac4be13df44601d08b0884a1ee5878e2723c742963bd508959cf",
+}
+
+# Select the latest applicable setup family. Exact server/engine reviews are a separate boundary.
+FLAT_SETUP_REVIEW = {
+    "config": (SETUP_CONFIG_0_2_13, SETUP_CONFIG_PREAMBLE_0_2_13),
+    "guards": MAIN_GUARDS_0_2_13,
+    "fresh_writes": FRESH_WRITES,
+}
+TERMINAL_SETUP_REVIEWS = {
+    (0, 2, 16): FLAT_SETUP_REVIEW | {
+        "entry": (SETUP_MAIN_0_2_16, SETUP_SUPPORT_0_2_16),
+        "config": (SETUP_CONFIG_0_2_16, SETUP_CONFIG_PREAMBLE_0_2_13),
+        "guards": MAIN_GUARDS_0_2_16,
+    },
+    (0, 2, 22): {
+        "entry": (SETUP_MAIN_0_2_22, SETUP_SUPPORT_0_2_22),
+        "config": (SETUP_CONFIG_0_2_22, SETUP_CONFIG_PREAMBLE_0_2_22),
+        "guards": MAIN_GUARDS_0_2_22,
+        "fresh_writes": ((FRESH_WRITE_0_2_22, WRITE_CALL_0_2_10, True),),
+        "helpers": (REVIEWED_HELPERS_0_2_22,),
+        "non_planning": NON_PLANNING_BRANCHES_0_2_22,
+        "work_budget": WORK_BUDGET_CALL_0_2_22,
+    },
 }
 
 
@@ -1417,7 +1440,7 @@ def server_pinned_path_review(server_source, groups, *, module_digests=None, eng
                 _check_engine_env_table(key, group, values[group], engine_sources or {}, sm86_vram_mib)
     except (SyntaxError, ValueError, TypeError, KeyError):
         raise Incomplete(message) from None
-    if key == "0.2.22":
+    if release_version(key) >= (0, 2, 22):
         _review_stock_start_constants(tree, functions["child_env"][0], start_inputs or {})
     return key
 
@@ -1429,7 +1452,7 @@ def source_server_review(src, commit, engine_version, groups, *, strata_tag="", 
     if not start_path and not groups:
         return None
     modules, parts, start_inputs = {}, {}, {}
-    new_engine = engine_version == SERVER_REVIEWS["0.2.22"]["engine"]
+    stock_start = version is not None and version >= STOCK_START_SINCE
     if start_path:
         known = SERVER_REVIEWS.get(strata_tag.removeprefix("v"))
         candidates = [review for review in SERVER_REVIEWS.values()
@@ -1450,11 +1473,11 @@ def source_server_review(src, commit, engine_version, groups, *, strata_tag="", 
             modules[path] = reviewed_hash(tree)
             if path in part_paths:
                 parts[path] = tree
-            if new_engine and path in {"strata_control/speed_switches.py", "strata_control/conversation_cache_size.py"}:
+            if stock_start and path in {"strata_control/speed_switches.py", "strata_control/conversation_cache_size.py"}:
                 start_inputs[path] = tree
     engine_paths = {path for review in SERVER_REVIEWS.values() if review["engine"] == engine_version
                     for group, (path, _) in review.get("engine_env_tables", {}).items() if review.get("parts") or group in groups}
-    if new_engine:
+    if stock_start:
         engine_paths.add(SM86_HEADER)
     engine_sources = {path: stock_file(src, commit, strata_tag, path) for path in sorted(engine_paths)}
     key = server_pinned_path_review(stock_file(src, commit, strata_tag, "serve/server.py"), groups,
@@ -1580,7 +1603,7 @@ def planning_cards(tree, ns, inventory, selection, roles=None):
     return chosen
 
 
-def stock_default_recommendation(tree, ns, *, release_0222=False):
+def stock_default_recommendation(tree, ns, *, planning_helpers=()):
     """Expose v0.1.42's native NVIDIA defaults as data, never as draft model choices."""
     body = next(n.body for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
     nodes = [n for n in body if any(assigned(n, name) for name in ("fams", "feed_late", "names", "rec", "small", "rec_ctx"))
@@ -1621,8 +1644,8 @@ def stock_default_recommendation(tree, ns, *, release_0222=False):
         tier = [n for statement in body for n in ast.walk(statement) if assigned(n, "tier")]
         if len(tier) != 1 or reviewed_hash(tier[0]) != TIER_CHOICE_0_2_1:
             raise Incomplete("stock tier default changed; review required")
-        if release_0222:
-            run_reviewed(tree, ("effective_vram_gb", "low_ram_vram"), defaults, REVIEWED_HELPERS_0_2_22)
+        if planning_helpers:
+            run_reviewed(tree, ("effective_vram_gb", "low_ram_vram"), defaults, *planning_helpers)
             run_reviewed(tree, ("tier_pick", "mem_have"), defaults)
         else:
             run_reviewed(tree, ("tier_pick", "low_ram_vram", "mem_have"), defaults)
@@ -1642,9 +1665,8 @@ def stock_default_recommendation(tree, ns, *, release_0222=False):
             "source": "stock setup default questions (native NVIDIA); informational, not selected"}
 
 
-def fresh_write_review(tree, body, ns, *, release_0222=False) -> None:
+def fresh_write_review(tree, body, ns, *, reviews=FRESH_WRITES, since_0222=False) -> None:
     """Match definitions and their caller as one release, never execute the write or its after-carry callback."""
-    reviews = ((FRESH_WRITE_0_2_22, WRITE_CALL_0_2_10, True),) if release_0222 else FRESH_WRITES
     digests = {}
     for name in FRESH_WRITE_0_2_1:
         nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name]
@@ -1656,7 +1678,7 @@ def fresh_write_review(tree, body, ns, *, release_0222=False) -> None:
               and isinstance(n.value.func, ast.Name) and n.value.func.id == "write_setup_config"]
     if matched is None or len(writes) != 1 or reviewed_hash(writes[0]) != matched[1]:
         raise Incomplete("stock fresh-config write call changed; review required")
-    if (release_0222 or matched[0] == FRESH_WRITE_0_2_13) and ns.get("SHAPE_ENGINE") != {}:
+    if (since_0222 or matched[0] == FRESH_WRITE_0_2_13) and ns.get("SHAPE_ENGINE") != {}:
         raise Incomplete("stock fresh-config shape engine is not empty; review required")
     if matched[2]:
         after_carry = next(k.value for k in writes[0].value.keywords if k.arg == "after_carry")
@@ -1700,7 +1722,7 @@ def budget_lane_review(tree):
     return matches[0]
 
 
-def _setup_shape_guards(tree, body, ns, family, model, fam, guards, *, release_0222=False):
+def _setup_shape_guards(tree, body, ns, family, model, fam, guards, *, since_0222=False):
     """Project only the reviewed built-in, explicit --family/--model --yes lane; never run feed/shape IO."""
     declarations = [n for n in tree.body if isinstance(n, ast.AnnAssign)
                     and isinstance(n.target, ast.Name) and n.target.id == "SHAPE_ENGINE"]
@@ -1715,7 +1737,7 @@ def _setup_shape_guards(tree, body, ns, family, model, fam, guards, *, release_0
     probe = ns | {"a": SimpleNamespace(family=family, yes=True, mtp=None), "fam": fam,
                   "FEED_MODELS": None, "OWN_PATH_FAMILIES": {}, "MULTI_FILE_FAMILIES": {},
                   "_peek": lambda flag: {"--family": family, "--model": model}.get(flag)}
-    if release_0222:
+    if since_0222:
         probe.update(HY4_FAMILIES={}, INKLING_FAMILIES={}, model_alias=lambda name: name)
     for pin, label in guards.items():
         nodes = [n for n in body if digest(n) == pin]
@@ -1764,20 +1786,23 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
     a manual first layer of the second card (stock order, or Helpers by card number then Main with roles).
     """
     tree = ast.parse(source)
-    release_0222 = strata_tag.removeprefix("v") == "0.2.22"
+    strata_version = release_version(strata_tag) or ()
+    since_0222 = strata_version >= (0, 2, 22)
     terminal = has_terminal_layout(strata_tag) or engine_version == (0, 1, 62)
+    setup_review = FLAT_SETUP_REVIEW
     main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
     if terminal:
+        setup_review = TERMINAL_SETUP_REVIEWS[max(
+            (floor for floor in TERMINAL_SETUP_REVIEWS if floor <= strata_version), default=(0, 2, 16))]
         support_names = {"auto_drafter", "move_over_old_layout", "OLD_LAYOUT_FILES", "OLD_LAYOUT_DIRS",
                          "ENGINE_SOURCE_ENTRIES", "TERMINAL_ENTRIES", "find_in", "own_files_in",
                          "data_folder", "data_folder_for", "PARALLEL_CELL_BYTES", "PARALLEL_PIN_SHARE",
                          "get_llama_cpp", "llama_override", "gguf_py_env"}
-        if release_0222:
+        if since_0222:
             support_names.update({"model_alias", "work_budget_key", "WORK_BUDGET_KEY", "flag_value"})
         support = [n for n in tree.body if getattr(n, "name", None) in support_names
                    or isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) in support_names]
-        main_digest, support_digest = ((SETUP_MAIN_0_2_22, SETUP_SUPPORT_0_2_22) if release_0222
-                                       else (SETUP_MAIN_0_2_16, SETUP_SUPPORT_0_2_16))
+        main_digest, support_digest = setup_review["entry"]
         if (reviewed_hash(main) != main_digest
                 or reviewed_hash(ast.Module(body=support, type_ignores=[])) != support_digest):
             raise Incomplete("stock terminal setup argv, migration or staged-input path changed; review required")
@@ -1917,15 +1942,15 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
                 raise Incomplete("stock informational tier reserve missing; review required")
             run_reviewed(tree, ("gpu_sel",), ns)
         run_reviewed(tree, (remote_opt.name,), ns)
-    planning_helpers = (REVIEWED_HELPERS_0_2_22,) if release_0222 else ()
+    planning_helpers = setup_review.get("helpers", ())
     if gsq_lane:
         run_reviewed(tree, ("unsloth_default_env",), ns, *planning_helpers)
     if component_lane:
         changed = {"recommend_pool_workers", "low_ram_gpu_gb", "low_ram_resident"}
         shared = changed | {"home", "ple_ram_platform_ok"}
-        if release_0222:
+        if planning_helpers:
             run_reviewed(tree, shared, ns)
-            run_reviewed(tree, ("engine_exe",), ns, REVIEWED_HELPERS_0_2_22)
+            run_reviewed(tree, ("engine_exe",), ns, *planning_helpers)
         else:
             run_reviewed(tree, shared | {"engine_exe"}, ns)
         if terminal:
@@ -1966,13 +1991,11 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
     model_files = [ns["model_file"](fam, model, i) if "model_file" in ns else fam["file"].format(q=model, i=i)
                    for i in range(1, shard_count + 1)]
     body = main.body
-    guards = MAIN_GUARDS_0_2_22 if release_0222 else MAIN_GUARDS_0_2_16 if terminal else MAIN_GUARDS_0_2_13
-    _setup_shape_guards(tree, body, ns, family, model, fam, guards, release_0222=release_0222)
+    _setup_shape_guards(tree, body, ns, family, model, fam, setup_review["guards"], since_0222=since_0222)
     starts = [i for i, n in enumerate(body) if assigned(n, "args")]
     config_body, model_args_end = body, starts[0] if len(starts) == 1 else None
     if not starts:
-        module_digest = SETUP_CONFIG_0_2_22 if release_0222 else SETUP_CONFIG_0_2_16 if terminal else SETUP_CONFIG_0_2_13
-        preamble_digest = SETUP_CONFIG_PREAMBLE_0_2_22 if release_0222 else SETUP_CONFIG_PREAMBLE_0_2_13
+        module_digest, preamble_digest = setup_review["config"]
         config_body, start, model_args_end, config_constants = _setup_config_body(
             setup_config_source, body, module_digest, preamble_digest)
         starts = [start]
@@ -2004,7 +2027,7 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
                                 _roles_explicit=bool(gpu_roles)),
               ok=notes.append, say=notes.append, warn=warnings.append, is_wsl=lambda: False,
               WIN=True, linux_desktop=lambda: False)  # Fixed native Windows lane; no ambient environment reads.
-    if release_0222:
+    if since_0222:
         ns["gpu_uma"] = bool(ns["gpu"].get("uma"))
     if local_fp4:
         prepared = scratch / "models" / nvfp4.REPOSITORY.replace("/", "--") / "prepared"
@@ -2030,7 +2053,8 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
     ns["chosen"] = selected or [ns["gpu"]]
     default_recommendation = None
     if current_lane:
-        default_recommendation = (stock_default_recommendation(tree, ns, release_0222=True) if release_0222
+        default_recommendation = (stock_default_recommendation(tree, ns, planning_helpers=planning_helpers)
+                                  if planning_helpers
                                   else stock_default_recommendation(tree, ns))
     if default_recommendation:
         notes.append("Stock host default (informational, draft choices unchanged): "
@@ -2062,6 +2086,7 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
         branch = model_args[0].body if local_fp4 else model_args[0].orelse
         pure_exec([n for n in branch if assigned(n, "model_args")], ns)
     parallel_planned = False
+    non_planning, work_budget = setup_review.get("non_planning", ()), setup_review.get("work_budget")
     for node in config_body[starts[0]:end]:
         digest = reviewed_hash(node)
         if digest == (OPT_IN_PARALLEL_0_2_16 if terminal else OPT_IN_PARALLEL_0_1_39):
@@ -2077,7 +2102,7 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
                     run_reviewed(tree, helpers, ns)
                 exec(compile(ast.Module(body=[node], type_ignores=[]), "<stock-setup-parallel>", "exec"), ns)
                 parallel_planned = True
-        elif release_0222 and digest in NON_PLANNING_BRANCHES_0_2_22:
+        elif digest in non_planning:
             # Check all tests in these reviewed if/elif chains; none of their bodies may run.
             while True:
                 if eval(compile(ast.Expression(node.test), "<stock-setup-lane>", "eval"), ns):
@@ -2085,7 +2110,7 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
                 if not node.orelse:
                     break
                 node, = node.orelse
-        elif release_0222 and digest == WORK_BUDGET_CALL_0_2_22:
+        elif digest == work_budget:
             if (ns["work_budget"] is not None or "--resident-budget-gib" in ns["args"]
                     or "ui_budget_work_gib" in ns["cfg"]):
                 raise Incomplete("stock setup requires an unreviewed work-budget config")
@@ -2159,7 +2184,7 @@ def stock_plan(source, *, family, model, context, ram, vram=None, kv="int8", gpu
             pure_exec(recommendations[0].orelse, ns)
     cfg = ns["cfg"]
     if component_lane:
-        fresh_write_review(tree, body, ns, release_0222=release_0222)
+        fresh_write_review(tree, body, ns, reviews=setup_review["fresh_writes"], since_0222=since_0222)
         cfg["args_written"] = list(cfg["args"])
     if warnings:
         raise Incomplete("stock setup warns about the requested variant: " + warnings[0])
@@ -2460,8 +2485,9 @@ def candidate_report(api, root, predecessor, *, strata_tag, strata_src,
     engine = artifact_pin(snapshot, selected["engine"])
     changes = checklist(strata_src, pinned["tag"], strata_tag)
     groups = engine_env_groups(pinned["engine_env"], pinned["engine_version"]) if "engine_env" in pinned else frozenset()
+    since_0222 = release_version(strata_tag) >= (0, 2, 22)
     sm86 = ({"sm86_vram_mib": min(card["min_gpu_vram_mib"] for card in original.gpu_requirements)}
-            if strata_tag.removeprefix("v") == "0.2.22" and "sm86_table" in groups else {})
+            if since_0222 and "sm86_table" in groups else {})
     server_review = source_server_review(strata_src, snapshot["peeled_commit"],
                                          selected.get("component_version", strata_tag.removeprefix("v")), groups,
                                          strata_tag=strata_tag, **sm86)
@@ -3046,7 +3072,7 @@ def draft(api, root, predecessor, *, strata_tag, omp_tag, profile_id, strata_src
                                  "Component drafting is supported only for stable cuda13 releases; beta and cuda12 refused.")}
     if not all((predecessor, strata_tag, omp_tag, profile_id, strata_src)):
         raise Incomplete("--from, --release/--strata-tag, --omp-tag, --id and --strata-src are required without --check")
-    release_0222 = strata_tag.removeprefix("v") == "0.2.22"
+    since_0222 = (release_version(strata_tag) or ()) >= (0, 2, 22)
     if not PROFILE_ID.fullmatch(profile_id):
         raise Incomplete("invalid profile id")
     profile_path, release_dir = root / "profiles" / f"{profile_id}.json", root / "releases" / profile_id
@@ -3105,7 +3131,7 @@ def draft(api, root, predecessor, *, strata_tag, omp_tag, profile_id, strata_src
     omp_commit, omp_tag_object = omp_identity if downloads is not None else api.commit(REPOS["omp"], omp_tag)
     if git(strata_src, "rev-parse", f"{strata_tag}^{{commit}}").strip() != strata_commit:
         raise Incomplete("local candidate tag differs from live GitHub commit")
-    if release_0222 and component:
+    if since_0222 and component:
         _review_component_engine_source(strata_src, strata_commit, component["pin"]["build_commit"])
     old = data["strata"]["commit"]
     old_tag = data["strata"]["tag"]
@@ -3297,7 +3323,7 @@ def draft(api, root, predecessor, *, strata_tag, omp_tag, profile_id, strata_src
         archs = {card["arch"] for card in plan["host"].get("gpus", [])}
         if "sm86_table" in groups and (not multi_input or "86" not in archs or len(archs) < 2):
             raise Incomplete("strata.engine_env: sm86_table requires a mixed-architecture multi-GPU plan including sm_86")
-        if release_0222 and "sm86_table" in groups:
+        if since_0222 and "sm86_table" in groups:
             sm86["sm86_vram_mib"] = min(card["min_gpu_vram_mib"] for card in plan["host"]["gpus"])
         if "qsa_split_attn" in groups and (component is None or component["pin"].get("backend") != "cuda"):
             raise Incomplete("strata.engine_env: qsa_split_attn requires a CUDA engine component")
@@ -3366,7 +3392,7 @@ def draft(api, root, predecessor, *, strata_tag, omp_tag, profile_id, strata_src
                   if downloads is not None else api.assets(REPOS["omp"], omp_tag, names))
     check_frozen_client(root, omp_tag, omp_commit, omp_tag_object, omp_assets)
     repo, revision, files = hf_files(api, plan)
-    if release_0222 and plan["setup_args"]["family"] == "coder":
+    if since_0222 and plan["setup_args"]["family"] == "coder":
         _check_coder_shard_one(source, files)
     drafter_source = (dflash2_pins(api, strata_src, strata_commit, engine_archive, engine,
                                   server_key=server_key, strata_tag=strata_tag)
