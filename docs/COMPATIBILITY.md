@@ -220,4 +220,5 @@ absent records are `missing`. A route row does not qualify its member GPU instal
 | client-rtxpro6000-262k-strata0.2.7-omp18.13.2 | client-route / single host | 1 | rtxpro6000-win-a → win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.2.7-omp18.13.2 | qualified | yes | pass |
 | client-rtxpro6000-262k-strata0.2.8-omp18.14.0 | client-route / single host | 1 | rtxpro6000-win-a → win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.2.8-omp18.14.0 | qualified | yes | pass |
 | client-rtxpro6000-262k-ud-iq4xs-strata0.2.9-omp18.15.0 | client-route / single host | 1 | rtxpro6000-win-a → win11-rtxpro6000-ud-iq4xs-262k-slots4-batchmtp-pledirect-parking-strata0.2.9-omp18.15.0 | draft | no | not_run |
+| client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4 | client-route / single host | 1 | rtxpro6000-win-a → win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4 | draft | no | not_run |
 | client-rtxpro6000-strata0.1.41-omp18.8.6 | client-route / single host | 1 | rtxpro6000-win-a → win11-rtxpro6000-iq3s-131k-slots4-parking-strata0.1.41-omp18.8.6 | qualified | yes | pass |
