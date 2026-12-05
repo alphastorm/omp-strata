@@ -19,7 +19,7 @@ from omp_strata.ompcfg import CHAT_ROLES
 from omp_strata.profile import ClientRoute, Profile, load
 from omp_strata.remote import Binding, RemoteError, RemoteSession, client_key_path, write_client_key, write_private
 from omp_strata.transcript import find_sessions, summarize
-from tests.candidate import PROFILE
+from tests.candidate import PROFILE, protocol_engine
 from tests.mock.scripted_server import ResponseSpec, ScriptedServer
 from tests.mock.test_remote_support import free_port
 
@@ -45,9 +45,9 @@ class RemoteClientTests(unittest.TestCase):
         atomic_write_json(self.fixture, {"pids": str(self.pids), "key_file": str(keyfile)})
         self.ssh = [sys.executable, str(Path(__file__).with_name("test_remote_support.py")), str(self.fixture)]
 
-    def server(self, scenario=(), *, response_factory=None):
+    def server(self, scenario=(), *, response_factory=None, engine_version=None):
         server = ScriptedServer(scenario, model=self.profile.data["strata"]["model_name"], api_key=self.key,
-                                engine_version=self.profile.data["strata"]["engine_version"],
+                                engine_version=engine_version or protocol_engine(self.profile.data),
                                 context=self.profile.data["strata"]["setup_args"]["context"], perf_enabled=True,
                                 response_factory=response_factory)
         self.addCleanup(server.close)
@@ -101,7 +101,7 @@ class RemoteClientTests(unittest.TestCase):
         self.assert_tunnels_gone()
 
     def test_wrong_key_and_wrong_identity_fail_before_omp(self):
-        server = self.server([])
+        server = self.server([], engine_version="0.0.0")
         route, bindings = self.route({"main": server})
         write_client_key(client_key_path(self.root, "main"), secrets.token_urlsafe(32), bindings["main"])
         with self.assertRaisesRegex(RemoteError, "401"):
@@ -109,7 +109,6 @@ class RemoteClientTests(unittest.TestCase):
         self.assertEqual([], server.posts)
         self.assertEqual([], find_sessions(self.root / "omp" / "home"))
         write_client_key(client_key_path(self.root, "main"), self.key, bindings["main"])
-        route.servers["main"].data["strata"]["engine_version"] = "0.0.0"
         with self.assertRaisesRegex(RemoteError, "engine identity"):
             self.run_client(route, bindings)
         self.assertEqual([], server.posts)

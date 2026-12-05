@@ -56,6 +56,22 @@ class Drafts(unittest.TestCase):
                 self.assertTrue(validate(data))
 
 
+def generated_config(layout):
+    setup = layout.profile.data["strata"]["setup_args"]
+    name = layout.profile.data["strata"]["model_name"]
+    folder = layout.models_dir
+    args = ["--model", str(folder / f"Qwen4-35B-A3B-{setup['model']}.strata"),
+            "--ple-gguf", str(folder / "Qwen4-35B-A3B-PLE-Q8_0.gguf"), "--max-ctx", "131072", "--kv", "int8"]
+    return {"exe": "component:strata-q4-lite/strata-q4-lite", "args": args, "args_written": args.copy(),
+            "cwd": str(layout.control_root), "tokenizer": str(layout.data / "packs" / name / "tokenizer"),
+            "model_name": name, "arch": "qwen4exp_q4_lite",
+            "log": str(layout.control_root / f"strata-{name}.log"), "lib_dirs": [],
+            "port": layout.profile.data["server"]["port"], "drafting": "off", "effort": "high", "thinking": "on",
+            "qwen4_mtp": str(folder / "Qwen4-35B-A3B-MTP.strata"), "qwen4_mtp_mode": "auto",
+            "gpu": setup["gpu"], "gpus_asked": True, "host": "127.0.0.1", "shape_title": "Qwen Qwen4-35B-A3B",
+            "undeclared_tool_calls": "call"}
+
+
 class Offline(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -101,25 +117,12 @@ class Offline(unittest.TestCase):
         with self.assertRaisesRegex(IntegrityError, "sha256"):
             qwen4.verify_inputs(layout, log=lambda _: None)
 
-    def generated(self):
-        f = self.folder
-        args = ["--model", str(f / "Qwen4-35B-A3B-Balanced.strata"),
-                "--ple-gguf", str(f / "Qwen4-35B-A3B-PLE-Q8_0.gguf"), "--max-ctx", "131072", "--kv", "int8"]
-        return {"exe": "component:strata-q4-lite/strata-q4-lite", "args": args, "args_written": args.copy(),
-                "cwd": str(self.layout.control_root), "tokenizer": str(self.pack),
-                "model_name": "qwen4-35b-a3b-balanced", "arch": "qwen4exp_q4_lite",
-                "log": str(self.layout.control_root / "strata-qwen4-35b-a3b-balanced.log"), "lib_dirs": [],
-                "port": 18090, "drafting": "off", "effort": "high", "thinking": "on",
-                "qwen4_mtp": str(f / "Qwen4-35B-A3B-MTP.strata"), "qwen4_mtp_mode": "auto",
-                "gpu": 1, "gpus_asked": True, "host": "127.0.0.1", "shape_title": "Qwen Qwen4-35B-A3B",
-                "undeclared_tool_calls": "call"}
-
     def test_generated_config_and_tokenizer_must_match_stock(self):
         self.pack.mkdir(parents=True)
         self.layout.control_root.mkdir(parents=True)
         for name in ("chat_template.jinja", "vocab.json", "merges.txt", "token_type.json", "tokenizer.json"):
             (self.pack / name).touch()
-        cfg = self.generated()
+        cfg = generated_config(self.layout)
         for mutate in (None, lambda c: c.update(exe="component:strata-q4-lite"),
                        lambda c: c.update(gpu=True), lambda c: c.update(qwen4_mtp_mode="off"),
                        lambda c: c.pop("qwen4_mtp"), lambda c: c.update(user_args=["--loop", "on"]),
@@ -141,7 +144,7 @@ class Offline(unittest.TestCase):
             install.verify_generated(self.layout)
 
     def test_runtime_checks_bind_the_info_label_model_key_and_model_file(self):
-        cfg = self.generated()
+        cfg = generated_config(self.layout)
         health = {"api_key": True, "model": cfg["model_name"], "loaded": True, "max_context": 131072}
         props = {"default_generation_settings": {"n_ctx": 131072}, "model_path": cfg["args"][1],
                  "build_info": "Strata strata-q4-lite-serve-0"}

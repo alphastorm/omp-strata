@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from omp_strata import remote
 from omp_strata.common import atomic_write_json, read_json
+from tests.candidate import protocol_engine
 import tests.mock.test_remote_client as fixtures
 from tests.mock.scripted_server import ResponseSpec
 from scripts.remote_gates import streamed_ttft
@@ -43,7 +44,7 @@ class Squatter:
                 elif self.path == "/v1/models":
                     body = {"data": [{"id": p["strata"]["model_name"]}]}
                 elif self.path == "/props":
-                    body = {"build_info": "Strata " + p["strata"]["engine_version"],
+                    body = {"build_info": "Strata " + protocol_engine(p),
                             "default_generation_settings": {"n_ctx": p["strata"]["setup_args"]["context"]}}
                 elif self.path == "/settings":
                     body = {"shared": False, "defaults": {}}

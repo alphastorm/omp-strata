@@ -19,7 +19,7 @@ from pathlib import Path
 from omp_strata.comparison_ompcfg import NInferArm, StrataArm
 from omp_strata.profile import load as load_profile
 from omp_strata.transcript import find_sessions, load, summarize, tool_cycles
-from tests.candidate import single_gpu_lane
+from tests.candidate import protocol_engine, single_gpu_lane
 from tests.mock.responses_server import ResponsesServer
 from tests.mock.scripted_server import ResponseSpec, ScriptedServer, ToolCall
 from tests.unit.test_comparison_ompcfg import comparison_fixture, native_identity
@@ -65,7 +65,7 @@ class StockComparisonProtocolTests(unittest.TestCase):
         if port is None:
             if arm == "strata":
                 server = ScriptedServer(specs, model=plan[arm]["model_id"], api_key=keys[arm],
-                                        engine_version=profile.data["strata"]["engine_version"],
+                                        engine_version=protocol_engine(profile.data),
                                         context=profile.data["strata"]["setup_args"]["context"])
             else:
                 server = ResponsesServer(specs, model=plan[arm]["model_id"], api_key=keys[arm], identity=native_identity(plan))

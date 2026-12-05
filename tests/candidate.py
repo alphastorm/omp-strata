@@ -25,6 +25,13 @@ _PINS = json.loads(PROFILE.read_text(encoding="utf-8"))
 # A subject that constructs a Flash-Next split, calibration, DFlash or GGUF option needs a Flash-Next model.
 # Client, lifecycle, receipt and rendering subjects still exercise PROFILE.
 QWEN38_BASE = REPO / "profiles" / f"{CURRENT}.json" if qwen4.is_pinned(_PINS) else PROFILE
+
+
+def protocol_engine(data):
+    """The engine's INFO word (the standalone q4_lite program does not advertise its package version)."""
+    return "strata-q4-lite-serve-0" if qwen4.is_pinned(data) else data["strata"]["engine_version"]
+
+
 MULTI_GPU = len(gpu_requirements(_PINS["host"])) > 1
 single_gpu_lane = unittest.skipIf(MULTI_GPU, "G25 compares single-GPU profiles only; single-GPU lanes cover it")
 

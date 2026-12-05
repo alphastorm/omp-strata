@@ -12,7 +12,7 @@ from pathlib import Path
 from types import MappingProxyType
 from unittest.mock import patch
 
-from omp_strata import dflash2, lifecycle, nvfp4
+from omp_strata import dflash2, lifecycle, nvfp4, qwen4
 from omp_strata.common import canonical_json, record_verified, sha256_bytes, sha256_file
 from omp_strata.comparison import ComparisonError, ComparisonPlan
 from omp_strata.comparison_ompcfg import NInferArm, StrataArm
@@ -20,10 +20,11 @@ from omp_strata.install import PLE_IN_GGUF_MODELS, runtime_identity, runtime_sou
 from omp_strata.layout import Layout, host_platform
 from omp_strata.ompcfg import CHAT_ROLES, DISCOVERY_OFF, OMP_PROFILE, inflight_limit
 from omp_strata.profile import load
-from tests.candidate import PROFILE, single_gpu_lane
+from tests.candidate import PROFILE, protocol_engine, single_gpu_lane
 from tests.mock.responses_server import ResponsesServer
 from tests.mock.scripted_server import ScriptedServer
 from tests.unit.test_nvfp4 import prepared_fixture
+from tests.unit.test_qwen4 import generated_config
 
 
 def comparison_fixture(root: Path, test: unittest.TestCase, *, binary: Path | None = None, lane="rtx4090-native"):
@@ -39,6 +40,9 @@ def comparison_fixture(root: Path, test: unittest.TestCase, *, binary: Path | No
     for entry in data["model"]["files"]:
         payload = ("synthetic model " + entry["path"]).encode()
         entry.update(bytes=len(payload), sha256=sha256_bytes(payload))
+    standalone = qwen4.is_pinned(data)
+    if standalone:
+        test.enterContext(patch.dict(qwen4.MODEL_PINS, {e["path"]: (e["bytes"], e["sha256"]) for e in data["model"]["files"]}))
     if nvfp4.is_local(data["model"]):
         # Substitute only the immutable input-table pin for these synthetic bytes, for this test's lifetime.
         # Profile validation, conversion receipts and every installed-file/config drift check still run.
@@ -78,9 +82,11 @@ def comparison_fixture(root: Path, test: unittest.TestCase, *, binary: Path | No
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(("synthetic model " + entry["path"]).encode())
         record_verified(path, entry["bytes"], entry["sha256"], "synthetic fixture")
-    engine = layout.control_root / "engine" / ("strata.exe" if os.name == "nt" else "strata")
+    engine = (qwen4.engine_dir(layout) / "strata-q4-lite.exe" if standalone else
+              layout.control_root / "engine" / ("strata.exe" if os.name == "nt" else "strata"))
     engine.parent.mkdir(parents=True)
     engine.write_bytes(b"synthetic engine, never executed")
+    layout.control_root.mkdir(parents=True, exist_ok=True)
     (layout.control_root / "setup.py").touch()
     if layout.terminal_layout:
         source = layout.strata / "engine/CMakeLists.txt"
@@ -88,7 +94,13 @@ def comparison_fixture(root: Path, test: unittest.TestCase, *, binary: Path | No
         source.touch()
     strata = profile.data["strata"]
     setup = strata["setup_args"]
-    if nvfp4.is_local(profile.data["model"]):
+    if standalone:
+        paths = {}
+        tok = qwen4.tokenizer_dir(layout)
+        tok.mkdir(parents=True)
+        for name in qwen4.TOKENIZER_OUTPUTS:
+            (tok / name).write_text(f"synthetic {name}")
+    elif nvfp4.is_local(profile.data["model"]):
         prepared_fixture(layout)
         paths = nvfp4.engine_paths(layout)
     else:
@@ -99,12 +111,15 @@ def comparison_fixture(root: Path, test: unittest.TestCase, *, binary: Path | No
         for directory in (paths["--pack"], paths["--mtp"]):
             directory.mkdir(parents=True)
             (directory / "fixture.bin").write_bytes(b"synthetic runtime input")
-    cfg = {"model_name": profile.data["strata"]["model_name"], "host": "127.0.0.1", "exe": str(engine),
-           "cwd": str(layout.control_root), "gpu": setup.get("gpus", setup.get("gpu")), "gpus_asked": True,
-           "port": profile.data["server"]["port"], "lib_dirs": [], "log": str(layout.strata_config.with_suffix(".log")),
-           "tokenizer": str(layout.data / "tokenizer"),
-           "args": [*strata["expected_engine_flags"], "--expert-profile", str(layout.control_root / "data" / "fixture.json")]}
-    cfg["args"].extend(value for flag, path in paths.items() for value in (flag, str(path)))
+    if standalone:
+        cfg = generated_config(layout)
+    else:
+        cfg = {"model_name": profile.data["strata"]["model_name"], "host": "127.0.0.1", "exe": str(engine),
+               "cwd": str(layout.control_root), "gpu": setup.get("gpus", setup.get("gpu")), "gpus_asked": True,
+               "port": profile.data["server"]["port"], "lib_dirs": [], "log": str(layout.strata_config.with_suffix(".log")),
+               "tokenizer": str(layout.data / "tokenizer"),
+               "args": [*strata["expected_engine_flags"], "--expert-profile", str(layout.control_root / "data" / "fixture.json")]}
+        cfg["args"].extend(value for flag, path in paths.items() for value in (flag, str(path)))
     if "gpus" in setup:
         cfg["layer_split"] = setup["layer_split"]
     if "gpu_roles" in setup:
@@ -381,7 +396,7 @@ class ComparisonConfigTests(unittest.TestCase):
         for changes, good in (({}, True), ({"model": "wrong"}, False), ({"engine_version": "0.0.0"}, False),
                               ({"context": 8192}, False), ({"api_key": "wrong" * 8}, False)):
             args = {"model": self.plan["strata"]["model_id"], "api_key": self.keys["strata"],
-                    "engine_version": profile.data["strata"]["engine_version"],
+                    "engine_version": protocol_engine(profile.data),
                     "context": profile.data["strata"]["setup_args"]["context"], **changes}
             server = ScriptedServer([], **args)
             self.addCleanup(server.close)
