@@ -446,7 +446,8 @@ def _qualified_predecessor(root, record, family):
 
 
 def add_first(root, tag, profile_id, reason, *, omp_tag):
-    """Lead-only admission of one exact server draft without a qualified predecessor; never qualifies it."""
+    """Lead-only admission of one exact draft without a qualified predecessor; never qualifies it. A client route is
+    admitted only when every member's server profile is already a row of this campaign."""
     reason = reason.strip()
     if not reason:
         raise ValueError("first qualification requires a nonblank reason")
@@ -468,38 +469,49 @@ def add_first(root, tag, profile_id, reason, *, omp_tag):
         family = profile_id.removesuffix(f"-strata{strata_tag}-omp{client_tag}")
         if family == profile_id:
             raise ValueError("profile id does not name the campaign release tuple")
-        # A deployment label is given by the public Windows profile prefix, not a particular GPU model.
-        host = next((host for _, host, kind in LANES if kind == "server"
-                     and family.startswith(f"win11-{host.removesuffix('-win-a')}-")), None)
+        route = profile_id.startswith("client-")
+        if route:
+            host, kind = next((host, kind) for _, host, kind in LANES if kind == "client-route")
+            profile_path = root / "routes" / f"{profile_id}.json"
+        else:
+            # A deployment label is given by the public Windows profile prefix, not a particular GPU model.
+            host = next((host for _, host, kind in LANES if kind == "server"
+                         and family.startswith(f"win11-{host.removesuffix('-win-a')}-")), None)
+            kind = "server"
+            profile_path = root / "profiles" / f"{profile_id}.json"
         if host is None:
             raise ValueError("profile id does not name a campaign host")
-        profile_path = root / "profiles" / f"{profile_id}.json"
         manifest_path = root / "releases" / profile_id / "manifest.json"
         if not profile_path.is_file():
             raise ValueError(f"{profile_id}: profile is missing")
         profile = read_json(profile_path)
         if profile["status"] != "draft":
             raise ValueError(f"{profile_id}: profile is not a draft")
-        client = profile["omp"]
-        if profile["strata"]["tag"] not in (strata_tag, f"v{strata_tag}") or client["tag"] not in (
-                client_tag, f"v{client_tag}"):
-            raise ValueError("profile pins do not match the campaign release tuple")
-        if not client_matches(record["omp_release"], client.get("source_commit"), client.get("artifacts")):
-            raise ValueError("draft's OMP client differs from the campaign's frozen client snapshot")
+        if route:
+            rows = {row["profile_id"] for row in record["hosts"] if "superseded_by" not in row}
+            if not profile.get("members") or any(member["server_profile"] not in rows for member in profile["members"]):
+                raise ValueError("every route member's server profile must be a row of this campaign")
+        else:
+            client = profile["omp"]
+            if profile["strata"]["tag"] not in (strata_tag, f"v{strata_tag}") or client["tag"] not in (
+                    client_tag, f"v{client_tag}"):
+                raise ValueError("profile pins do not match the campaign release tuple")
+            if not client_matches(record["omp_release"], client.get("source_commit"), client.get("artifacts")):
+                raise ValueError("draft's OMP client differs from the campaign's frozen client snapshot")
         if not manifest_path.is_file():
             raise ValueError(f"{profile_id}: release manifest is missing")
         manifest = read_json(manifest_path)
         if manifest["status"] != "draft":
             raise ValueError(f"{profile_id}: release manifest is not a draft")
         if (profile["profile_id"] != profile_id or manifest["candidate_id"] != profile_id
-                or manifest.get("kind") == "client-route"
+                or (manifest.get("kind") == "client-route") != route
                 or (manifest_path.parent / manifest["profile"]["path"]).resolve() != profile_path.resolve()
                 or manifest["profile"]["fingerprint"] != sha256_bytes(canonical_json(profile))):
             raise ValueError("draft manifest/profile identity mismatch")
         predecessor = _qualified_predecessor(root, record, family)
         if predecessor is not None:
             raise ValueError(f"{profile_id} has qualified predecessor {predecessor}; use the normal lane")
-        record["hosts"].append({"profile_id": profile_id, "host": host, "kind": "server", "predecessor": None,
+        record["hosts"].append({"profile_id": profile_id, "host": host, "kind": kind, "predecessor": None,
                                 "first_qualification": {"reason": reason, "added_utc": utc_now()}, "status": "pending",
                                 "result_refs": [], "restored_state_ref": None, "disposition_notes": []})
         persist(campaign_path(root, tag, omp_tag), record)

@@ -1075,6 +1075,29 @@ class FirstQualificationTests(unittest.TestCase):
         self.assertEqual(expected, [(row["profile_id"], row["host"], row["predecessor"])
                                     for row in record["hosts"][-3:]])
 
+    def test_first_client_route_needs_its_server_rows_in_the_campaign(self):
+        # The first Qwen4 Studio route (2026-12-05): no qualified predecessor route; its server is a first row.
+        route_id = "client-rtxpro6000-fixture-131k" + self.suffix
+        server = "win11-rtxpro6000-fixture-131k" + self.suffix
+
+        def write_route(members):
+            data = {"profile_id": route_id, "kind": "client-route", "status": "draft",
+                    "members": [{"label": "rtxpro6000-win-a", "server_profile": member} for member in members]}
+            atomic_write_json(self.root / f"routes/{route_id}.json", data)
+            atomic_write_json(self.root / f"releases/{route_id}/manifest.json", {
+                "candidate_id": route_id, "kind": "client-route", "status": "draft",
+                "profile": {"path": f"../../routes/{route_id}.json", "fingerprint": sha256_bytes(canonical_json(data))}})
+
+        write_route([server])
+        self.assert_add_refused("must be a row of this campaign", route_id)
+        self.write_draft(server)
+        self.assertEqual(0, self.add(server)[0])
+        code, record = self.add(route_id)
+        self.assertEqual(0, code, record)
+        row = record["hosts"][-1]
+        self.assertEqual((route_id, "mac-studio-client", "client-route", None, "pending"),
+                         (row["profile_id"], row["host"], row["kind"], row["predecessor"], row["status"]))
+
     def test_first_refuses_missing_profile_or_manifest(self):
         manifest = self.write_draft()
         for missing, path in (("profile", f"profiles/{self.profile_id}.json"), ("manifest", manifest)):
