@@ -46,6 +46,19 @@ class ContextScaledFixtures(unittest.TestCase):
             self.assertLess(tokens, threshold, profile_window)
             self.assertGreater(tokens, 0.9 * threshold, profile_window)
 
+    def test_one_million_window_compacts_at_the_stock_ceiling(self):
+        """Stock OMP 19.3.0+ caps the bare default trigger at 690,000 tokens: sized from 85% of a 1M window
+        (890,420), g17's near-limit prompt would cross the real trigger and g18l would run ~140 needless turns."""
+        one_million = window(1_048_576)
+        self.assertEqual(gates.omp_compaction_threshold(one_million, omp_version="19.4.5"), 690_000)
+        self.assertEqual(gates.omp_compaction_threshold(one_million, omp_version="19.2.1"), 890_420)
+        self.assertEqual(gates.omp_compaction_threshold(one_million, omp_version="19.4.5", model_entry=1_048_576),
+                         890_420)
+        self.assertEqual(gates.omp_compaction_threshold(window(524_288), omp_version="19.4.5"), 444_775)
+        self.assertLess(gates.g17_near_limit_tokens(one_million, omp_version="19.4.5"), 690_000)
+        self.assertGreater(gates.g17_near_limit_tokens(one_million, omp_version="19.4.5"), 0.9 * 690_000)
+        self.assertGreater(gates.g18l_doc_count(one_million, omp_version="19.4.5") * gates.G18L_DOC_TOKENS, 690_000)
+
 
 class G17OverCapContract(unittest.TestCase):
     def test_one_token_over_the_room_is_refused_before_and_shortened_from_the_020_beta_engine(self):

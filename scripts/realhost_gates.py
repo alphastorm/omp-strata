@@ -56,6 +56,9 @@ DEVNULL = subprocess.DEVNULL
 CTX_SLACK = 8  # stock serve/server.py: prompt + max_tokens + 8 must fit the engine context (verified by g17)
 # Stock arithmetic and provenance cases live in tests/fixtures/omp-compaction-thresholds.json.
 OMP_DEFAULT_RESERVE_TOKENS = 16_384
+# Stock OMP 19.3.0+ stops the bare default trigger here (`DEFAULT_THRESHOLD_CEILING_TOKENS`,
+# packages/agent/src/compaction/compaction.ts): 1M-class windows compact at 690,000, not at 85% of the window.
+OMP_DEFAULT_THRESHOLD_CEILING_TOKENS = 690_000
 G18L_DOC_TOKENS = 6_400  # lower bound of one g18l read turn's growth (280 filler lines; ~7.8K observed)
 
 
@@ -76,10 +79,11 @@ def omp_compaction_threshold(window: int, *, omp_version: str, model_entry: int 
         raise ValueError("a pinned OMP release version is required")
     modern = version >= (18, 8, 8)
     base_window = window
+    scaled = False
     if model_entry is not None:
         if type(model_entry) is int and model_entry > 0:
             if modern:
-                base_window, threshold_tokens = min(window, model_entry), -1
+                base_window, threshold_tokens, scaled = min(window, model_entry), -1, True
             else:
                 threshold_tokens = model_entry
         elif isinstance(model_entry, str) and re.fullmatch(r"[fF][1-9][0-9]*", model_entry) and modern:
@@ -107,7 +111,10 @@ def omp_compaction_threshold(window: int, *, omp_version: str, model_entry: int 
         return min(window - 1, max(1, threshold_tokens))
     if math.isfinite(threshold_percent) and threshold_percent > 0:
         return math.floor(base_window * (min(99, max(1, threshold_percent)) / 100))
-    return budget(base_window)
+    threshold = budget(base_window)
+    if not scaled and version >= (19, 3, 0):  # a model entry's base window is never capped
+        threshold = min(threshold, OMP_DEFAULT_THRESHOLD_CEILING_TOKENS)
+    return threshold
 
 
 def g17_near_limit_tokens(window: int, *, omp_version: str) -> int:
