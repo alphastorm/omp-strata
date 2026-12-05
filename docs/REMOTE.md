@@ -5,28 +5,37 @@ This is a **client route**, not a second server installation. Stock [Oh My Pi](h
 authenticated SSH local forward. There is no request proxy, integration daemon, engine-state store or OMP fork. The server
 continues to bind only `127.0.0.1` and requires its API key.
 
-- **Current client route (qualified, 2026-11-29):**
+- **Current client route (qualified, 2026-12-05):**
+  `routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json` — one RTX PRO 6000 server, the
+  current `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` (Qwen4-35B-A3B Ultra on
+  `strata-q4-lite` `0.1.74`, one live sequence, 131,072-token context, int8 K/V, PLE Q8_0, stock MTP Auto `--spec 2`,
+  Loop and vision off, no conversation cache or parking), every chat role on it, with stock OMP `19.4.4` on the client.
+  This route serves one request at a time with 131K context, so OMP subagents queue on it; use the `v0.2.27` Qwen3.8
+  alternate route below when you need parallel subagents or 262K context.
+- **Qualified alternate client routes:**
+  - `routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4.json` (qualified, 2026-12-05) — one
+    262K RTX PRO 6000 server, the qualified `v0.2.27` Qwen3.8 alternate
+    `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4` (four batch slots
+    with per-slot stock DFlash2 drafters, direct per-layer embedding (PLE) reads, KV in VRAM `--kv-streaming off`,
+    stock `parallel_stack` + `gdn_stack` in `strata.engine_env`, and Strata `"undeclared_tool_calls": "call"`), every
+    chat role on it, with stock OMP `19.4.4` on the client (for parallel work and 262K context; rolls back to
+    `v0.2.23`).
+  - `routes/client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3.json` (qualified, 2026-11-09)
+    — one 262K RTX PRO 6000 server, the qualified non-current alternate
+    `win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3` (stock's tuned
+    DFlash2 release asset `qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack` via `model.dflash2_source.tuned`, which
+    stock v0.2.13 runs at `--spec 8` and `--draft-conf 0.55` on this card, on Strata v0.2.13 + OMP 18.18.3; an
+    alternate route, not the rollback), every chat role on it
+    ([ledger](../releases/client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3/qualification.json);
+    procedure in the collapsed earlier-routes section below).
+- **Rollback client route (for the Qwen3.8 lane; qualified, 2026-11-29):**
   `routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0.json` — one 262K RTX PRO 6000
-  server, the current
-  `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0` (four batch slots
-  with per-slot stock DFlash2 drafters, direct per-layer embedding (PLE) reads, KV in VRAM `--kv-streaming off`, stock
-  `parallel_stack` + `gdn_stack` in `strata.engine_env`, and Strata `"undeclared_tool_calls": "call"`), every chat role
-  on it, with stock OMP 19.3.0 on the client.
-- **Qualified alternate client route (qualified, 2026-11-09):**
-  `routes/client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3.json` — one 262K RTX PRO
-  6000 server, the qualified non-current alternate
-  `win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3` (stock's tuned
-  DFlash2 release asset `qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack` via `model.dflash2_source.tuned`, which
-  stock v0.2.13 runs at `--spec 8` and `--draft-conf 0.55` on this card, on Strata v0.2.13 + OMP 18.18.3; an alternate
-  route, not the rollback), every chat role on it
-  ([ledger](../releases/client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3/qualification.json);
-  procedure in the collapsed earlier-routes section below).
-- **Rollback client route (qualified, 2026-11-27):**
-  `routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1.json` — one 262K RTX PRO 6000
   server, the rollback
-  `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1` (the same
-  standard-pack DFlash2 family on Strata v0.2.22 + OMP 19.2.1), every chat role on it.
-- **Earlier qualified history:** earlier RTX PRO 6000 routes (`v0.2.16` `df2` at 262K, owner 2026-11-19; `v0.2.13`
+  `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0` (the same
+  standard-pack DFlash2 family on Strata v0.2.23 + OMP 19.3.0), every chat role on it. The Qwen4 route is a first
+  qualification and has no Qwen4 rollback.
+- **Earlier qualified history:** earlier RTX PRO 6000 routes (`v0.2.22` `df2` at 262K, owner 2026-11-27; `v0.2.16`
+  `df2` at 262K, owner 2026-11-19; `v0.2.13`
   `df2` at 262K, owner 2026-11-09; `v0.2.12` `df2` and `v0.2.12` `df2tuned` at 262K, owner 2026-11-08; `v0.2.11` `df2`
   and `v0.2.11`
   `batchmtp` `kvvram-envpg` at 262K, owner 2026-11-06; `v0.2.10` `kvvram-envpg` at 262K, owner 2026-11-03; `v0.2.9`
@@ -35,7 +44,7 @@ continues to bind only `127.0.0.1` and requires its API key.
   `v0.2.3` at 262K, owner 2026-10-23; `v0.2.1` at 262K, owner 2026-10-21; `v0.1.44.1` at 262K, owner 2026-10-14;
   `v0.1.43.1` at 262K, owner 2026-10-13; `v0.1.43` and `v0.1.42` at 262K, owner 2026-10-12; `v0.1.41` at 131K, owner
   2026-10-09) remain qualified history, not the current server profile, its immediate rollback or its qualified
-  alternate (details and receipts in the collapsed route sections below). These routes stay drafts, not qualified: the
+  alternates (details and receipts in the collapsed route sections below). These routes stay drafts, not qualified: the
   `v0.2.16` tuned-pack route
   `client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.16-omp19.0.0` (its server profile did not qualify,
   so G23 never ran), the `v0.2.12` two-pass route
@@ -45,41 +54,41 @@ continues to bind only `127.0.0.1` and requires its API key.
 - **Fleet routes:** no fleet route is currently published or qualified; the Strata v0.1.36 drafts for the removed
   RTX 4090 (one single-host route and a three-GPU fleet) were retired.
 
-This route targets only the PRO's current 262K four-slot DFlash2 `df2` profile
-(`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0`, rolling back to
-`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1`), while the qualified
+The current Studio route targets only the PRO's current Qwen4 Ultra profile
+(`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`). The qualified `v0.2.27` alternate route
+`client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4` targets the PRO's qualified 262K four-slot
+DFlash2 `df2` alternate
+(`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4`, rolling back to
+`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0`), and the `v0.2.13`
 alternate route `client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3` targets the PRO's
 qualified `df2tuned` tuned-pack alternate
 (`win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3`). The other
-qualified server profiles (the RTX 5090 262K `kvvram-kvgrow-envg` `v0.2.23` default
-`win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0`, rolling back to
-`win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.22-omp19.2.1`, the RTX 5090 131K Coder `v0.2.23`
-alternative `win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0`, rolling back to
-`win11-rtx5090-coder-iq1m-131k-strata0.2.22-omp19.2.1`, the RTX 5090 full-model IQ3_S 131K low-RAM resident
-`v0.2.13` alternate `win11-rtx5090-iq3s-131k-lowram-strata0.2.13-omp18.18.3`, and the RTX 4090 + RTX 3090 pair's
-`--draft-conf 0.5` DFlash2 `df2conf05` `env86gt` `v0.2.23` profile
-`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0`,
-rolling back to
-`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.16-omp19.0.0`)
-are local-only and are not members of the Mac Studio client route (`mac-studio-client`; [decision](DECISION.md)).
+qualified server profiles (the RTX 5090 Qwen4 Ultra current
+`win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`, the RTX 5090 262K `kvvram-kvgrow-envg` `v0.2.27`
+alternate `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4` rolling back to
+`win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0`, the RTX 5090 131K Coder `v0.2.23` alternate
+`win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0` rolling back to
+`win11-rtx5090-coder-iq1m-131k-strata0.2.22-omp19.2.1`, the RTX 5090 full-model IQ3_S 131K low-RAM resident `v0.2.13`
+alternate `win11-rtx5090-iq3s-131k-lowram-strata0.2.13-omp18.18.3`, and the RTX 3090 Qwen4 Balanced current
+`win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4`) are local-only and are not members of the Mac
+Studio client route (`mac-studio-client`; [decision](DECISION.md)). Also local-only on `rtx3090-win-a`: the pair's
+`v0.2.27` Qwen3.8 alternate
+`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4`
+(RTX 4090 + RTX 3090, 262K, `--draft-conf 0.5` DFlash2), rolling back to
+`win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0`.
 
-The current route's independent `releases/<route-id>/` ledger requires G23 (the authenticated remote-client route
-gate), which **passed on 2026-11-29** (07:14-07:16Z) from the Mac Studio client (`mac-studio-client`, qualified in
-`68a0a52`;
-[ledger](../releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0/qualification.json)):
-a missing key was refused before launch and a wrong key got HTTP 401; health RTT was 4.96-5.58 ms and stream TTFT
-through the tunnel 0.138 s (vs 4.9-6.1 ms and 0.141 s on the v0.2.22 `df2` rollback route, 4.8-5.2 ms and 0.179 s on
-the v0.2.16 `df2` route, 5.8-7.7 ms and 0.217 s on the v0.2.13 `df2` route, 6.1-6.8 ms and 0.181 s on the v0.2.13
-`df2tuned` route, 5.9-7.4 ms and 0.247 s on the v0.2.12 `df2` route, 12.1-16.1 ms and 0.317 s on the v0.2.12
-`df2tuned` route, 6.0-10.1 ms and 0.270 s on the v0.2.11 `df2` route, and 5.3-6.5 ms and 0.174 s on the v0.2.11
-`batchmtp` route); a tunnel drop failed the turn in flight with the transcript preserved; nonce recall passed after a
-server restart and a client restart; the session resumed in 0.63 s after the tunnel reopened, 0.52 s after the client
-restarted and 1.12 s after the server restarted; OMP's provider-slot worker (see
-[Binding and key handling](#binding-and-key-handling-every-route)) exited 3.195 s after the client exited; and the
-`launch-omp` smoke exited with rc 0 (operator run context;
-[restored-state](../releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0/restored-state.json)).
-This route qualified on 2026-11-29 under the owner's override of its server profile's version A/B comparison against
-`v0.2.22`, which missed 3 of 90 checks ([decision](DECISION.md)); its manifest has no blockers.
+The current Qwen4 route's independent `releases/<route-id>/` ledger requires G23 (the authenticated remote-client route
+gate), which **passed on 2026-12-05** (`06:08:32-06:09:16Z`) from the Mac Studio client (`mac-studio-client`;
+[ledger](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/qualification.json),
+[restored-state](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/restored-state.json)),
+with `launch-omp` smoke rc 0. It is a first qualification (no predecessor or A/B).
+The `v0.2.27` Qwen3.8 alternate route's G23 first attempt (`04:22Z`) failed in `36 s` because the route's client root
+had no pinned OMP client (a lead setup miss; `launch-omp` smoke said so); after fetching it, G23 **passed on
+2026-12-05** (`04:35:52-04:36:47Z`) with stream TTFT through the tunnel `0.138 s` and `launch-omp` smoke rc 0
+([ledger](../releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4/qualification.json),
+[restored-state](../releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4/restored-state.json));
+it qualified under the owner's override of its server profile's 4-of-90 A/B miss against `v0.2.23`, then became a
+qualified alternate when Qwen4 became current ([decision](DECISION.md)).
 TTFT includes server work; these receipts establish neither SSH-only overhead nor a direct-path baseline. Each server
 profile is qualified for local use on its own ledger; a route inherits none of that evidence, and every referenced
 server retains its own independent profile, root and ledger. `capabilities.remote_client` remains false on server
@@ -125,20 +134,20 @@ and client roots remain bound to the old fingerprint and must not be reused.
 
 ## Single remote client
 
-### Current 262K route
+### Current Qwen4 131K route
 
-Use the Studio's current qualified route and a client root of its own. Its member, `rtxpro6000-win-a`, uses
-local port **18191**. Do not reuse the `0.2.22` `df2` rollback, `0.2.16` `df2`, `0.2.13` `df2`, `0.2.13` `df2tuned`,
-`0.2.12` `df2`, `0.2.12` `df2tuned`, `0.2.11` `df2`, `0.2.11` `batchmtp`, `0.2.10` `kvvram-envpg`, `0.2.9`
-`kvvram-envpg`, `0.2.9` `batchmtp-pledirect` base, `0.2.8` batch-MTP, `0.2.8` `slots4-parking`, `0.2.7`, `0.2.3`,
-`0.2.1`, `0.1.44.1`, `0.1.43.1`, `0.1.43`, `0.1.42` or `0.1.41` client roots or their private bindings: they remain
-bound to those routes' identities.
+Use the Studio's current qualified Qwen4 route and a client root of its own. Its member, `rtxpro6000-win-a`, uses
+local port **18191**. Do not reuse the `0.2.27` `df2` alternate, `0.2.23` `df2` rollback, `0.2.22` `df2`, `0.2.16`
+`df2`, `0.2.13` `df2`, `0.2.13` `df2tuned`, `0.2.12` `df2`, `0.2.12` `df2tuned`, `0.2.11` `df2`, `0.2.11` `batchmtp`,
+`0.2.10` `kvvram-envpg`, `0.2.9` `kvvram-envpg`, `0.2.9` `batchmtp-pledirect` base, `0.2.8` batch-MTP, `0.2.8`
+`slots4-parking`, `0.2.7`, `0.2.3`, `0.2.1`, `0.1.44.1`, `0.1.43.1`, `0.1.43`, `0.1.42` or `0.1.41` client roots or
+their private bindings: they remain bound to those routes' identities.
 
 From the repository checkout on the **client**:
 
 ```sh
-ROUTE=routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0.json
-ROOT="$HOME/omp-strata-client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0"
+ROUTE=routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json
+ROOT="$HOME/omp-strata-client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4"
 mkdir -p "$ROOT/state"
 install -m 600 examples/remote/bindings.example.json "$ROOT/state/bindings.json"
 ```
@@ -148,15 +157,16 @@ bindings. In the new private copy, set these public identity fields **before fet
 
 | Binding field | Current-route value |
 |---|---|
-| `route_id` | `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0` |
-| `route_fingerprint` | The `profile.fingerprint` in `releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0/manifest.json` |
-| `members[0].server_profile` | `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0` |
-| `members[0].server_fingerprint` | The `members[0].server_fingerprint` in `routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0.json` |
+| `route_id` | `client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` |
+| `route_fingerprint` | The `profile.fingerprint` in `releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/manifest.json` |
+| `members[0].server_profile` | `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` |
+| `members[0].server_fingerprint` | The `members[0].server_fingerprint` in `routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json` |
 | `members[0].label` / `members[0].local_port` | `rtxpro6000-win-a` / `18191` |
 | `roles` | The current route's complete role map, every role on `rtxpro6000-win-a` |
-Then edit only `alias`, `remote_root` and `remote_platform` in that private copy to
-match your installation. Establish host-key trust and noninteractive SSH access
-using your normal SSH configuration first. The launcher does not accept new host
+Then edit only `members[0].alias`, `members[0].remote_root` and `members[0].remote_platform` in that private copy to
+match your installation. Ensure the matching server profile is installed, has generated its API key (`keygen`) and is
+running on `rtxpro6000-win-a` ([OPERATIONS.md](OPERATIONS.md#choosing-a-lane-and-running-it)), and establish host-key
+trust and noninteractive SSH access using your normal SSH configuration first. The launcher does not accept new host
 keys automatically and will not prompt for an SSH password.
 
 On a Windows client, copy the example to a root under `$env:USERPROFILE`, then
@@ -170,40 +180,68 @@ python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remot
 python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
 ```
 
-Replace the last argument with the alias in your **private** binding; the neutral
-example is not a configured host. `fetch` with a route can fetch only the current
+Replace `rtxpro6000-win-a` in `--remote` with your SSH host alias from `members[0].alias` in your **private** binding;
+the neutral example is not a configured host. `fetch` with a route can fetch only the current
 client platform's pinned OMP binary. It never downloads the engine or model.
 `--bindings FILE` selects a private binding file instead of the default
 `<root>/state/bindings.json`.
 
-### Qualified 0.2.22 DFlash2 rollback route
+### Qualified 0.2.27 Qwen3.8 262K alternate route
 
-<details>
-<summary>Rollback procedure and 2026-11-27 G23 receipt (Strata v0.2.22 + OMP 19.2.1, PRO df2 DFlash2 rollback)</summary>
-
-The rollback route's independent `releases/<route-id>/` ledger requires G23, which **passed on 2026-11-27**
-(15:54-15:56Z) from the Mac Studio client (`mac-studio-client`, qualified in `6917557`;
-[ledger](../releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1/qualification.json)):
-a missing key was refused before launch and a wrong key got HTTP 401; health RTT was 4.9-6.1 ms and stream TTFT
-through the tunnel 0.141 s; a tunnel drop failed the turn in flight with the transcript preserved; nonce recall passed
-after a server restart and a client restart; the session resumed in 0.59 s after the tunnel reopened, 0.65 s after the
-client restarted and 1.09 s after the server restarted; OMP's provider-slot worker exited 3.036 s after the client
-exited; and the `launch-omp` smoke exited with rc 0 (operator run context;
-[restored-state](../releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1/restored-state.json)).
-The v0.2.22 `df2` route qualified on 2026-11-27; its manifest has no blockers and `--require-ready` passes.
-
-These commands belong to the PRO's qualified **262K v0.2.22 `df2` DFlash2 rollback profile**, not its
-current v0.2.23 `df2` profile. Start from the same template and set this route's identity before fetch, key pull or
-launch: `route_id` `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1`, `route_fingerprint`
-`a45f7922f6d063c76c01a11c8e45efedd89f87932e12d16088644c0185494de0`, `members[0].server_profile`
-`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1` and
-`members[0].server_fingerprint` `6f20854e4d38ffe62ec130c0e4068d706100cbc38d12f5bc412ccfad0acf9ddb`, with the same
-member, port and roles. Keep this root separate from the other routes' roots. All routes use local port 18191, so
-run only one at a time.
+Use this route instead of the Qwen4 route when you need parallel OMP subagents (four batch slots on `rtxpro6000-win-a`)
+or a 262K context. Keep its root separate from the Qwen4 root. All routes use local port **18191**, so run
+only one at a time. Set `route_id` `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4`,
+`route_fingerprint` from
+`releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4/manifest.json`,
+`members[0].server_profile`
+`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4`, and
+`members[0].server_fingerprint` from
+`routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4.json`, with the same member, port
+and roles:
 
 ```sh
-ROUTE=routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1.json
-ROOT="$HOME/omp-strata-client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1"
+ROUTE=routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4.json
+ROOT="$HOME/omp-strata-client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4"
+mkdir -p "$ROOT/state"
+install -m 600 examples/remote/bindings.example.json "$ROOT/state/bindings.json"
+# Set this route's identity fields and the private binding fields before running the commands below.
+python3 scripts/omp_strata.py fetch --profile "$ROUTE" --root "$ROOT" --only omp
+python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
+python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
+```
+
+### Qualified 0.2.23 DFlash2 rollback route
+
+<details>
+<summary>Rollback procedure and 2026-11-29 G23 receipt (Strata v0.2.23 + OMP 19.3.0, PRO df2 DFlash2 rollback)</summary>
+
+The rollback route's independent `releases/<route-id>/` ledger requires G23, which **passed on 2026-11-29**
+(07:14-07:16Z) from the Mac Studio client (`mac-studio-client`, qualified in `68a0a52`;
+[ledger](../releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0/qualification.json)):
+a missing key was refused before launch and a wrong key got HTTP 401; health RTT was 4.96-5.58 ms and stream TTFT
+through the tunnel 0.138 s; a tunnel drop failed the turn in flight with the transcript preserved; nonce recall passed
+after a server restart and a client restart; the session resumed in 0.63 s after the tunnel reopened, 0.52 s after the
+client restarted and 1.12 s after the server restarted; OMP's provider-slot worker exited 3.195 s after the client
+exited; and the `launch-omp` smoke exited with rc 0 (operator run context;
+[restored-state](../releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0/restored-state.json)).
+The v0.2.23 `df2` route qualified on 2026-11-29 under the owner's override of its server profile's 3-of-90 version A/B
+miss against `v0.2.22`; its manifest has no blockers and `--require-ready` passes.
+
+These commands belong to the PRO's qualified **262K v0.2.23 `df2` DFlash2 rollback profile** (rollback for the Qwen3.8
+lane, not the current v0.2.27 Qwen4 profile). Start from the same template and set this route's identity before fetch,
+key pull or launch: `route_id` `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0`,
+`route_fingerprint` from
+`releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0/manifest.json`,
+`members[0].server_profile`
+`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0`, and
+`members[0].server_fingerprint` from
+`routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0.json`, with the same member, port and
+roles. Keep this root separate from the other routes' roots. All routes use local port 18191, so run only one at a
+time.
+
+```sh
+ROUTE=routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0.json
+ROOT="$HOME/omp-strata-client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0"
 mkdir -p "$ROOT/state"
 install -m 600 examples/remote/bindings.example.json "$ROOT/state/bindings.json"
 # Set this route's identity fields and the private binding fields before running the commands below.
@@ -217,8 +255,23 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
 ### Qualified 0.1.42 route for the earlier 262K profile
 
 <details>
-<summary>Earlier 262K routes (v0.2.16 df2 on 2026-11-19, v0.2.13 df2 and df2tuned on 2026-11-09, v0.2.12 df2 and df2tuned on 2026-11-08, v0.2.11 df2 and batch-MTP kvvram-envpg on 2026-11-06, v0.2.10 kvvram-envpg on 2026-11-03, v0.2.9 kvvram-envpg and batch-MTP base on 2026-11-02, v0.2.8 batch-MTP on 2026-10-31, v0.2.8 slots4-parking on 2026-10-30, v0.2.7 on 2026-10-28, v0.2.3 on 2026-10-23, v0.2.1 on 2026-10-21, v0.1.44.1 on 2026-10-14, v0.1.43.1 on 2026-10-13, v0.1.43 on 2026-10-12 and v0.1.42 on 2026-10-11) and v0.2.16 / v0.2.13 / v0.2.12 / v0.2.11 / v0.2.10 / v0.2.9 / v0.2.8 / v0.2.7 / v0.2.3 / v0.2.1 / v0.1.44.1 / v0.1.43.1 / v0.1.42 procedures</summary>
+<summary>Earlier 262K routes (v0.2.22 df2 on 2026-11-27, v0.2.16 df2 on 2026-11-19, v0.2.13 df2 and df2tuned on 2026-11-09, v0.2.12 df2 and df2tuned on 2026-11-08, v0.2.11 df2 and batch-MTP kvvram-envpg on 2026-11-06, v0.2.10 kvvram-envpg on 2026-11-03, v0.2.9 kvvram-envpg and batch-MTP base on 2026-11-02, v0.2.8 batch-MTP on 2026-10-31, v0.2.8 slots4-parking on 2026-10-30, v0.2.7 on 2026-10-28, v0.2.3 on 2026-10-23, v0.2.1 on 2026-10-21, v0.1.44.1 on 2026-10-14, v0.1.43.1 on 2026-10-13, v0.1.43 on 2026-10-12 and v0.1.42 on 2026-10-11) and v0.2.22 / v0.2.16 / v0.2.13 / v0.2.12 / v0.2.11 / v0.2.10 / v0.2.9 / v0.2.8 / v0.2.7 / v0.2.3 / v0.2.1 / v0.1.44.1 / v0.1.43.1 / v0.1.42 procedures</summary>
 
+- `routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1.json` (qualified, earlier route,
+  owner 2026-11-27): one 262K RTX PRO 6000 server,
+  `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1` (four batch slots
+  with per-slot stock DFlash2 drafters, direct PLE reads, KV in VRAM `--kv-streaming off`, stock `parallel_stack` +
+  `gdn_stack` in `strata.engine_env`, and Strata `"undeclared_tool_calls": "call"`), every chat role on it. Its ledger
+  records G23 **passing on 2026-11-27** (15:54-15:56Z) from the Mac Studio client (`mac-studio-client`, qualified in
+  `6917557`;
+  [ledger](../releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1/qualification.json)):
+  a missing key was refused before launch and a wrong key got HTTP 401; health RTT was 4.9-6.1 ms and stream TTFT
+  through the tunnel 0.141 s; a tunnel drop failed the turn in flight with the transcript preserved; nonce recall passed
+  after a server restart and a client restart; the session resumed in 0.59 s after the tunnel reopened, 0.65 s after the
+  client restarted and 1.09 s after the server restarted; OMP's provider-slot worker exited 3.036 s after the client
+  exited; and the `launch-omp` smoke exited with rc 0 (operator run context;
+  [restored-state](../releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1/restored-state.json)).
+  The v0.2.22 `df2` route qualified on 2026-11-27; its manifest has no blockers and `--require-ready` passes.
 - `routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.16-omp19.0.0.json` (qualified, earlier route,
   owner 2026-11-19): one 262K RTX PRO 6000 server,
   `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.16-omp19.0.0` (four batch slots
@@ -440,8 +493,28 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
   the same refusals and 401, TTFT 0.196 s both times, transcript preservation on tunnel drop, and nonce recall
   after tunnel reopen (0.78-0.80 s), client restart (0.72-0.79 s) and verified server restart (1.35-1.48 s).
 
-These commands belong to the PRO's qualified **earlier 262K v0.2.16 `df2` DFlash2 profile**, not its current v0.2.23
-profile. Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
+These commands belong to the PRO's qualified **earlier 262K v0.2.22 `df2` DFlash2 profile**, not its current v0.2.27
+Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
+`client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1`, `route_fingerprint`
+`a45f7922f6d063c76c01a11c8e45efedd89f87932e12d16088644c0185494de0`, `members[0].server_profile`
+`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.22-omp19.2.1` and
+`members[0].server_fingerprint` `6f20854e4d38ffe62ec130c0e4068d706100cbc38d12f5bc412ccfad0acf9ddb`, with the same
+member, port and roles. Keep this root separate from the other routes' roots. All routes use local port 18191, so run
+only one at a time.
+
+```sh
+ROUTE=routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1.json
+ROOT="$HOME/omp-strata-client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.22-omp19.2.1"
+mkdir -p "$ROOT/state"
+install -m 600 examples/remote/bindings.example.json "$ROOT/state/bindings.json"
+# Set this route's identity fields and the private binding fields before running the commands below.
+python3 scripts/omp_strata.py fetch --profile "$ROUTE" --root "$ROOT" --only omp
+python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
+python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
+```
+
+These commands belong to the PRO's qualified **earlier 262K v0.2.16 `df2` DFlash2 profile**, not its current v0.2.27
+Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
 `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.16-omp19.0.0`, `route_fingerprint`
 `edfcf2ec216d5008c9dd15e00c735ac143c9e0aee463af35723077b78caa8b2f`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.16-omp19.0.0` and
@@ -460,8 +533,8 @@ python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remot
 python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
 ```
 
-These commands belong to the PRO's qualified **earlier 262K v0.2.13 `df2` DFlash2 profile**, not its current v0.2.23
-profile. Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
+These commands belong to the PRO's qualified **earlier 262K v0.2.13 `df2` DFlash2 profile**, not its current v0.2.27
+Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
 `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3`, `route_fingerprint`
 `84f29299b6c4129f3243e13d02aa007c424295306d8092e0185d6895067902a3`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3` and
@@ -481,7 +554,7 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
 ```
 
 These commands belong to the PRO's qualified **262K v0.2.13 `df2tuned` tuned-pack alternate profile**, not its
-current v0.2.23 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
+current v0.2.27 Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
 `route_id` `client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3`, `route_fingerprint`
 `233f5d4a7f35ddc792706c7cd7a72e9fa0af259b8dd22dd3a1e2abe22ff6a86a`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3` and
@@ -501,7 +574,7 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
 ```
 
 These commands belong to the PRO's qualified **earlier 262K v0.2.12 `df2` DFlash2 profile**, not its
-current v0.2.23 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
+current v0.2.27 Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
 `route_id` `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.12-omp18.18.0`, `route_fingerprint`
 `71a5fc5bd7592c5e06cd12ac3f07b1482c9168a93c981e7a0318d5ebde600608`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.12-omp18.18.0` and
@@ -521,7 +594,7 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
 ```
 
 These commands belong to the PRO's qualified **earlier 262K v0.2.12 `df2tuned` tuned-pack alternate profile**, not its
-current v0.2.23 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
+current v0.2.27 Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
 `route_id` `client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.12-omp18.18.0`, `route_fingerprint`
 `95317eae7b0020d2074e8937a123ca5a76199d84af9f0b736654a691c24b9b31`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.12-omp18.18.0` and
@@ -541,7 +614,7 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
 ```
 
 These commands belong to the PRO's qualified **earlier 262K v0.2.11 `df2` DFlash2 profile**, not its
-current v0.2.23 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
+current v0.2.27 Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
 `route_id` `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.11-omp18.16.0`, `route_fingerprint`
 `3709b6a90c57b73aa03c7f3da14a1edefe1fc577b7b77cec1cd5780f34d6848e`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.11-omp18.16.0` and
@@ -561,7 +634,7 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
 ```
 
 These commands belong to the PRO's qualified **earlier 262K v0.2.11 `batchmtp` `kvvram-envpg` profile**, not its
-current v0.2.23 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
+current v0.2.27 Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
 `route_id` `client-rtxpro6000-262k-batchmtp-pledirect-kvvram-envpg-strata0.2.11-omp18.16.0`, `route_fingerprint`
 `0d5b7688efbdafb048462334253470b48d7651eb2a55b1d633708caf519b152c`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-batchmtp-pledirect-kvvram-envpg-parking-strata0.2.11-omp18.16.0` and
@@ -581,7 +654,7 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
 ```
 
 These commands belong to the PRO's qualified **earlier 262K v0.2.10 `kvvram-envpg` profile**, not its
-current v0.2.23 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
+current v0.2.27 Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
 `route_id` `client-rtxpro6000-262k-batchmtp-pledirect-kvvram-envpg-strata0.2.10-omp18.16.0`, `route_fingerprint`
 `976f9208ad60adcb3f2b0db71146d9e26ae585af786b437066d788f0bcfd93f9`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-batchmtp-pledirect-kvvram-envpg-parking-strata0.2.10-omp18.16.0` and
@@ -601,7 +674,7 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
 ```
 
 These commands belong to the PRO's qualified **earlier 262K v0.2.9 `kvvram-envpg` profile**, not its
-current v0.2.23 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
+current v0.2.27 Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
 `route_id` `client-rtxpro6000-262k-batchmtp-pledirect-kvvram-envpg-strata0.2.9-omp18.15.0`, `route_fingerprint`
 `eb9ed6b98add6c219e5c14ca4048fe1ed86443c4931b1618ea88732de18718fc`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-batchmtp-pledirect-kvvram-envpg-parking-strata0.2.9-omp18.15.0` and
@@ -621,7 +694,7 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
 ```
 
 These commands belong to the PRO's qualified **earlier 262K v0.2.9 batch-MTP + PLE-direct base profile**, not its
-current v0.2.23 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
+current v0.2.27 Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch:
 `route_id` `client-rtxpro6000-262k-batchmtp-pledirect-strata0.2.9-omp18.15.0`, `route_fingerprint`
 `d647865808eb4bb148977a9478f47e39bac1366680758691598f6f87420bc34a`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-batchmtp-pledirect-parking-strata0.2.9-omp18.15.0` and `members[0].server_fingerprint`
@@ -640,7 +713,7 @@ python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --rem
 ```
 
 These commands belong to the PRO's qualified **earlier 262K v0.2.8 batch-MTP + PLE-direct profile**, not its current
-v0.2.23 profile. Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
+v0.2.27 Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
 `client-rtxpro6000-262k-batchmtp-pledirect-strata0.2.8-omp18.14.0`, `route_fingerprint`
 `9dfafc293621e80a7ba8129a652449da465223d8b1d46b84fa9d50728ace8d74`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-batchmtp-pledirect-parking-strata0.2.8-omp18.14.0` and `members[0].server_fingerprint`
@@ -658,8 +731,8 @@ python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remot
 python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
 ```
 
-These commands belong to the PRO's qualified **earlier 262K v0.2.8 `slots4-parking` profile**, not its current v0.2.23
-profile. Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
+These commands belong to the PRO's qualified **earlier 262K v0.2.8 `slots4-parking` profile**, not its current v0.2.27
+Qwen4 profile. Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
 `client-rtxpro6000-262k-strata0.2.8-omp18.14.0`, `route_fingerprint`
 `e33711b249dfc92363164cb8097abe32f30ebeff7b0d4c33c66fb957ee4666b9`, `members[0].server_profile`
 `win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.2.8-omp18.14.0` and `members[0].server_fingerprint`
@@ -677,7 +750,7 @@ python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remot
 python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
 ```
 
-These commands belong to the PRO's qualified **earlier 262K v0.2.7 profile**, not its current v0.2.23 profile.
+These commands belong to the PRO's qualified **earlier 262K v0.2.7 profile**, not its current v0.2.27 Qwen4 profile.
 Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
 `client-rtxpro6000-262k-strata0.2.7-omp18.13.2`, `route_fingerprint`
 `f65463389d3166b2e46566c7703d6d35b0ce5502009f888ddb5a4f6f9a0c99ce`, `members[0].server_profile`
@@ -696,7 +769,7 @@ python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remot
 python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
 ```
 
-These commands belong to the PRO's qualified **earlier 262K v0.2.3 profile**, not its current v0.2.23 profile.
+These commands belong to the PRO's qualified **earlier 262K v0.2.3 profile**, not its current v0.2.27 Qwen4 profile.
 Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
 `client-rtxpro6000-262k-strata0.2.3-omp18.12.6`, `route_fingerprint`
 `cc0749cfdb5da0eebb9589c3b2190ec511f381b427d32955ffcdeae8daf4b089`, `members[0].server_profile`
@@ -715,7 +788,7 @@ python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remot
 python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
 ```
 
-These commands belong to the PRO's qualified **earlier 262K v0.2.1 profile**, not its current v0.2.23 profile.
+These commands belong to the PRO's qualified **earlier 262K v0.2.1 profile**, not its current v0.2.27 Qwen4 profile.
 Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
 `client-rtxpro6000-262k-strata0.2.1-omp18.10.1`, `route_fingerprint`
 `1ec38fd6eb1f9e5d6c4bda07309bdf976d127167cb631e83661f17d6f12dcb8b`, `members[0].server_profile`
@@ -734,7 +807,7 @@ python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remot
 python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
 ```
 
-These commands belong to the PRO's qualified **earlier 262K v0.1.44.1 profile**, not its current v0.2.23 profile.
+These commands belong to the PRO's qualified **earlier 262K v0.1.44.1 profile**, not its current v0.2.27 Qwen4 profile.
 Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
 `client-rtxpro6000-262k-strata0.1.44.1-omp18.10.1`, `route_fingerprint`
 `f0dbedcb73d94cd85432bb2e879ea71fefb4c037857b5603b3fa1cac86bbd202`, `members[0].server_profile`
@@ -753,7 +826,7 @@ python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remot
 python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
 ```
 
-These commands belong to the PRO's qualified **earlier 262K v0.1.43.1 profile**, not its current v0.2.23 profile.
+These commands belong to the PRO's qualified **earlier 262K v0.1.43.1 profile**, not its current v0.2.27 Qwen4 profile.
 Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
 `client-rtxpro6000-262k-strata0.1.43.1-omp18.10.1`, `route_fingerprint`
 `547bbee99c4384ab6c56b2312f6313e64f66a2690591e6a0aebc1f38151598ef`, `members[0].server_profile`
@@ -772,7 +845,7 @@ python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remot
 python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
 ```
 
-These commands belong to the PRO's qualified **earlier 262K v0.1.42 profile**, not its current v0.2.23 profile.
+These commands belong to the PRO's qualified **earlier 262K v0.1.42 profile**, not its current v0.2.27 Qwen4 profile.
 Start from the same template and set this route's identity before fetch, key pull or launch: `route_id`
 `client-rtxpro6000-262k-strata0.1.42-omp18.8.9`, `route_fingerprint`
 `c9c0eb9649f9c4703ac175ab086c8d1a80fe74089b4e65ef12fc17a92bb78145`, `members[0].server_profile`
@@ -909,7 +982,7 @@ or create a machine-wide key in the user's OS credential vault ([UPSTREAM.md](UP
 
 Since OMP 19.2.1, because the route config sets `providers.maxInFlightRequests`, every OMP run that reaches
 Strata starts a per-user provider-slot worker. The worker exits about 3 s after its last client (3.0-3.1 s measured on
-Windows with 19.2.1 and 2.98-3.08 s with 19.3.0; 3.195 s on the Mac Studio client in the current route's G23), and a
+Windows with 19.2.1 and 2.98-3.08 s with 19.3.0; 3.195 s on the Mac Studio client in the v0.2.23 route's G23), and a
 client that shares an OMP home with a running worker joins it instead of starting another. The gates wait for exactly
 that worker's idle exit and allow no other process to survive ([UPSTREAM.md](UPSTREAM.md#stock-omp-1930-surface)).
 From 19.4, stock can also probe the configured provider with GETs through the same owned forward before
@@ -924,7 +997,7 @@ or durable engine state is claimed restored. On Strata v0.2.16 the first answer 
 stopped engine can ignore the conversation: in one RTX PRO 6000 G15 run the first recall after an engine kill
 answered that the file holding the nonce was never read, and the next identical recall returned the nonce
 ([Niko1221/Strata#6316](https://github.com/Niko1221/Strata/issues/6316); [UPSTREAM.md](UPSTREAM.md#strata)). On
-Strata v0.2.22 and v0.2.23 restart recall (G15) passed on every lane that ran it, and this did not recur.
+Strata v0.2.22, v0.2.23 and v0.2.27 restart recall (G15) passed on every lane that ran it, and this did not recur.
 
 ## Fleet roles
 
