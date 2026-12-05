@@ -134,8 +134,9 @@ class StockCompactionCases(unittest.TestCase):
         rows = 12 if modern else 80
         if subset:
             # Full-tool 19.3.0 reached 32,131 byte-tokens with just 12 rows on macOS. Mount only the
-            # two exercised tools and cross a byte-token threshold with the same note as the real gate.
-            threshold, rows = 17_000, real_rows
+            # two exercised tools; 19.4.4's first request is 15,994 bytes on macOS, before the Linux margin.
+            threshold = 18_000 if version >= (19, 4, 0) else 17_000
+            rows = real_rows
         base, _ = f.start_frontend(
             [qwen_call("read", path="note.txt"), qwen_call("bash", command="git status --short"),
              "</think>\n\negress", ok], max_tokens=256, context_window=None,
@@ -250,7 +251,7 @@ class StockCompactionCases(unittest.TestCase):
 
     def test_g18_uses_exact_model_entry_only_on_new_lane(self):
         # Stop at the first real client invocation: inspect the actual gate's settings without a GPU or client.
-        for version in ("18.8.6", "18.8.9", "19.0.0", "19.2.1", "19.3.0"):
+        for version in ("18.8.6", "18.8.9", "19.0.0", "19.2.1", "19.3.0", "19.4.4"):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as root:
                 profile = multi_profile()
                 profile.data["omp"]["version"] = version
@@ -264,7 +265,7 @@ class StockCompactionCases(unittest.TestCase):
                     self.assertNotIn("thresholdTokens", settings)
                     self.assertEqual(settings["modelThresholds"], {"strata-local/fixture-model":
                                      {"18.8.9": "f12000", "19.0.0": "f10000", "19.2.1": "f11000",
-                                      "19.3.0": "f12000"}[version]})
+                                      "19.3.0": "f12000", "19.4.4": "f13000"}[version]})
                 else:
                     self.assertEqual(settings["thresholdTokens"], 12000)
                     self.assertNotIn("modelThresholds", settings)

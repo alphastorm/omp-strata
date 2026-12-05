@@ -62,11 +62,13 @@ class RemoteCliPolicyTests(unittest.TestCase):
         # for this run (v18.18.3 cli/args.ts:98-103, cli/flag-tables.ts:193-213): display only.
         # 18.18.3's --strip/--strip-after-days belong only to `omp gc`, not this root argv surface.
         # 19.0.0 adds --no-judge, --no-spotlight and --offline; none takes a value or selects a new provider.
+        # 19.3.0's --prepaint changes display only.
+        # 19.4.x adds rule scoping, a session ID and MCP narrowing, not routing overrides.
         allowed = {"--goal", "--system-prompt", "--system-prompt-template", "--append-system-prompt",
                    "--cwd", "--mode", "--add-dir", "-r", "--resume", "--restore", "--session-dir", "--tools",
                    "--thinking", "--service-tier", "--export", "--max-time", "--approval-mode",
                    "--warn-cost", "--max-cost", "--spinner-interval", "--max-fps", "--motion",
-                   "--prepaint"}  # 19.3.0: early display paint only, not model selection
+                   "--prepaint", "--agent-name", "--session-id", "--only-mcp"}
         pattern = re.compile(r"^\s*((?:--[\w-]+|-[A-Za-z])(?:,\s*(?:--[\w-]+|-[A-Za-z]))*)"
                              r"(?:=|\s+)(<[^>]+>|\[[^]]+\])\s*(.*)$")
         seen, unreviewed = set(), []

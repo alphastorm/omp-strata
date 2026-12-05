@@ -51,6 +51,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from evaluate import EventCounts, run_phase  # noqa: E402  frozen G24 primitives, imported unchanged
 from eval.support import run_bounded  # noqa: E402
 from omp_strata.common import atomic_write_json, read_json, sha256_file, utc_now  # noqa: E402
+from omp_strata.hostrun import attempt_argv  # noqa: E402
 from omp_strata.ompcfg import (CHAT_ROLES, CONTEXT_SAFETY_TOKENS, OMP_PROFILE, PROVIDER_SLOT_SINCE,  # noqa: E402
                                direct_daemon_socket, omp_env_pins, omp_version,
                                drop_native_cache, inflight_limit, install_profile_config, isolated_env, omp_argv,
@@ -611,7 +612,8 @@ def run_attempt(ctx: SimpleNamespace, arm_name: str, task_id: str, placement_nam
         # subagent's transcript; the solo cap would end a delegating attempt on volume alone.
         budget["max_event_bytes"] = FLEET_MAX_EVENT_BYTES
     try:
-        phase = run_phase(sandboxed(argv + extra, profile), workspace=workspace, env=env, directory=attempt, phase=1,
+        command = attempt_argv(sandboxed(argv + extra, profile), omp_version(arm["_profile"]))
+        phase = run_phase(command, workspace=workspace, env=env, directory=attempt, phase=1,
                           deadline=started + wall + 20, budget=budget, counts=counts)
         agent_ms = round((time.monotonic() - started) * 1000)
     finally:

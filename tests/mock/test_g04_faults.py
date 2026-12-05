@@ -71,7 +71,7 @@ class FaultGate(OmpTestCase):
     def test_sigint_cancels_stalled_stream(self):
         server = self.server([ResponseSpec(fault="stall")])
         process = self.start_omp()
-        self.assertTrue(server.wait_for_requests(), "OMP never dispatched the stalled request")
+        self.assertTrue(server.wait_for_post(), "OMP never dispatched the stalled request")
         start = time.monotonic()
         process.send_signal(signal.SIGINT)
         result = self.finish_omp(process, timeout=10)

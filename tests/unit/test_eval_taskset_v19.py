@@ -78,7 +78,8 @@ class EvalV19Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as home:
             ctx = SimpleNamespace(agent_path="bin", agent_env={"PI_AI_CODEX_CLIENT_VERSION": "", "OMP_AUTH_ENCRYPT": "1"})
             for version, expected, encrypt in (("18.18.3", "", "1"), ("19.0.0", "0.169.0", "1"),
-                                               ("19.2.1", "0.169.0", "1"), ("19.3.0", "0.172.0", "0")):
+                                               ("19.2.1", "0.169.0", "1"), ("19.3.0", "0.172.0", "0"),
+                                               ("19.4.4", "0.172.0", "0")):
                 layout = SimpleNamespace(omp_home=Path(home), profile=SimpleNamespace(data={"omp": {"version": version}}))
                 env = agent_env(ctx, layout, "fixture")
                 self.assertEqual(env["PI_AI_CODEX_CLIENT_VERSION"], expected)

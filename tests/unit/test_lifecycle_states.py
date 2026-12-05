@@ -178,6 +178,13 @@ class VerdictConsumerInventory(unittest.TestCase):
                                    for call in ast.walk(node))}
                 self.assertEqual(names, callers)
         retained = {
+            "omp_strata/hostrun.py": {
+                "_marked_posix_children": ({"info": 2}, "Recheck marker-bearing print descendants before cleanup."),
+                "_AttemptTree._sample": ({"descendants": 1}, "Retain owned child identities before reparenting."),
+                "_AttemptTree._survivors": ({"children": 1, "descendants": 1, "info": 2},
+                                           "Verify owned print survivors, not server admission."),
+                "_AttemptTree.close": ({"descendants": 1, "terminate": 1}, "Terminate only the owned print tree."),
+            },
             "omp_strata/lifecycle.py": {
                 "process_table": ({"table": 1}, "One accounted census boundary for the verdict; no admission decision."),
                 "verdict": ({"process_table": 1}, "The sole classifier reads one census for status and admission."),
@@ -212,7 +219,7 @@ class VerdictConsumerInventory(unittest.TestCase):
             "scripts/realhost_gates.py": {
                 "SlotWatch._from_killed_client": ({"info": 1}, "Observe the late worker's kernel parent for the client census only."),
                 "SlotWatch.await_retired": ({"table": 1}, "Wait for an earlier worker of the gate binary to retire first."),
-                "SlotWatch.run": ({"table": 1, "descendants": 1}, "Observe the gate's live client tree before a worker is reparented."),
+                "SlotWatch.sample_live": ({"table": 1, "descendants": 1}, "Observe the gate's live client tree before reparenting."),
                 "SlotWatch.finish": ({"table": 2}, "Check client exit and recheck a worker that disappeared during inspection."),
                 "Sampler._sample_once": ({"memory": 1}, "Existing resource sampling."),
                 "g10": ({"memory": 1}, "Existing resource gate."),

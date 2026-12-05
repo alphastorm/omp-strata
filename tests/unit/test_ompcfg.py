@@ -235,7 +235,7 @@ class OmpConfigTests(unittest.TestCase):
 
     def test_literal_prompt_after_separator_is_not_an_override(self):
         extra = ["-p", "--", "--model", "is just prompt text"]
-        argv = omp_argv(self.layout, extra=extra, platform="linux-x64")
+        argv = omp_argv(self.layout, extra=extra, platform="linux-x64", supervise_print=False)
         self.assertEqual(argv[-len(extra):], extra)
         self.assertEqual(argv[0], str(self.layout.omp_binary("linux-x64")))
 
@@ -255,7 +255,7 @@ class OmpConfigTests(unittest.TestCase):
         self.assertEqual(override, {"compaction": {"thresholdTokens": 2000}, "retry": {"maxRetries": 0}})
 
     def test_v19_disables_background_requests_services_and_foreign_discovery(self):
-        for version in ("18.18.0", "18.18.3", "19.0.0", "19.2.1", "19.3.0"):
+        for version in ("18.18.0", "18.18.3", "19.0.0", "19.2.1", "19.3.0", "19.4.4"):
             with self.subTest(version=version):
                 profile = self.layout.profile
                 data = {**profile.data, "omp": {**profile.data["omp"], "version": version}}

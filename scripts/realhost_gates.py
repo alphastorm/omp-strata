@@ -451,12 +451,14 @@ def watch_tree(proc: subprocess.Popen, pids: set[int]) -> None:
         time.sleep(0.2)
 
 
+@contextmanager
 def omp_popen(layout: Layout, key: str, cwd: Path, out: Path, args: list[str], overrides: dict | None = None):
     ompcfg.install_profile_config(layout, overrides=overrides)
     env = ompcfg.isolated_env(layout, api_key=key)
-    argv = ompcfg.omp_argv(layout, extra=args)
-    f = open(out, "wb")
-    return subprocess.Popen(argv, cwd=cwd, env=env, stdin=DEVNULL, stdout=f, stderr=subprocess.STDOUT), f
+    argv = ompcfg.omp_argv(layout, extra=args, supervise_print=False)
+    with out.open("wb") as f, hostrun.watched_print(argv, ompcfg.omp_version(layout.profile), cwd=cwd, env=env,
+                                                   stdin=DEVNULL, stdout=f, stderr=subprocess.STDOUT) as proc:
+        yield proc
 
 
 def filler(n_lines: int, facts: dict[int, str], seed: int) -> str:
@@ -817,11 +819,12 @@ def cors_preflight(url: str) -> dict:
 
 
 # (forced threshold, dense digit rows): ceil1K(1.25 * fixed / .8), then measure the Qwen tool turn.
-FORCED_COMPACTION = {(19, 0, 0): (10_000, 112), (19, 2, 0): (11_000, 120), (19, 3, 0): (12_000, 133)}
+FORCED_COMPACTION = {(19, 0, 0): (10_000, 112), (19, 2, 0): (11_000, 120),
+                     (19, 3, 0): (12_000, 133), (19, 4, 0): (13_000, 144)}
 
-# G17's instruction and one-word attachment: Qwen overhead plus ~300 tokens of slack. The 19.3.0
-# estimate uses the Darwin first-body delta against 19.2.1; native token counts are measured in qualification.
-G17_OVERHEAD = {(0,): 7_300, (19, 2, 0): 7_900, (19, 3, 0): 8_346}
+# G17's instruction and one-word attachment: Qwen overhead plus ~300 tokens of slack. The 19.3 and 19.4
+# estimates scale the 19.2.1 overhead by Darwin first-body bytes; qualification measures native token counts.
+G17_OVERHEAD = {(0,): 7_300, (19, 2, 0): 7_900, (19, 3, 0): 8_346, (19, 4, 0): 8_896}
 
 
 def forced_compaction(profile) -> tuple[int, int]:
@@ -1054,14 +1057,17 @@ class SlotWatch:
                 raise RuntimeError("omp_worker_daemon_survived: a predecessor's worker outlived the stock idle deadline")
             time.sleep(.1)
 
+    def sample_live(self):
+        # The accounted Windows snapshot deliberately drops sub-second parent edges. Use
+        # the live descendant walk (including its creation-order check) *before* reparenting;
+        # finish still uses the accounted table to establish absence.
+        rows = ({p.pid: p for p in procs.descendants(os.getpid())} if WINDOWS else procs.table().identified)
+        return self.sample(rows)
+
     def run(self):
         try:
             while not self.stop.is_set():
-                # The accounted Windows snapshot deliberately drops sub-second parent edges. Use
-                # the live descendant walk (includes its creation-order check) *before* reparenting;
-                # finish still uses the accounted table to establish absence.
-                rows = ({p.pid: p for p in procs.descendants(os.getpid())} if WINDOWS else procs.table().identified)
-                active = self.sample(rows)
+                active = self.sample_live()
                 self.stop.wait(.025 if active and not self.workers else .2)
         except Exception as exc:
             self.error = exc
@@ -1199,11 +1205,10 @@ def g13_egress_probe(layout: Layout, key: str, ev: Path) -> dict:
                 ("egress-compaction", ["-p", "--mode", "json", "--auto-approve", "--max-time", "600s", "--continue",
                                        "Reply with just OK."], compact)):
             events = ev / f"{name}.events.jsonl"
-            proc, f = omp_popen(layout, key, ws, events, args, overrides=overrides)
-            pids.add(proc.pid)
-            watch_tree(proc, pids)
-            exits.append(proc.wait())
-            f.close()
+            with omp_popen(layout, key, ws, events, args, overrides=overrides) as proc:
+                pids.add(proc.pid)
+                watch_tree(proc, pids)
+                exits.append(proc.wait())
             if v19:
                 with events.open(encoding="utf-8", errors="replace") as lines:
                     refuse_fixed_context_dead_end(json.loads(line) for line in lines
@@ -1361,14 +1366,13 @@ def _g14(layout: Layout, key: str, ev: Path, watch) -> dict:
     # (a) the client dies mid-generation (abrupt transport loss from the server's point of view)
     ws = hostrun.git_fixture(layout.work / f"g14a-{secrets.token_hex(3)}", {"README.md": "fixture\n"})
     since = time.time()
-    proc, f = omp_popen(layout, key, ws, ev / "g14a.events.jsonl",
-                        ["-p", "--mode", "json", "--thinking", "low", "--max-time", "600s",
-                         "Without using any tools, write a very long essay (at least 3000 words) about the history "
-                         "of bridges, in many sections."])
-    s_busy, ok_busy = wait_status(layout, busy_gen(80), 240)
-    t_kill = time.monotonic()
-    kill_gate_client(proc, watch)
-    f.close()
+    with omp_popen(layout, key, ws, ev / "g14a.events.jsonl",
+                   ["-p", "--mode", "json", "--thinking", "low", "--max-time", "600s",
+                    "Without using any tools, write a very long essay (at least 3000 words) about the history "
+                    "of bridges, in many sections."]) as proc:
+        s_busy, ok_busy = wait_status(layout, busy_gen(80), 240)
+        t_kill = time.monotonic()
+        kill_gate_client(proc, watch)
     _, went_idle = wait_status(layout, idle, 120)
     idle_ms = round((time.monotonic() - t_kill) * 1000)
     reqs = engine_requests(layout, key, since)
@@ -1379,17 +1383,16 @@ def _g14(layout: Layout, key: str, ev: Path, watch) -> dict:
 
     # (c) a completed side effect, then the client dies during the following generation; resume must not rerun it
     ws3 = hostrun.git_fixture(layout.work / f"g14c-{secrets.token_hex(3)}", {"append.py": APPEND_PY})
-    proc, f = omp_popen(layout, key, ws3, ev / "g14c.events.jsonl",
-                        ["-p", "--mode", "json", "--auto-approve", "--thinking", "low", "--max-time", "600s",
-                         "Run `python append.py` exactly once with your shell tool. After it succeeds, write a very "
-                         "long essay (at least 2000 words) about logging, without calling any more tools."])
-    deadline = time.monotonic() + 420
-    while time.monotonic() < deadline and not (ws3 / "log.txt").exists() and proc.poll() is None:
-        time.sleep(0.25)
-    side_effect_seen = (ws3 / "log.txt").exists()
-    _, gen_after = wait_status(layout, busy_gen(60), 240)
-    kill_gate_client(proc, watch)
-    f.close()
+    with omp_popen(layout, key, ws3, ev / "g14c.events.jsonl",
+                   ["-p", "--mode", "json", "--auto-approve", "--thinking", "low", "--max-time", "600s",
+                    "Run `python append.py` exactly once with your shell tool. After it succeeds, write a very "
+                    "long essay (at least 2000 words) about logging, without calling any more tools."]) as proc:
+        deadline = time.monotonic() + 420
+        while time.monotonic() < deadline and not (ws3 / "log.txt").exists() and proc.poll() is None:
+            time.sleep(0.25)
+        side_effect_seen = (ws3 / "log.txt").exists()
+        _, gen_after = wait_status(layout, busy_gen(60), 240)
+        kill_gate_client(proc, watch)
     wait_status(layout, idle, 120)
     lines_before = (ws3 / "log.txt").read_text().count("ran") if side_effect_seen else 0
     resumed = hostrun.run_omp(layout, "Continue from where you stopped. Do not run append.py again. Read log.txt "
@@ -1508,7 +1511,18 @@ def g14q(layout: Layout, key: str, ev: Path) -> dict:
     return out
 
 
-def g15(layout: Layout, key: str, ev: Path) -> dict:
+def close_rpc_client(omp, layout, watch):
+    try:
+        if watch is not None and ompcfg.omp_version(layout.profile) >= (19, 4, 0):
+            # A fast RPC turn can return immediately after spawning the mesh/slot worker.
+            # Capture the actual parent edge before sending EOF, not after the worker is orphaned.
+            watch.sample_live()
+    finally:
+        rc = omp.close()
+    return rc
+
+
+def g15(layout: Layout, key: str, ev: Path, *, watch=None) -> dict:
     from omp_strata.rpc import RpcOmp
 
     restarted = reset_before_engine_kills(layout)
@@ -1555,7 +1569,7 @@ def g15(layout: Layout, key: str, ev: Path) -> dict:
         reqs2 = engine_requests(layout, key, since)
         state2 = omp.state()
     finally:
-        rc = omp.close()
+        rc = close_rpc_client(omp, layout, watch)
 
     result.update({
         "seed": {"stop": stop_of(seed), "has_nonce": nonce in seed["answer"]},
@@ -1891,7 +1905,7 @@ def conversation_claim(layout: Layout, key: str) -> tuple[bool, dict | None]:
     return not (isinstance(cache, dict) and cache.get("enabled") is False), cache
 
 
-def g19(layout: Layout, key: str, ev: Path) -> dict:
+def g19(layout: Layout, key: str, ev: Path, *, watch=None) -> dict:
     from omp_strata.rpc import RpcOmp
 
     slots = ompcfg.inflight_limit(layout.profile)
@@ -1927,7 +1941,7 @@ def g19(layout: Layout, key: str, ev: Path) -> dict:
         c3 = omp.prompt("Do not call any tools. Reply with exactly `NONCE: <the NONCE.txt contents you read>; "
                         "CODEWORD: <the codeword I gave you, or NONE if I never gave one>`.", timeout=600)
     finally:
-        omp.close()
+        close_rpc_client(omp, layout, watch)
     orig_text = Path(original["session_file"]).read_text(encoding="utf-8") if original.get("session_file") else ""
     ta, tb, tc = a2.final_text(), b2.final_text(), c3["answer"]
     a3t = a3.final_text() if a3 else ""
@@ -2188,7 +2202,12 @@ def main() -> int:
                 result = g20(layout, key, ev, tool, since=a.since)
             elif a.gate in {"g15", "g16", "g17", "g18", "g18l", "g19"}:
                 with watch_slot(layout) as watch:
-                    result = g16(layout, key, ev, tool) if a.gate == "g16" else globals()[a.gate](layout, key, ev)
+                    if a.gate == "g16":
+                        result = g16(layout, key, ev, tool)
+                    elif a.gate in {"g15", "g19"}:
+                        result = globals()[a.gate](layout, key, ev, watch=watch)
+                    else:
+                        result = globals()[a.gate](layout, key, ev)
                     result.update(daemon_exit_evidence(layout, watch))
             else:
                 result = globals()[a.gate](layout, key, ev)

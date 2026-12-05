@@ -1,14 +1,41 @@
 """G23 probe mechanics over fake SSH + stock OMP + a restarted HTTP fixture."""
 import re
+import shutil
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from unittest.mock import patch
 
+from omp_strata.layout import Layout
+from omp_strata.ompcfg import omp_version
 from omp_strata.remote import RemoteSession
+from omp_strata.rpc import RpcOmp
+from scripts.realhost_gates import SlotWatch, close_rpc_client, watch_slot
 from scripts.remote_gates import probe_member
 import tests.mock.test_remote_client as fixtures
-from tests.mock.scripted_server import ResponseSpec
+from tests.mock.scripted_server import OmpTestCase, ResponseSpec
+
+
+class RpcMeshTests(OmpTestCase):
+    def test_fast_rpc_exit_captures_worker_parentage(self):
+        if omp_version(self.layout.profile) < (19, 4, 0):
+            self.skipTest("stock RPC joins the mesh from 19.4")
+        server = self.server([ResponseSpec(text="OK")])
+        self.layout.profile.data["server"]["port"] = server.httpd.server_port
+        binary = self.layout.root / self.binary.name
+        shutil.copy2(self.binary, binary)
+        # A slow periodic sampler can miss the worker's whole life as a child of this client.
+        with patch.object(Layout, "omp_binary", return_value=binary), patch.object(SlotWatch, "run"), \
+             watch_slot(self.layout) as watch:
+            client = RpcOmp(self.layout, cwd=self.repo, key=self.api_key,
+                            stderr_path=self.layout.root / "rpc.stderr.txt", ready_timeout=15)
+            try:
+                self.assertEqual(client.prompt("Reply OK.", timeout=10)["answer"], "OK")
+            finally:
+                self.assertEqual(close_rpc_client(client, self.layout, watch), 0)
+            proof = watch.finish(self.layout.omp_home)
+        self.assertTrue(proof["provider_slot_daemon"]["observed"])
+        self.assertEqual(proof["omp_daemon_survivors"], 0)
 
 
 class RemoteGateProbeTests(unittest.TestCase):

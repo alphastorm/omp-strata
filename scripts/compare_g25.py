@@ -17,6 +17,8 @@ sys.path.insert(0, str(ROOT))
 
 from eval.support import EVAL, inventory, materialize, run_bounded, run_verifier, validate_manifest
 from scripts.evaluate import EventCounts, run_phase, snapshot, save_changes
+from omp_strata.common import release_version
+from omp_strata.hostrun import attempt_argv
 from omp_strata.ompcfg import drop_native_cache
 from omp_strata.comparison import (
     ABORT_REASONS, ARMS, ArmAdapter, ComparisonError, canonical, file_sha256, harness_identity,
@@ -134,7 +136,8 @@ def run_comparison_attempt(adapter: ArmAdapter, task, number, *, plan, window, d
             if phase > 1:
                 extra.append("--continue")
             extra.append(prompt)
-            phase_result = run_phase(launch.argv + extra, workspace=workspace, env=launch.env,
+            command = attempt_argv(launch.argv + extra, release_version(plan["omp"]["version"]))
+            phase_result = run_phase(command, workspace=workspace, env=launch.env,
                                      directory=directory, phase=phase, deadline=deadline - 30,
                                      budget=budget, counts=counts)
             phase_result["events"] = Path(phase_result["events"]).relative_to(directory).as_posix()

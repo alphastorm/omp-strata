@@ -7,10 +7,10 @@ This is supplemental G23 evidence; it alone cannot qualify auth/drop/restart beh
 from __future__ import annotations
 
 import argparse
-
 import copy
 import json
 import math
+from contextlib import nullcontext
 from pathlib import Path
 import re
 import secrets
@@ -19,6 +19,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from omp_strata.common import atomic_write_json, sha256_file
+from omp_strata.hostrun import PRINT_CHILDREN_SINCE
 from omp_strata.lifecycle import FileLock
 from omp_strata.layout import Layout
 from omp_strata.ompcfg import CHAT_ROLES, omp_version
@@ -27,6 +28,7 @@ from omp_strata.receipts import make_receipt, write_receipt
 from omp_strata.remote import (RemoteError, RemoteSession, client_key_path, http_json, interrupt_scope,
                                guard_client_root, load_bindings, read_client_key, verify_client_binary, write_client_key)
 from omp_strata.transcript import load, session_for, summarize, tool_cycles
+from scripts.realhost_gates import watch_slot
 
 
 def metrics_snapshot(member: dict, key: str, owner) -> dict:
@@ -193,7 +195,12 @@ def comparison(route: ClientRoute, root: Path, bindings: dict, *, scouts: int, o
                 label = member["label"]
                 write_client_key(client_key_path(run_root, label), read_client_key(client_key_path(root, label), bindings[label]), bindings[label])
             with RemoteSession(run_route, run_root, {label: bindings[label] for label in run_route.servers}) as session:
-                result[mode] = run_fanout(session, binary=binary, work=run_root / "work", scouts=scouts, timeout=timeout)
+                census = (watch_slot(run_layout, binary) if omp_version(run_route.main) >= PRINT_CHILDREN_SINCE
+                          else nullcontext())
+                with census as watch:
+                    result[mode] = run_fanout(session, binary=binary, work=run_root / "work", scouts=scouts, timeout=timeout)
+                    if watch is not None:
+                        result[mode].update(watch.finish(run_layout.omp_home))
     return result
 
 

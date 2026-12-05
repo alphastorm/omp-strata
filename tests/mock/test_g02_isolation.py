@@ -46,11 +46,17 @@ class IsolationGate(OmpTestCase):
         }}}), encoding="utf-8")
         server = self.server([ResponseSpec(text="Isolated.")])
         summary = self.assert_success(self.run_omp(), "Isolated.")
-        self.assertEqual(len(server.requests), 1)
+        self.assertEqual([request["path"] for request in server.posts], ["/v1/chat/completions"])
+        probe_paths = set()
+        if release_version(self.layout.profile.data["omp"]["version"]) >= (19, 4, 0):
+            probe_paths = {"/v1/models", "/", "/.well-known/serviceinfo", "/live",
+                           "/v1/cluster/auth", "/v1/system/info", "/version"}
         for request in server.requests:
-            self.assertEqual(request["path"], "/v1/chat/completions")
+            if request["method"] != "POST":
+                self.assertEqual(request["method"], "GET")
+                self.assertIn(request["path"], probe_paths)
             self.assertEqual(request["headers"]["Host"], server.base_url.split("/")[2])
-            wire = json.dumps(request["body"])
+            wire = json.dumps(request)
             for canary in canaries:
                 self.assertNotIn(canary, wire)
         self.assertFalse(marker.exists(), "discovered MCP server was started")

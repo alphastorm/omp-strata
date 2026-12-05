@@ -263,7 +263,7 @@ foreach ($p in (Get-CimInstance Win32_Process -Property Name,ExecutablePath | Wh
 def drop_native_cache(omp_home: Path, *, version: str, binary: Path | None = None) -> None:
     """Delete the native addon a compiled stock OMP extracted into an isolated HOME, once its process has exited.
 
-    OMP writes its embedded ~175 MB addon under `$HOME/.omp/natives/<version>/` (19.2.1: in `embedded-<hash>/` below
+    OMP extracts its embedded addon under `$HOME/.omp/natives/<version>/` (19.2+: in `embedded-<hash>/` below
     that; or `$XDG_DATA_HOME/omp/natives` when that `omp` directory exists) whenever it is missing, so a fresh HOME per
     attempt kept one copy per attempt: 572 copies, ~100 GB, by 2026-10-06. OMP re-extracts it on its next start;
     sessions and config are untouched. Before provider slots this is best effort. From 19.2.0 an uncertain/held cache
@@ -292,15 +292,21 @@ def drop_native_cache(omp_home: Path, *, version: str, binary: Path | None = Non
 
 
 def omp_argv(layout, *, extra: Sequence[str], platform: str | None = None,
-             binary: Path | None = None) -> list[str]:
+             binary: Path | None = None, supervise_print: bool = True) -> list[str]:
+    printing = False
     for token in extra:
         if token == "--":
             break  # Stock OMP treats the remainder as literal prompt text.
         if token.split("=", 1)[0] in FORBIDDEN_OMP_OPTIONS:
             raise LauncherError("OMP argument may override the isolated route or discovery policy")
+        printing |= token in ("-p", "--print")
     executable = binary if binary is not None else layout.omp_binary(platform)
-    return [str(executable), "--profile", OMP_PROFILE, "--model",
+    argv = [str(executable), "--profile", OMP_PROFILE, "--model",
             "strata-local/" + layout.profile.data["strata"]["model_name"], *DISCOVERY_OFF, *extra]
+    if printing and supervise_print:
+        from .hostrun import attempt_argv
+        return attempt_argv(argv, omp_version(layout.profile))
+    return argv
 
 
 def route_key_env(label: str) -> str:
@@ -349,6 +355,6 @@ def route_argv(layout, route, *, extra: Sequence[str], binary: Path | None = Non
                 break
             if token.split("=", 1)[0] == "--offline":
                 raise LauncherError("--offline would restrict subagents to the active provider on a client route")
-    argv = omp_argv(layout, extra=extra, binary=binary)
+    argv = omp_argv(layout, extra=extra, binary=binary, supervise_print=False)  # RemoteSession owns this launch.
     argv[argv.index("--model") + 1] = route_model(route, route.data["roles"]["default"])
     return argv

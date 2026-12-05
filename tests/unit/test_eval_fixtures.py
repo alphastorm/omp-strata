@@ -2,6 +2,8 @@
 import importlib.util
 import json
 import os
+import signal
+import subprocess
 import sys
 import tempfile
 import time
@@ -9,6 +11,7 @@ import unittest
 from pathlib import Path
 
 from eval.support import EVAL, ROOT, apply_reference, files, materialize, run_verifier, validate_manifest, visible_status
+from omp_strata import hostrun, procs
 from tests.candidate import PROFILE as CANDIDATE_PROFILE
 
 spec = importlib.util.spec_from_file_location("evaluation_harness", ROOT / "scripts" / "evaluate.py")
@@ -79,6 +82,56 @@ class EvalFixtureTests(unittest.TestCase):
 
 
 class EvaluationSupervisorTests(unittest.TestCase):
+    def test_1944_phase_reaps_a_detached_grandchild_even_after_success(self):
+        budget = {"tool_calls": 0, "total_output_tokens": 100, "max_event_bytes": 65536, "max_stderr_bytes": 4096}
+        for mode in ("success", "failed_client", "tool_cap"):
+            if mode == "tool_cap" and os.name == "nt":
+                continue  # A forced kill closes the job handle, but cannot emit a postmortem from its dead owner.
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                pidfile = root / "descendant.pid"
+                program = (
+                    "import json, os, pathlib, subprocess, sys, time\n"
+                    "descendant = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(15)'],\n"
+                    "    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,\n"
+                    "    start_new_session=os.name == 'posix')\n"
+                    f"pathlib.Path({str(pidfile)!r}).write_text(str(descendant.pid))\n"
+                    "args = {'type': 'toolCall', 'id': 'fixture', 'name': 'bash', 'arguments': {}}\n"
+                    f"mode = {mode!r}\n"
+                    "if mode == 'tool_cap':\n"
+                    "    print(json.dumps({'type': 'message_end', 'message': {'role': 'assistant',\n"
+                    "         'content': [args], 'usage': {'output': 1}}}), flush=True)\n"
+                    "    time.sleep(15)\n"
+                    "else:\n"
+                    "    print(json.dumps({'type': 'agent_end', 'isTerminal': True}), flush=True)\n"
+                    "    sys.exit(0 if mode == 'success' else 1)\n"
+                )
+                command = hostrun.attempt_argv([sys.executable, "-Bc", program], (19, 4, 4))
+                try:
+                    result = harness.run_phase(command, workspace=root, env=None, directory=root, phase=1,
+                                               deadline=time.monotonic() + 8, budget=budget,
+                                               counts=harness.EventCounts())
+                    self.assertEqual(result["abort_reason"], "tool_call_cap" if mode == "tool_cap" else None)
+                    self.assertEqual(result["exit_code"] == 0, mode == "success")
+                    cleanup = json.loads(Path(result["stderr"]).read_text().splitlines()[-1])
+                    self.assertEqual(cleanup["terminated_descendants"], 1)
+                    self.assertEqual(cleanup["remaining_descendants"], 0)
+                    pid = int(pidfile.read_text())
+                    if os.name == "nt":
+                        self.assertIsNone(procs.windows_live_creation(pid))
+                    else:
+                        state = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], stdin=subprocess.DEVNULL,
+                                               capture_output=True, text=True, timeout=5)
+                        self.assertTrue(state.returncode == 1 or state.stdout.strip().startswith("Z"), state)
+                finally:
+                    if pidfile.exists():
+                        row = procs.info(int(pidfile.read_text()))
+                        if row is not None and Path(row.exe).resolve() == Path(sys.executable).resolve():
+                            try:
+                                os.kill(row.pid, signal.SIGTERM)
+                            except ProcessLookupError:
+                                pass
+
     def test_tool_cap_kills_process_before_later_side_effect(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

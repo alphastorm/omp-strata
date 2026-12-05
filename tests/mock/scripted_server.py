@@ -287,9 +287,9 @@ class ScriptedServer:
         with self.condition:
             return [r for r in self.requests if r["method"] == "POST"]
 
-    def wait_for_requests(self, count=1, timeout=15):
+    def wait_for_post(self, timeout=15):
         with self.condition:
-            return self.condition.wait_for(lambda: len(self.requests) >= count, timeout)
+            return self.condition.wait_for(lambda: any(r["method"] == "POST" for r in self.requests), timeout)
 
     def close(self):
         self.closed.set()
@@ -348,7 +348,7 @@ class OmpTestCase(unittest.TestCase):
     def start_omp(self, *, extra=(), env=None, max_time="25s", prompt="Complete the fixture task.",
                   tools="read,write,bash"):
         """`tools=None` passes no `--tools`, as launch-omp does: stock OMP's own declared and mounted tools."""
-        argv = omp_argv(self.layout, binary=self.binary,
+        argv = omp_argv(self.layout, binary=self.binary, supervise_print=False,
                         extra=["-p", "--mode", "json", "--max-time", max_time, "--auto-approve",
                                *(("--tools", tools) if tools else ()), *extra, prompt])
         process = subprocess.Popen(argv, cwd=self.repo, env=self.env if env is None else env,
