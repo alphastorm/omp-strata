@@ -199,7 +199,8 @@
   "hosts": [
     {
       "disposition_notes": [
-        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
+        "Every requalify gate passed (2026-12-05 04:03-04:22Z; scored G24 14/18). The version A/B against v0.2.23 missed 4 of 90; owner override 2026-12-05: \"Override the 4/90 miss: v0.2.27 PRO and route become current; v0.2.23 becomes the rollback\". Owner then made the Qwen4 lanes current: qualified alternate, v0.2.23 its rollback."
       ],
       "host": "rtxpro6000-win-a",
       "kind": "server",
@@ -210,13 +211,16 @@
         "strata_tag": "v0.2.23"
       },
       "profile_id": "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4/restored-state.json",
+      "result_refs": [
+        "releases/win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
       "disposition_notes": [
-        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
+        "not requalified by lead decision; v0.2.23 131K stays the qualified alternate"
       ],
       "host": "rtx5090-win-a",
       "kind": "server",
@@ -229,11 +233,12 @@
       "profile_id": "win11-rtx5090-coder-iq1m-131k-strata0.2.27-omp19.4.4",
       "restored_state_ref": null,
       "result_refs": [],
-      "status": "pending"
+      "status": "blocked"
     },
     {
       "disposition_notes": [
-        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
+        "Second requalify chain (04:35-04:56Z) passed every gate except G18; the third G18/G18L complete-gate rerun passed both (05:51:33-05:55:53Z); the first chain's G10 failure (logon-screen clients) and the other reruns stay published or recorded. Version A/B missed 5 of 88; owner override 2026-12-05: \"Override the 5/88 miss: v0.2.27 262K becomes current; v0.2.23 262K becomes the rollback; the v0.2.23 131K stays the qualified alternate\". Owner then made the Qwen4 lanes current: qualified alternate."
       ],
       "host": "rtx5090-win-a",
       "kind": "server",
@@ -244,13 +249,16 @@
         "strata_tag": "v0.2.23"
       },
       "profile_id": "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4/restored-state.json",
+      "result_refs": [
+        "releases/win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
       "disposition_notes": [
-        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
+        "Requalify chain under the owner's override 2026-12-05 06:12-06:57Z: every gate passed; scored G24 17/18. The version A/B against v0.2.23 missed 1 of 96; owner decision 2026-12-05: \"Override the 1/96 miss: run the v0.2.27 pair main now (about 45–70 min); it becomes current only if every gate passes\". Owner then made the Qwen4 lanes current: qualified alternate, v0.2.23 its rollback."
       ],
       "host": "rtx3090-win-a",
       "kind": "server",
@@ -261,14 +269,17 @@
         "strata_tag": "v0.2.23"
       },
       "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4/restored-state.json",
+      "result_refs": [
+        "releases/win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
       "disposition_notes": [
         "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
-        "Wait for the PRO server's qualification; independent G23, not requalify.py, consumes this route."
+        "Wait for the PRO server's qualification; independent G23, not requalify.py, consumes this route.",
+        "G23 and launch-omp smoke passed 2026-12-05 04:35:52-04:36:47Z after a first attempt failed on a missing pinned client binary (lead setup miss). Covered by the PRO override; qualified alternate route, v0.2.23 route its rollback."
       ],
       "host": "mac-studio-client",
       "kind": "client-route",
@@ -279,12 +290,16 @@
         "strata_tag": "v0.2.23"
       },
       "profile_id": "client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4/restored-state.json",
+      "result_refs": [
+        "releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
-      "disposition_notes": [],
+      "disposition_notes": [
+        "First qualification (no predecessor, no A/B): complete measurement 04:37-04:44Z, requalify chain 04:46-05:15Z passed every gate except G14 (counting prompt declined, eval-tool run uncounted); G14/G14q complete-gate rerun passed 05:25:43-05:26:43Z. Scored G24 15/18. Owner 2026-12-05: \"Qwen4 current on all three hosts. Build and qualify a Qwen4 Studio route now and point omp-pro at it. The Qwen3.8 v0.2.27 lanes become qualified alternates, with v0.2.23 as their rollbacks.\""
+      ],
       "first_qualification": {
         "added_utc": "2026-12-05T03:19:50Z",
         "reason": "First qualification of stock Qwen4-35B-A3B (strata-q4-lite) on this host; no predecessor profile"
@@ -293,12 +308,16 @@
       "kind": "server",
       "predecessor": null,
       "profile_id": "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/restored-state.json",
+      "result_refs": [
+        "releases/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
-      "disposition_notes": [],
+      "disposition_notes": [
+        "First qualification: complete measurement 04:59-05:03Z, requalify chain 05:04-05:34Z passed every gate except G14 and G20 (a smoke reply without the nonce); G14/G14q/G20 complete-gate rerun passed 05:41-05:43Z. Scored G24 15/18. Current on the RTX 5090 by the owner's Qwen4 decision."
+      ],
       "first_qualification": {
         "added_utc": "2026-12-05T03:19:50Z",
         "reason": "First qualification of stock Qwen4-35B-A3B (strata-q4-lite) on this host; no predecessor profile"
@@ -307,12 +326,16 @@
       "kind": "server",
       "predecessor": null,
       "profile_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/restored-state.json",
+      "result_refs": [
+        "releases/win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
-      "disposition_notes": [],
+      "disposition_notes": [
+        "First qualification on the RTX 3090 only: complete measurement 04:43-04:51Z (after a start refused by the tier check and a kit evidence-parser failure), requalify chain 04:53-06:04Z passed every gate except G14; G14/G14q complete-gate rerun passed 06:06:57-06:09:11Z. Scored G24 15/18. Current on the pair host by the owner's Qwen4 decision."
+      ],
       "first_qualification": {
         "added_utc": "2026-12-05T03:19:50Z",
         "reason": "First qualification of stock Qwen4-35B-A3B (strata-q4-lite) on this host; no predecessor profile"
@@ -321,12 +344,16 @@
       "kind": "server",
       "predecessor": null,
       "profile_id": "win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4/restored-state.json",
+      "result_refs": [
+        "releases/win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4/manifest.json"
+      ],
+      "status": "qualified"
     },
     {
-      "disposition_notes": [],
+      "disposition_notes": [
+        "First qualification of the Qwen4 Studio route: G23 and launch-omp smoke passed 2026-12-05 06:08:32-06:09:16Z against the qualified PRO Qwen4 Ultra profile. Current route by the owner's Qwen4 decision."
+      ],
       "first_qualification": {
         "added_utc": "2026-12-05T06:07:11Z",
         "reason": "first Qwen4-35B-A3B Studio route: no qualified predecessor route; the owner made the Qwen4 lanes current (2026-12-05)"
@@ -335,9 +362,11 @@
       "kind": "client-route",
       "predecessor": null,
       "profile_id": "client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
-      "restored_state_ref": null,
-      "result_refs": [],
-      "status": "pending"
+      "restored_state_ref": "releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/restored-state.json",
+      "result_refs": [
+        "releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/manifest.json"
+      ],
+      "status": "qualified"
     }
   ],
   "omp_release": {
@@ -444,7 +473,7 @@
   "release_id": 469651330,
   "repository": "Niko1221/Strata",
   "schema_version": 3,
-  "status": "pending",
+  "status": "running",
   "tag": "v0.2.27",
   "tag_object_sha": "34cc0545e31fbb88199d5c4df54ca1b42ac39350"
 }

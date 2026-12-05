@@ -1,7 +1,5 @@
 {
-  "blockers": [
-    "Draft: no gate has run on this tuple yet."
-  ],
+  "blockers": [],
   "candidate_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4",
   "capabilities": {
     "durable_engine_state": false,
@@ -317,5 +315,5 @@
     "ledger_sha256": "9eb1aa70d45080da7371112c9060cfd46bdf7af02495d4e92a5aa4b0abe470d0"
   },
   "schema_version": 1,
-  "status": "draft"
+  "status": "qualified"
 }

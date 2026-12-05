@@ -1,7 +1,5 @@
 {
-  "blockers": [
-    "Draft: no gate has run on this tuple yet."
-  ],
+  "blockers": [],
   "candidate_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
   "capabilities": {
     "durable_engine_state": false,
@@ -349,5 +347,5 @@
     "ledger_sha256": "e638622ce87cbf3cbe81e856a97a317ae0b49ed5a892346adbb976ff45f1abba"
   },
   "schema_version": 1,
-  "status": "draft"
+  "status": "qualified"
 }
