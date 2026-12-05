@@ -1,10 +1,10 @@
-"""Derived Strata identities for the profiles committed before v0.2.23."""
+"""Derived Strata identities for profiles committed before the current admission."""
 import json
 from pathlib import Path
 import unittest
 
 from omp_strata import dsv41
-from omp_strata.common import release_version
+from omp_strata.common import canonical_json, release_version, sha256_bytes
 from omp_strata.lifecycle import STAGE_ORDER_REVIEWED_ENGINES, start_fallback_lines
 from omp_strata.profile import engine_env_group_values, engine_env_groups, load, runtime_build_labels, start_path_sources
 
@@ -12,12 +12,12 @@ from omp_strata.profile import engine_env_group_values, engine_env_groups, load,
 REPO = Path(__file__).resolve().parents[2]
 
 
-def rollback_identity():
+def rollback_identity(*, since=(0,), before=(0, 2, 23)):
     profiles, engines = {}, {}
     for path in sorted((REPO / "profiles").glob("*.json")):
         profile = load(path)
         strata = profile.data["strata"]
-        if release_version(strata["tag"]) >= (0, 2, 23):
+        if not since <= release_version(strata["tag"]) < before:
             continue
         version = strata["engine_version"]
         if version not in engines:
@@ -46,3 +46,9 @@ class StrataRollbackIdentityTests(unittest.TestCase):
     def test_rollback_identity_matches_pre_admission(self):
         golden = json.loads((REPO / "tests/fixtures/strata-rollback-identity.json").read_text(encoding="utf-8"))
         self.assertEqual(golden, rollback_identity())
+
+    def test_0223_rollback_identity_matches_pre_admission(self):
+        # Four v0.2.23 profiles added since the earlier golden; computed at be420ae.
+        snapshot = rollback_identity(since=(0, 2, 23), before=(0, 2, 27))
+        self.assertEqual("958e8d13a1cf5481bc51d8ba449d20c336d83140810471ec731f367ed1734e10",
+                         sha256_bytes(canonical_json(snapshot)))
