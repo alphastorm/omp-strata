@@ -597,8 +597,11 @@ setup.write_config(path, cfg)
 
 
 def apply_server_choices(layout: Layout, *, log: Log) -> None:
-    strata = layout.profile.data["strata"]
+    profile = layout.profile.data
+    strata = profile["strata"]
     pins = {key: strata[key] for key in ("drafting", "undeclared_tool_calls") if key in strata}
+    if qwen4.is_pinned(profile) and qwen4.tuple_row(profile).slots:
+        pins["parallel"] = strata["setup_args"]["parallel"]
     if pins == {"drafting": "dflash2"}:
         _run_stock_snippet(layout, APPLY_DRAFTING, str(layout.strata_config), pins["drafting"], log=log)
     elif pins:
@@ -782,8 +785,9 @@ def freeze_shared_settings(layout: Layout) -> None:
 
 def engine_build(layout: Layout) -> dict:
     if qwen4.is_pinned(layout.profile.data):
-        return engine_component.verify_tree(qwen4.engine_dir(layout), layout.profile.data["strata"]["engine_component"],
-                                            engine_version=qwen4.ENGINE_VERSION, format=engine_component.Q4LITE_FORMAT)
+        row = qwen4.tuple_row(layout.profile.data)
+        return engine_component.verify_tree(qwen4.engine_dir(layout), row.component,
+                                            engine_version=row.engine_version, format=engine_component.Q4LITE_FORMAT)
     if dsv41.is_pinned(layout.profile.data):
         return dsv41.verify_engine_tree(layout)
     s = layout.profile.data["strata"]
@@ -820,9 +824,9 @@ def runtime_sources(profile) -> tuple[str, ...]:
     if dflash2.drafting_user_args(profile.data) is not None and "terminal/strata_control/user_args.py" not in sources:
         sources = (*sources, "strata_control/user_args.py")
     if qwen4.is_pinned(profile.data):
-        from scripts.upstream_watch import QWEN4_SOURCE_REVIEWS
-        return tuple(dict.fromkeys((*sources, *(stock_relpath(profile.data["strata"]["tag"], rel)
-                                                for rel in QWEN4_SOURCE_REVIEWS))))
+        from scripts.upstream_watch import qwen4_source_reviews
+        tag = profile.data["strata"]["tag"]
+        return tuple(dict.fromkeys((*sources, *(stock_relpath(tag, rel) for rel in qwen4_source_reviews(tag)))))
     return tuple(stock_relpath(profile.data["strata"]["tag"], rel) for rel in sources)
 
 
@@ -888,7 +892,7 @@ def install(layout: Layout, *, log: Log) -> dict:
     else:
         if standalone:
             from scripts.upstream_watch import qwen4_source_review
-            qwen4_source_review(layout.control_root)
+            qwen4_source_review(layout.control_root, layout.profile.data["strata"]["tag"])
             qwen4.verify_inputs(layout, log=log)
         stage_engine(layout, log=log)
     py = install_python(layout, log=log)

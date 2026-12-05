@@ -205,7 +205,7 @@ def start_path_sources(engine_version: str) -> tuple[str, ...]:
 def runtime_build_labels(strata: dict) -> frozenset[str]:
     from . import dsv41, qwen4
     if strata["setup_args"].get("family") == qwen4.FAMILY:
-        return qwen4.BUILD_LABELS
+        return qwen4.tuple_row(strata["tag"]).build_labels
     if strata["setup_args"].get("family") == dsv41.FAMILY:
         return dsv41.BUILD_LABELS
     return frozenset(f"Strata {label}" for label in engine_labels(strata["engine_version"]))
@@ -368,6 +368,9 @@ class Profile:
     @property
     def keeps_conversations(self) -> bool:
         """The profile pins keeping a conversation beside the active one: batch slots or stock's parking tip."""
+        from . import qwen4
+        if qwen4.is_pinned(self.data):
+            return False  # Lone requests use slot 0, even on a slotted Qwen4 engine.
         strata = self.data["strata"]
         return ((strata["setup_args"].get("parallel") or 1) > 1
                 or "--conversation-cache-mib" in (strata.get("stock_tips") or {}))

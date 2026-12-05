@@ -1220,8 +1220,13 @@ def server_env(layout: Layout, key: str) -> dict[str, str]:
     if layout.profile.pins_runtime_dir:
         env["STRATA_RUNTIME_DIR"] = str(layout.strata_runtime.resolve())
         env["LOCALAPPDATA"] = str(layout.localappdata.resolve())
+    profile = layout.profile.data
+    if qwen4.is_pinned(profile) and qwen4.tuple_row(profile).slots:
+        home = (layout.state / "strata-home").resolve()
+        home.mkdir(parents=True, exist_ok=True)
+        env["STRATA_HOME"] = str(home)
     env["PYTHONIOENCODING"] = "utf-8"
-    env[layout.profile.data["server"]["api_key_env"]] = key
+    env[profile["server"]["api_key_env"]] = key
     return env
 
 
@@ -1260,6 +1265,14 @@ def serve(layout: Layout, *, log_path: Path, launch_id: str) -> int:
                 atomic_write_json(layout.run_record, record)
                 flags = CREATE_NO_WINDOW if WINDOWS else 0
                 argv, env = server_argv(layout), server_env(layout, key)
+                if "STRATA_HOME" in env:
+                    build = layout.profile.data["strata"]["setup_args"]["model"]
+                    usage = Path(env["STRATA_HOME"]) / "q4lite-usage" / (qwen4.model_file(build) + ".bin")
+                    try:
+                        digest = sha256_file(usage)
+                    except FileNotFoundError:
+                        digest = None
+                    record["qwen4_usage_profile"] = {"existed_at_start": digest is not None, "sha256": digest}
                 if record.get("tree_token"):
                     env[TREE_TOKEN_ENV] = record["tree_token"]
                     argv[1:1] = ["-X", "omp_strata_tree=" + record["tree_token"]]
@@ -1703,6 +1716,11 @@ def runtime_checks(layout: Layout, key: str, *, deadline: float | None = None) -
     n_ctx = (props.get("default_generation_settings") or {}).get("n_ctx")
     if st != 200 or n_ctx != p["strata"]["setup_args"]["context"]:
         problems.append(f"/props {st} n_ctx={n_ctx}")
+    standalone = qwen4.is_pinned(p)
+    if standalone and qwen4.tuple_row(p).slots:
+        slots = props.get("total_slots")
+        if type(slots) is not int or slots != p["strata"]["setup_args"]["parallel"]:
+            problems.append(f"/props total_slots {slots!r} does not match setup_args.parallel")
     build = props.get("build_info")
     version = release_version(str(p["strata"].get("engine_version"))) or ()
     if (build or deepseek or version >= (0, 1, 62)) and build not in runtime_build_labels(p["strata"]):
@@ -1711,7 +1729,7 @@ def runtime_checks(layout: Layout, key: str, *, deadline: float | None = None) -
     native = nvfp4.is_local(p["model"])
     expected_path = (dsv41.pack_dir(layout) if deepseek else nvfp4.engine_paths(layout)["--native"] if native
                      else layout.model_file(p["model"]["files"][0])).resolve()
-    if (native or deepseek or qwen4.is_pinned(p)) and (not isinstance(model_path, str) or not model_path.strip()):
+    if (native or deepseek or standalone) and (not isinstance(model_path, str) or not model_path.strip()):
         problems.append("/props model_path is missing or invalid")
     elif model_path and Path(model_path).resolve() != expected_path:
         problems.append("/props model_path is not the pinned DeepSeek pack" if deepseek else
