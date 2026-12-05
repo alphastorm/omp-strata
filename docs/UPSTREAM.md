@@ -1367,7 +1367,8 @@ v0.2.27 `terminal/` tree, checked at draft generation and install. The `setup.py
 and KV are not requests for Auto selection. `tools/strata_tokenizer.py` converts the four verified
 sources. No `STRATA_QWEN4_SOURCE`, custom model, llama.cpp or Flash-Next draft pack is used.
 
-`strata_control/{engine_component,shape_engine,feed,updater}.py`: the app's signed local feed and
+`strata_cli/update_cmd.py` and `strata_control/{engine_component,shape_engine,feed,updater,transfer}.py`:
+the app's signed local feed and
 detached signature are pinned beside its downloads. The v0.2.27 feed (sequence 145) selects
 `strata-q4-lite` 0.1.74 from the **v0.2.26** release, not a v0.2.27 engine asset. The verified tree goes
 in `<root>/localappdata/Strata/components/shapes/q4_lite/engine/0.1.74-windows-x86_64-cuda-cuda13/`.
@@ -1385,7 +1386,8 @@ CUDA compile stubs and a CMake project version change, not source-to-binary atte
 cache, pooling and drafting defaults. It appends `--mtp <sidecar> --spec 2` and, on WDDM, exactly
 `--vram-reserve 1536`. With no `--device` flag stock queries the **first** NVIDIA driver-model row,
 even when cfg `gpu` is 1. All three lanes expect WDDM (display attachment is not that query). GPU
-selection itself is separate: setup takes the nvidia-smi index and stock `child_env` sets
+selection itself is separate: setup takes the nvidia-smi index, `serve/server_parts/engines.py:gpu_list`
+preserves the single selected ordinal, and stock `child_env` sets
 `CUDA_DEVICE_ORDER=PCI_BUS_ID` and `CUDA_VISIBLE_DEVICES` to that singleton. On the two-card host
 only the RTX 3090 (index 1) should acquire the engine; confirm PCI ordering and ownership before qualification.
 

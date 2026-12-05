@@ -4403,7 +4403,7 @@ def qwen4_draft_files(stock, base, gpu_model):
     Return bytes; never replace or inherit a qualified release's ledger.
     """
     from omp_strata import qwen4
-    review = COMPONENT_ENGINE_SOURCE_REVIEWS[("0.2.27", qwen4.COMPONENT_ID)]
+    review = _component_engine_review_entry(qwen4.TAG, COMPONENT_ENGINE_SOURCE_REVIEWS, qwen4.COMPONENT_ID)
     if (base["strata"]["commit"] != qwen4.COMMIT or base["omp"]["tag"] != "v19.4.4"
             or git(stock, "rev-parse", "HEAD").strip() != qwen4.COMMIT):
         raise Incomplete("Qwen4 drafts require the exact admitted stock tuple")
