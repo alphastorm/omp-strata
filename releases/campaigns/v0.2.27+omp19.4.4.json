@@ -324,6 +324,20 @@
       "restored_state_ref": null,
       "result_refs": [],
       "status": "pending"
+    },
+    {
+      "disposition_notes": [],
+      "first_qualification": {
+        "added_utc": "2026-12-05T06:07:11Z",
+        "reason": "first Qwen4-35B-A3B Studio route: no qualified predecessor route; the owner made the Qwen4 lanes current (2026-12-05)"
+      },
+      "host": "mac-studio-client",
+      "kind": "client-route",
+      "predecessor": null,
+      "profile_id": "client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
+      "restored_state_ref": null,
+      "result_refs": [],
+      "status": "pending"
     }
   ],
   "omp_release": {
