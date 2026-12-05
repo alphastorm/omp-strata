@@ -1,0 +1,205 @@
+{
+  "current_ready_s": 7.4,
+  "disk_bytes": {
+    "appdata": 74373844,
+    "data": 23414641,
+    "downloads": 1340999532,
+    "eval": 39568737,
+    "localappdata": 931325120,
+    "logs": 197392,
+    "models": 50227287382,
+    "omp": 179405444,
+    "runtime": 863867062,
+    "state": 20365,
+    "tooling": 54121967,
+    "work": 147916807
+  },
+  "disk_total_bytes": 53882498293,
+  "engine_events": {
+    "engine_error_lines": 0,
+    "found_dead_and_restarted": 2,
+    "requests_ended_disconnect": 7,
+    "requests_ended_error": 1,
+    "stopped_mid_request": 1
+  },
+  "gate": "G21",
+  "gate_results": [
+    {
+      "error": false,
+      "gate": "G10",
+      "min_available_ram_bytes": 40814891008,
+      "pass_observed": true,
+      "peak_gpu_used_mib": 30512
+    },
+    {
+      "error": false,
+      "gate": "G12",
+      "min_available_ram_bytes": 40580567040,
+      "pass_observed": true,
+      "peak_gpu_used_mib": 30540
+    },
+    {
+      "error": false,
+      "gate": "G13",
+      "min_available_ram_bytes": 40394387456,
+      "pass_observed": true,
+      "peak_gpu_used_mib": 30548
+    },
+    {
+      "error": false,
+      "gate": "G14",
+      "min_available_ram_bytes": 40179666944,
+      "pass_observed": false,
+      "peak_gpu_used_mib": 30548
+    },
+    {
+      "error": false,
+      "gate": "G14Q",
+      "min_available_ram_bytes": 40719175680,
+      "pass_observed": true,
+      "peak_gpu_used_mib": 30548
+    },
+    {
+      "error": false,
+      "gate": "G15",
+      "min_available_ram_bytes": 40414695424,
+      "pass_observed": true,
+      "peak_gpu_used_mib": 30548
+    },
+    {
+      "error": false,
+      "gate": "G16",
+      "min_available_ram_bytes": 40416555008,
+      "pass_observed": true,
+      "peak_gpu_used_mib": 30544
+    },
+    {
+      "error": false,
+      "gate": "G17",
+      "min_available_ram_bytes": 40396120064,
+      "pass_observed": true,
+      "peak_gpu_used_mib": 30544
+    },
+    {
+      "error": false,
+      "gate": "G18",
+      "min_available_ram_bytes": 40308305920,
+      "pass_observed": true,
+      "peak_gpu_used_mib": 30544
+    },
+    {
+      "error": false,
+      "gate": "G18L",
+      "min_available_ram_bytes": 40283549696,
+      "pass_observed": true,
+      "peak_gpu_used_mib": 30544
+    },
+    {
+      "error": false,
+      "gate": "G19",
+      "min_available_ram_bytes": 40278020096,
+      "pass_observed": true,
+      "peak_gpu_used_mib": 30544
+    },
+    {
+      "error": false,
+      "gate": "G20",
+      "min_available_ram_bytes": 40311664640,
+      "pass_observed": false,
+      "peak_gpu_used_mib": 30544
+    },
+    {
+      "error": false,
+      "gate": null,
+      "min_available_ram_bytes": null,
+      "pass_observed": null,
+      "peak_gpu_used_mib": null
+    }
+  ],
+  "pass_observed": null,
+  "profile_fingerprint": "3811d43b0ca9f996f5b6889107d412e45ce784cff7f87dbf164360df510af078",
+  "resource_samples": 2,
+  "resources": {
+    "gpu_used_mib": 30544,
+    "min_available_ram_bytes": 40516673536
+  },
+  "run_id": "g21-20261205T053428Z-df1565",
+  "runtime_identity_sha256": "a28b4813f85d34920efcf7b956837e39d21e00bcdedc625d744ad4321e91e0a0",
+  "server_logs": 8,
+  "server_tree_memory": [
+    {
+      "peak_private": 815104,
+      "peak_working_set": 4280320,
+      "private": 786432,
+      "process": "python.exe",
+      "working_set": 4263936
+    },
+    {
+      "peak_private": 1376256,
+      "peak_working_set": 7299072,
+      "private": 1110016,
+      "process": "conhost.exe",
+      "working_set": 7282688
+    },
+    {
+      "peak_private": 34964250624,
+      "peak_working_set": 2277040128,
+      "private": 34946555904,
+      "process": "strata-q4-lite.exe",
+      "working_set": 1827774464
+    },
+    {
+      "peak_private": 203423744,
+      "peak_working_set": 214556672,
+      "private": 203264000,
+      "process": "python.exe",
+      "working_set": 214474752
+    },
+    {
+      "peak_private": 1146880,
+      "peak_working_set": 7454720,
+      "private": 1105920,
+      "process": "conhost.exe",
+      "working_set": 7438336
+    }
+  ],
+  "server_tree_memory_end": [
+    {
+      "peak_private": 815104,
+      "peak_working_set": 4280320,
+      "private": 786432,
+      "process": "python.exe",
+      "working_set": 4263936
+    },
+    {
+      "peak_private": 1376256,
+      "peak_working_set": 7299072,
+      "private": 1110016,
+      "process": "conhost.exe",
+      "working_set": 7282688
+    },
+    {
+      "peak_private": 34964250624,
+      "peak_working_set": 2277040128,
+      "private": 34946555904,
+      "process": "strata-q4-lite.exe",
+      "working_set": 1827774464
+    },
+    {
+      "peak_private": 203423744,
+      "peak_working_set": 214556672,
+      "private": 203264000,
+      "process": "python.exe",
+      "working_set": 214474752
+    },
+    {
+      "peak_private": 1146880,
+      "peak_working_set": 7454720,
+      "private": 1105920,
+      "process": "conhost.exe",
+      "working_set": 7438336
+    }
+  ],
+  "utc": "2026-12-05T05:34:30Z",
+  "wall_s": 2.4
+}

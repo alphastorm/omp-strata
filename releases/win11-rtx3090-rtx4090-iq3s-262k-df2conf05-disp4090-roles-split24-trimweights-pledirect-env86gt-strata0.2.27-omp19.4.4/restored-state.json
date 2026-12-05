@@ -1,0 +1,74 @@
+{
+  "after": {
+    "available_ram_gib": 120.1,
+    "console_session": "none",
+    "gpu_used_mib": [
+      185,
+      0
+    ],
+    "strata_processes": 0,
+    "user_sessions": 0
+  },
+  "before": {
+    "available_ram_gib_after_signout": 119.5,
+    "console_session": "the owner's session, signed out at 03:08:20Z under his grant (\"You can signoff if you need to\") before the strict census",
+    "gpu_used_mib_after_signout": [
+      419,
+      8
+    ],
+    "strata_runtime": "every v0.2.23 and v0.2.16 root stopped; nothing serving"
+  },
+  "covers": [
+    "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4 (engine 0.1.73 stage-order measurement 2026-12-05 03:24-03:41Z; version A/B against the v0.2.23 pair profile 03:50-04:17Z, missed 1 of 96; requalify chain under the owner's override 06:12-06:57Z, every gate passed)",
+    "win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4 (first qualification on the RTX 3090 alone: measurement 04:43-04:51Z after two earlier attempts, requalify chain 04:53-06:04Z passed every gate except G14; G14/G14q complete-gate rerun passed 06:06:57-06:09:11Z)"
+  ],
+  "date": "2026-12-05",
+  "host": "rtx3090-win-a",
+  "method": "host lock around each window; the owner's session cleared once under his grant before the first strict census; strict no-session idle census at the start and end of every window (processes from any omp-strata root or other engine, GPU memory per card, user sessions, available RAM)",
+  "notes": [
+    "The version A/B missed 1 of 96 checks: the single-request largest output gap p50 1.063 (32.8 -> 35.3 ms; its p95 and max improved); throughput, time to first token, time per token and cold prompt reading at 8K-200K were level. Owner decision 2026-12-05: \"Override the 1/96 miss: run the v0.2.27 pair main now (about 45–70 min); it becomes current only if every gate passes\".",
+    "Owner decision 2026-12-05: \"Qwen4 current on all three hosts. Build and qualify a Qwen4 Studio route now and point omp-pro at it. The Qwen3.8 v0.2.27 lanes become qualified alternates, with v0.2.23 as their rollbacks.\"",
+    "The first Qwen4 measurement's start was refused by the tier check (fixed); the second measured cleanly but the evidence step could not parse the perf log (fixed); the third completed.",
+    "No session existed after the first sign-out."
+  ],
+  "schema_version": 1,
+  "strata_runtime_after": "every v0.2.27, v0.2.23 and v0.2.16 root stopped; nothing serving",
+  "tenant": "none; the owner's session was signed out once under his grant",
+  "windows": [
+    {
+      "after_utc": "2026-12-05T03:41:38Z",
+      "before_utc": "2026-12-05T03:07:42Z",
+      "work": "owner sign-out, v0.2.27 pair install and engine 0.1.73 stage-order measurement"
+    },
+    {
+      "after_utc": "2026-12-05T04:17:36Z",
+      "before_utc": "2026-12-05T03:47:46Z",
+      "work": "--draft-conf 0.5 version A/B against v0.2.23 (missed 1 of 96); no requalify"
+    },
+    {
+      "after_utc": "2026-12-05T04:29:58Z",
+      "before_utc": "2026-12-05T04:18:45Z",
+      "work": "Qwen4 Balanced measurement: start refused by the tier check"
+    },
+    {
+      "after_utc": "2026-12-05T04:42:12Z",
+      "before_utc": "2026-12-05T04:33:58Z",
+      "work": "Qwen4 Balanced measurement: clean run, evidence parser failure"
+    },
+    {
+      "after_utc": "2026-12-05T06:04:51Z",
+      "before_utc": "2026-12-05T04:43:37Z",
+      "work": "Qwen4 Balanced measurement and requalify chain (every gate passed except G14)"
+    },
+    {
+      "after_utc": "2026-12-05T06:09:58Z",
+      "before_utc": "2026-12-05T06:05:21Z",
+      "work": "Qwen4 G14/G14q complete-gate rerun (passed)"
+    },
+    {
+      "after_utc": "2026-12-05T06:58:05Z",
+      "before_utc": "2026-12-05T06:11:13Z",
+      "work": "v0.2.27 pair requalify chain under the owner's override (every gate passed; scored eval 17 of 18)"
+    }
+  ]
+}

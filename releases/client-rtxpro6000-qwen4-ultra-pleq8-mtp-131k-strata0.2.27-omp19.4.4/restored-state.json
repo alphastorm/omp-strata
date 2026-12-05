@@ -1,0 +1,66 @@
+{
+  "after": {
+    "available_ram_gib": 181.3,
+    "console_session": "none",
+    "docker": "engine down (nobody signed in); the voice tenant left as found, no container stopped or started",
+    "gpu_used_mib": 599,
+    "serving": "nothing from any omp-strata root"
+  },
+  "before": {
+    "available_ram_gib": 174.7,
+    "console_session": "the owner's console session, signed in and active (03:08:02Z)",
+    "gpu_used_mib": 1347,
+    "ocr_tenant_state": "both containers already exited",
+    "serving": "nothing from any omp-strata root; the voice tenant's containers already exited"
+  },
+  "covers": [
+    "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4 (version A/B against the v0.2.23 DFlash2 profile ended 2026-12-05 04:02:35Z, missed 4 of 90; requalify chain 04:03-04:22Z, every gate passed)",
+    "client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4 (G23 at 04:22Z failed: no pinned OMP client in the client root; after the fetch, G23 and launch-omp smoke passed 04:35:52-04:36:47Z)",
+    "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4 (first qualification: measurement 04:37-04:44Z, requalify chain 04:46-05:15Z, every gate passed except G14; G14 complete-gate rerun passed 05:25:43-05:26:43Z)",
+    "client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4 (first qualification: G23 and launch-omp smoke passed 06:08:32-06:09:16Z)"
+  ],
+  "date": "2026-12-05",
+  "host": "rtxpro6000-win-a",
+  "method": "lead census over SSH at the start and end of each host-lock window: processes from any omp-strata root or other engine, GPU memory and process types, user sessions, available RAM, Docker engine and the voice tenant's container state; no window stopped or started the voice tenant",
+  "notes": [
+    "The first window (03:08:01Z) ended when the host bugchecked (0x139) during stock tools/mtp_pack.py in the install step, before any server started; the partial root was removed and the owner approved a retry. The owner's console session ended with the crash; every later window found no session and the Docker engine down.",
+    "The version A/B missed 4 of 90 checks: with four concurrent short requests the median time to first token went from 0.309 s to 0.579 s while p95 and max held; throughput, time per token and cold prompt reading stayed level. Owner decision 2026-12-05: \"Override the 4/90 miss: v0.2.27 PRO and route become current; v0.2.23 becomes the rollback\".",
+    "Owner decision 2026-12-05: \"Qwen4 current on all three hosts. Build and qualify a Qwen4 Studio route now and point omp-pro at it. The Qwen3.8 v0.2.27 lanes become qualified alternates, with v0.2.23 as their rollbacks.\"",
+    "A Qwen4 behavior probe (05:20-05:23Z) started and stopped the Qwen4 root under its own host lock."
+  ],
+  "schema_version": 1,
+  "strata_runtime_after": "every v0.2.27 and v0.2.23 root stopped; nothing serving",
+  "tenant": "the voice tenant's containers already exited and left as found (no window stopped or started them), two OCR tenant containers already exited and left as found, and the owner's console session until the host's crash",
+  "windows": [
+    {
+      "after_utc": "2026-12-05T03:22:00Z",
+      "before_utc": "2026-12-05T03:08:01Z",
+      "work": "first v0.2.27 window: install chain; the host bugchecked during the stock MTP pack step"
+    },
+    {
+      "after_utc": "2026-12-05T04:23:47Z",
+      "before_utc": "2026-12-05T03:31:02Z",
+      "work": "v0.2.27 DFlash2 install, version A/B against v0.2.23 (missed 4 of 90), requalify chain (every gate passed; scored eval 14 of 18), Studio route G23 (failed: client binary missing)"
+    },
+    {
+      "after_utc": "2026-12-05T04:37:04Z",
+      "before_utc": "2026-12-05T04:35:17Z",
+      "work": "Studio route G23 replay and launch-omp smoke (passed)"
+    },
+    {
+      "after_utc": "2026-12-05T05:16:18Z",
+      "before_utc": "2026-12-05T04:37:06Z",
+      "work": "Qwen4 Ultra first qualification: measurement and requalify chain (every gate passed except G14)"
+    },
+    {
+      "after_utc": "2026-12-05T05:27:49Z",
+      "before_utc": "2026-12-05T05:24:17Z",
+      "work": "Qwen4 G14/G14q complete-gate rerun (passed)"
+    },
+    {
+      "after_utc": "2026-12-05T06:09:33Z",
+      "before_utc": "2026-12-05T06:08:06Z",
+      "work": "Qwen4 Studio route G23 and launch-omp smoke (passed)"
+    }
+  ]
+}

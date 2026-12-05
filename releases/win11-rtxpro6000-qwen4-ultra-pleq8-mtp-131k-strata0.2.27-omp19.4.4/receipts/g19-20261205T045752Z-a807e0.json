@@ -1,0 +1,44 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g19-20261205T045752Z-a807e0.json",
+      "scrubbed": true,
+      "sha256": "e85e726f6fba99039210fa104ea3bed278d1fd753781536ff87da708d67ad82f"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "A-B-A and branch/resume canaries correct; re-prefill allowed; no claim of hostile-tenant isolation.",
+  "gate_id": "G19",
+  "gate_key": "interleaving",
+  "gate_title": "Session/branch correctness",
+  "identity_fingerprint": "1e9a5972cccda68b77603c9e86523a196e20a1b4145292b5a1300985c5de7cfa",
+  "implementation_commit": "8c684db001ab8650683330c6423e334894658b77",
+  "limitations": [
+    "Single-user correctness only; no hostile-tenant isolation claim.",
+    "Display-attached GPU; 2 graphics clients recorded by G10."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "server_reported",
+      "name": "shared_prefix_reused",
+      "unit": "tokens",
+      "value": 8901
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "server_reported",
+      "name": "interleaved_continuation_uncached_tokens",
+      "unit": "tokens",
+      "value": 9044
+    }
+  ],
+  "observed": "Interleaving: A continuation: true; B continuation: true; resumed A: true; branch isolation: {\"branch_has_nonce\": true, \"branch_lacks_codeword\": true, \"branch_point_found\": true, \"branched\": true, \"codeword_turn_stop\": \"stop\", \"new_session_file\": true, \"original_keeps_codeword\": true, \"seed_ok\": true}. Controlled A continuation: reused tokens: 0; uncached tokens: 9044. Runner: g19 rc=0, pass_observed=True.",
+  "profile_id": "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
+  "retry_history": [],
+  "run_id": "g19-20261205T045752Z-a807e0",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-05T04:58:20Z"
+}

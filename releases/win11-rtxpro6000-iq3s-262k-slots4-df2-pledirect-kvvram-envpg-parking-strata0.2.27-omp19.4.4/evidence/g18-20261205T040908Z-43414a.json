@@ -1,0 +1,89 @@
+{
+  "auxiliary_calls": [
+    {
+      "model": "qwen3.8-flash-next-iq3_s",
+      "provider": "strata-local"
+    }
+  ],
+  "calls_without_results": 0,
+  "compaction_tokens_before": [
+    15364
+  ],
+  "compactions": 1,
+  "daemon_socket_in_root": null,
+  "final": {
+    "calc_fixed": true,
+    "exit": 0,
+    "fact_retained": true,
+    "wall_ms": 2296.1
+  },
+  "gate": "G18",
+  "keep_recent_tokens": 2000,
+  "omp_daemon_survivors": 0,
+  "pass_observed": true,
+  "profile_fingerprint": "52d0b0b741aebbc082cda4e30b8c1439f4ac1b45baddb8ad7425c3b7e4c00d21",
+  "provider_slot_daemon": {
+    "exit_after_s": 3.032,
+    "observed": true
+  },
+  "providers": [
+    "strata-local"
+  ],
+  "resource_samples": 14,
+  "resources": {
+    "gpu_used_mib": 73768,
+    "min_available_ram_bytes": 131717890048
+  },
+  "run_id": "g18-20261205T040908Z-43414a",
+  "runtime_identity_sha256": "31d5e0fde43475f789b9a0d9b59791160fa3c39193e70933bebe0f46a25ba94b",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 806912,
+      "peak_working_set": 4173824,
+      "private": 782336,
+      "process": "python.exe",
+      "working_set": 4161536
+    },
+    {
+      "peak_private": 1507328,
+      "peak_working_set": 6688768,
+      "private": 1089536,
+      "process": "conhost.exe",
+      "working_set": 6672384
+    },
+    {
+      "peak_private": 139811393536,
+      "peak_working_set": 62414733312,
+      "private": 139811393536,
+      "process": "strata.exe",
+      "working_set": 62414733312
+    },
+    {
+      "peak_private": 233213952,
+      "peak_working_set": 244531200,
+      "private": 213270528,
+      "process": "python.exe",
+      "working_set": 224534528
+    },
+    {
+      "peak_private": 1138688,
+      "peak_working_set": 6823936,
+      "private": 1101824,
+      "process": "conhost.exe",
+      "working_set": 6807552
+    }
+  ],
+  "threshold_tokens": 13000,
+  "tool_count": 14,
+  "turn_exits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "utc": "2026-12-05T04:09:36Z",
+  "wall_s": 28.2
+}

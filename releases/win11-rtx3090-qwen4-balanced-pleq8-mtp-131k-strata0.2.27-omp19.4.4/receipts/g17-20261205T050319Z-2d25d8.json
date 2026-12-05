@@ -1,0 +1,79 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g17-20261205T050319Z-2d25d8.json",
+      "scrubbed": true,
+      "sha256": "614a2da6443659085dc54a783baade718437b06ce81fd3f13ca1170860d88971"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Tokenized prompt plus reserved output within actual limit; near-limit tool follow-up; explicit overflow error.",
+  "gate_id": "G17",
+  "gate_key": "context",
+  "gate_title": "Declared capacity and overflow",
+  "identity_fingerprint": "626fc5f7e94dd3bde3201bc9393d3e2316a75bdda2d42e37b9db41f8489c2a56",
+  "implementation_commit": "8c684db001ab8650683330c6423e334894658b77",
+  "limitations": [
+    "Strata v0.2.12+ server prompt_ms sums yielded prefill legs; decode_ms includes slot-admission DONE time. Unknown or draining admission legs are unavailable, not zero.",
+    "Output caps reserve budgets; they do not count generated output tokens."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "server_reported",
+      "name": "cold_prefill",
+      "unit": "ms",
+      "value": 98754
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "server_reported",
+      "name": "boundary_prompt_tokens",
+      "unit": "tokens",
+      "value": 100041
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "server_reported",
+      "name": "near_limit_peak_prompt_tokens",
+      "unit": "tokens",
+      "value": 105498
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "calculated",
+      "name": "max_wire_prompt_plus_cap",
+      "unit": "tokens",
+      "value": 129977
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "server_reported",
+      "name": "near_limit_cold_prefill",
+      "unit": "ms",
+      "value": 108816.4
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "near_limit_task_wall",
+      "unit": "ms",
+      "value": 114259.9
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "calculated",
+      "name": "cold_prefill_rate",
+      "unit": "tokens/s",
+      "value": 1013.0323834983899
+    }
+  ],
+  "observed": "Context boundary: context: 131072; slack: 8; fit and overflow: {\"cold_prefill_ms\": 98754, \"fit\": {\"cached\": 0, \"max_tokens\": 31023, \"status\": 200}, \"over\": {\"completion_tokens\": 2, \"expected\": \"shortened to the room left\", \"max_tokens\": 31024, \"never_truncated_message\": false, \"prompt_tokens\": 100041, \"status\": 200}, \"prompt_tokens\": 100041}; near-limit prompt peak: 105498; wire prompt plus cap: 129977; facts retained: true; tool follow-up: true; compactions: 0; client overflow: {\"engine_requests_served\": 0, \"error_surfaced\": true, \"exit\": 1, \"stops\": [], \"wall_ms\": 972.8}. Runner: g17 rc=0, pass_observed=True.",
+  "profile_id": "win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
+  "retry_history": [],
+  "run_id": "g17-20261205T050319Z-2d25d8",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-05T05:10:35Z"
+}

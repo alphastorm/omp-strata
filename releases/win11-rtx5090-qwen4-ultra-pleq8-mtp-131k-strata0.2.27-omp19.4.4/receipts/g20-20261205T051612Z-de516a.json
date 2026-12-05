@@ -1,0 +1,50 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g20-20261205T051612Z-de516a.json",
+      "scrubbed": true,
+      "sha256": "56bc104e0588c8e5038f3f4989572be773299109dcaa19d676c9119986caaedb"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Controlled start/stop/restart/cleanup; unrelated state unchanged or explicitly restored; no orphan workers.",
+  "gate_id": "G20",
+  "gate_key": "real_lifecycle",
+  "gate_title": "Real lifecycle and preservation",
+  "identity_fingerprint": "3811d43b0ca9f996f5b6889107d412e45ce784cff7f87dbf164360df510af078",
+  "implementation_commit": "8c684db001ab8650683330c6423e334894658b77",
+  "limitations": [
+    "Scheduled task names are private; only their recorded counts and equality are exported."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "restart_ready",
+      "unit": "s",
+      "value": 7.2
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "restart_wall",
+      "unit": "s",
+      "value": 9.1
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "resource_sampler",
+      "name": "gpu_memory_after_stop",
+      "unit": "MiB",
+      "value": 25
+    }
+  ],
+  "observed": "Lifecycle: port released: true; orphans: []; repeated stop: \"stopped\"; second start refusal: \"integration-owned processes already running (descendant[73392], engine, server, server_tree[0], server_tree[1], server_t\"; restart: {\"engine_found\": true, \"ready_s\": 7.2, \"wall_s\": 9.1}; smoke nonce: {\"exit\": 0, \"has_nonce\": false}; GPU after stop: {\"compute_apps\": 0, \"memory_used_mib\": 25}; scheduled task states unchanged: unavailable; unrelated host state: {\"scheduled_task_states\": [\"OMP-ArmD-llama=Enabled\", \"OMP-ContainerHostSupervisor=Disabled\", \"OMP-LaneContainerSupervisor=Enabled\", \"OMP-LfmEncoders=Disabled\", \"OMP-Local5090Supervisor=Enabled\", \"OMP-QwenVllmSupervisor=Disabled\", \"OMP-ThermalSoftwareUpdate=Enabled\"], \"stock_strata_appdata_absent\": true, \"user_omp_baseline\": {\"source\": \"requalify run start\", \"utc\": \"2026-12-05T05:04:43Z\"}, \"user_omp_dir_untouched_since_baseline\": true}. Runner: g20 rc=0, pass_observed=False.",
+  "profile_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
+  "retry_history": [],
+  "run_id": "g20-20261205T051612Z-de516a",
+  "schema_version": 1,
+  "status": "fail",
+  "timestamp_utc": "2026-12-05T05:16:41Z"
+}

@@ -1,0 +1,85 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g18l-20261205T062845Z-5d2f23.json",
+      "scrubbed": true,
+      "sha256": "677dc0322ba1892d1a24a729fba718020bfd619b5b3a29e4ec3228a60ffdedb2"
+    },
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g18-20261205T062648Z-3effd7.json",
+      "scrubbed": true,
+      "sha256": "4e3c8dcd7c742e107aa359ea337c557c59c5686b1883c68500b0d5e04ec4c39e"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Reduced-threshold actual compaction plus realistic long-session compaction when long-session claims are enabled; facts/tools/routing valid.",
+  "gate_id": "G18",
+  "gate_key": "compaction",
+  "gate_title": "OMP compaction continuation",
+  "identity_fingerprint": "fa5ec5475a2ac5659acfb14e6685812ab238b7974fde8829eda973d907be7dbc",
+  "implementation_commit": "260ac6bab2c6ba5c7b528f7672a021c85b263056",
+  "limitations": [
+    "Reported compaction tokens and engine-tokenized prompt counts use different boundaries.",
+    "Profile enables KV streaming with an explicitly bounded resident KV window; not the low-RAM resident-expert variant."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "external_verifier",
+      "name": "production_compactions",
+      "unit": "count",
+      "value": 1
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "server_reported",
+      "name": "production_compaction_tokens_before",
+      "unit": "tokens",
+      "value": 224355
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "external_verifier",
+      "name": "reduced_compactions",
+      "unit": "count",
+      "value": 5
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "server_reported",
+      "name": "reduced_compaction_tokens_before",
+      "unit": "tokens",
+      "value": 14881
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "server_reported",
+      "name": "production_compaction_tokens_after",
+      "unit": "tokens",
+      "value": 21953
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "server_reported",
+      "name": "peak_engine_prompt_tokens",
+      "unit": "tokens",
+      "value": 224339
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "long_session_wall",
+      "unit": "s",
+      "value": 321.3
+    }
+  ],
+  "observed": "Production compaction: count: 1; tokens before: [224355]; tokens after: [21953]; final verification: {\"calc_fixed\": true, \"exit\": 0, \"fact_retained\": true, \"wall_ms\": 12755.6}; missing tool results: 0; providers: [\"strata-local\"]. Reduced compaction: count: 5; tokens before: [14881, 14260, 13889, 13481, 13504]; tokens after: unavailable; final verification: {\"calc_fixed\": true, \"exit\": 0, \"fact_retained\": true, \"wall_ms\": 6562.1}; missing tool results: 0; providers: [\"strata-local\"]. Production workload: configuration: \"production (no overrides)\"; document turns: 33; engine prompt peak: 224339. Reduced configuration: threshold: 13000; keep recent: 2000. Runner: g18l rc=0, pass_observed=True, g18 rc=0, pass_observed=True.",
+  "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4",
+  "retry_history": [],
+  "run_id": "g18l-20261205T062845Z-5d2f23",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-05T06:34:06Z"
+}

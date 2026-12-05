@@ -1,0 +1,59 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g16-20261205T062315Z-b06053.json",
+      "scrubbed": true,
+      "sha256": "515bf106632071e8543f355afab40170675ae2d1cfa824d6243e44faad29d996"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Actual intended transcript resumes without re-executing completed tools to reconstruct history.",
+  "gate_id": "G16",
+  "gate_key": "client_resume",
+  "gate_title": "Client and combined restart",
+  "identity_fingerprint": "fa5ec5475a2ac5659acfb14e6685812ab238b7974fde8829eda973d907be7dbc",
+  "implementation_commit": "260ac6bab2c6ba5c7b528f7672a021c85b263056",
+  "limitations": [
+    "Strata v0.2.12+ server prompt_ms sums yielded prefill legs; decode_ms includes slot-admission DONE time. Unknown or draining admission legs are unavailable, not zero.",
+    "Restart readiness and transcript replay are distinct timing boundaries.",
+    "Profile enables KV streaming with an explicitly bounded resident KV window; not the low-RAM resident-expert variant."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "server_restart_ready",
+      "unit": "s",
+      "value": 41.2
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "client_restart_recall",
+      "unit": "ms",
+      "value": 1394.6
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "combined_restart_recall",
+      "unit": "ms",
+      "value": 8399.4
+    },
+    {
+      "boundary": "real_host rtx3090-win-a",
+      "method": "server_reported",
+      "name": "combined_restart_prefill",
+      "unit": "ms",
+      "value": 6897.7
+    }
+  ],
+  "observed": "Session resume: client-only: {\"exit\": 0, \"has_nonce\": true, \"wall_ms\": 1394.6}; combined restart: {\"engine_records\": [{\"decode_ms\": 503.4, \"decode_tok_s\": 103.3, \"duration_s\": 7.4, \"finish\": \"stop\", \"output_tokens\": 52, \"prompt_ms\": 6897.7, \"prompt_tokens\": 9230, \"reused\": 0}], \"exit\": 0, \"has_nonce\": true, \"wall_ms\": 8399.4}; server ready seconds: 41.2; append runs: 1; remaining log lines: 1. Runner: g16 rc=0, pass_observed=True.",
+  "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4",
+  "retry_history": [],
+  "run_id": "g16-20261205T062315Z-b06053",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-05T06:24:41Z"
+}

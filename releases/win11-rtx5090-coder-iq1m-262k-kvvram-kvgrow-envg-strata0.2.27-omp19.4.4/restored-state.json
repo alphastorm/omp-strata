@@ -1,0 +1,41 @@
+{
+  "after": {
+    "container_running": true,
+    "docker_desktop_and_wsl": "running; the host supervisor reported WSL integration for the lane distro provisioned at 05:57:19Z (after restore-a began at 05:56:52Z) and the Docker Desktop Linux engine healthy",
+    "fleet_generation": 19,
+    "fleet_state": "Fleet, unreserved, admission open, not paused, no blockers or owned markers",
+    "gpu_used_mib": 30438,
+    "health_http": 200,
+    "host_tasks": "container-host supervisor, encoder and lane-container supervisor tasks Ready; both pause markers removed"
+  },
+  "before": {
+    "fleet_generation": 17,
+    "fleet_state": "Fleet, unreserved, admission open (checked immediately before use)",
+    "health_http": 200
+  },
+  "covers": [
+    "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4 (version A/B against the v0.2.23 262K profile 2026-12-05 03:50:59-04:00:21Z, missed 5 of 88; requalify chains 04:02-04:24Z (G10 failed: logon-screen clients) and 04:35-04:56Z (every gate passed except G18); G18/G18L complete-gate reruns, the third passed both 05:51:33-05:55:53Z)",
+    "win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4 (first qualification: measurement 04:59-05:03Z, requalify chain 05:04-05:34Z, every gate passed except G14 and G20; G14/G14q/G20 complete-gate rerun passed 05:41-05:43Z)"
+  ],
+  "date": "2026-12-05",
+  "host": "rtx5090-win-a",
+  "method": "fleet custody (use, then return after restoration) around the window; lead census over SSH before and after WSL shutdown, between chains and before restoration; the README restoration procedure after the window (restore-a, a newly provisioned WSL integration, fleet return, restore-b, production health)",
+  "notes": [
+    "The 262K version A/B missed 5 of 88 checks: the single-request largest output gap (12.9-13.2 ms -> 16.3-19.8 ms in two of three pairs) and one 32K repeat's first token; throughput, typical time to first token, time per token and cold prompt reading level. Owner decision 2026-12-05: \"Override the 5/88 miss: v0.2.27 262K becomes current; v0.2.23 262K becomes the rollback; the v0.2.23 131K stays the qualified alternate\".",
+    "Owner decision 2026-12-05: \"Qwen4 current on all three hosts. Build and qualify a Qwen4 Studio route now and point omp-pro at it. The Qwen3.8 v0.2.27 lanes become qualified alternates, with v0.2.23 as their rollbacks.\"",
+    "The first start refused the GPU: with nobody signed in, the Windows logon screen's two graphics clients were listed on the headless card; the fixed tooling resumed in the same custody.",
+    "The 131K Coder lane was not requalified (lead decision); its v0.2.23 profile stays the qualified alternate.",
+    "No session existed before or after the window.",
+    "Production NInfer was down 03:32:29Z-05:58:58Z."
+  ],
+  "schema_version": 1,
+  "strata_runtime_after": "every v0.2.27 and v0.2.23 root stopped; production NInfer serving",
+  "tenant": "production NInfer through the fleet controller; no session before or after the window",
+  "windows": [
+    {
+      "after_utc": "2026-12-05T05:58:58Z",
+      "before_utc": "2026-12-05T03:31:40Z",
+      "work": "custody and WSL shutdown, 262K install, version A/B against v0.2.23 (miss), two 262K requalify chains and three G18/G18L reruns, Qwen4 Ultra measurement, requalify chain and G14/G14q/G20 rerun, restoration to production health 200"
+    }
+  ]
+}

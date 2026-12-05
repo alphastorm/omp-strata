@@ -1,0 +1,84 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g18l-20261205T044022Z-2dd824.json",
+      "scrubbed": true,
+      "sha256": "19e6240551976edbc7abc8d55f90e6c90565d53600ff4fb41da7ec1d31528916"
+    },
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g18-20261205T044003Z-e65edf.json",
+      "scrubbed": true,
+      "sha256": "e2e0348ffa72d381eb9098c4d2daf27db46334fd0bfd42b72cc79eacc1839b66"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Reduced-threshold actual compaction plus realistic long-session compaction when long-session claims are enabled; facts/tools/routing valid.",
+  "gate_id": "G18",
+  "gate_key": "compaction",
+  "gate_title": "OMP compaction continuation",
+  "identity_fingerprint": "54c70bb04f8d047767c604ac2dfc6aeec37578d74be2069d3abd85cd409963bf",
+  "implementation_commit": "8c684db001ab8650683330c6423e334894658b77",
+  "limitations": [
+    "Reported compaction tokens and engine-tokenized prompt counts use different boundaries."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "external_verifier",
+      "name": "production_compactions",
+      "unit": "count",
+      "value": 1
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "server_reported",
+      "name": "production_compaction_tokens_before",
+      "unit": "tokens",
+      "value": 224131
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "external_verifier",
+      "name": "reduced_compactions",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "unavailable",
+      "name": "reduced_compaction_tokens_before",
+      "unit": "tokens",
+      "value": null
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "server_reported",
+      "name": "production_compaction_tokens_after",
+      "unit": "tokens",
+      "value": 22891
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "server_reported",
+      "name": "peak_engine_prompt_tokens",
+      "unit": "tokens",
+      "value": 224109
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "long_session_wall",
+      "unit": "s",
+      "value": 130.3
+    }
+  ],
+  "observed": "Production compaction: count: 1; tokens before: [224131]; tokens after: [22891]; final verification: {\"calc_fixed\": true, \"exit\": 0, \"fact_retained\": true, \"wall_ms\": 5747.5}; missing tool results: 0; providers: [\"strata-local\"]. Reduced compaction: count: 0; tokens before: []; tokens after: unavailable; final verification: {\"calc_fixed\": true, \"exit\": 0, \"fact_retained\": true, \"wall_ms\": 3423.7}; missing tool results: 0; providers: [\"strata-local\"]. Production workload: configuration: \"production (no overrides)\"; document turns: 32; engine prompt peak: 224109. Reduced configuration: threshold: 13000; keep recent: 2000. Runner: g18l rc=0, pass_observed=True, g18 rc=0, pass_observed=False.",
+  "profile_id": "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4",
+  "retry_history": [],
+  "run_id": "g18l-20261205T044022Z-2dd824",
+  "schema_version": 1,
+  "status": "fail",
+  "timestamp_utc": "2026-12-05T04:42:33Z"
+}

@@ -1,0 +1,94 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g21-20261205T045546Z-de3a3e.json",
+      "scrubbed": true,
+      "sha256": "4462a2de031e404b1a059daeab0be238cf6eadff36afdd1e2e4c3f114d1e062b"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Measured peak RAM/VRAM/disk, startup and failures; conservative reproducible fit.",
+  "gate_id": "G21",
+  "gate_key": "resources",
+  "gate_title": "Resource and stability record",
+  "identity_fingerprint": "54c70bb04f8d047767c604ac2dfc6aeec37578d74be2069d3abd85cd409963bf",
+  "implementation_commit": "8c684db001ab8650683330c6423e334894658b77",
+  "limitations": [
+    "Lifetime process peaks describe the surviving tree; sampling can miss transient peaks.",
+    "Fault-probe disconnects and deliberate engine kills are retained, not an indefinite stability claim."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "resource_sampler",
+      "name": "engine_peak_working_set",
+      "unit": "bytes",
+      "value": 30980685824
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "resource_sampler",
+      "name": "engine_peak_private_commit",
+      "unit": "bytes",
+      "value": 63575494656
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "resource_sampler",
+      "name": "gpu_memory_used_peak",
+      "unit": "MiB",
+      "value": 30252
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "resource_sampler",
+      "name": "min_available_ram_serving",
+      "unit": "bytes",
+      "value": 5399609344
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "resource_sampler",
+      "name": "disk_root_total",
+      "unit": "bytes",
+      "value": 70751526929
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "unavailable",
+      "name": "completed_requests_logged",
+      "unit": "count",
+      "value": null
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "unavailable",
+      "name": "first_ready",
+      "unit": "s",
+      "value": null
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "current_ready",
+      "unit": "s",
+      "value": 15.7
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "unavailable",
+      "name": "expert_load_rate",
+      "unit": "GB/s",
+      "value": null
+    }
+  ],
+  "observed": "Resource and failure record: engine lifetime peaks: [{\"peak_private\": 815104, \"peak_working_set\": 4276224, \"private\": 786432, \"process\": \"python.exe\", \"working_set\": 4263936}, {\"peak_private\": 1511424, \"peak_working_set\": 7290880, \"private\": 1101824, \"process\": \"conhost.exe\", \"working_set\": 7270400}, {\"peak_private\": 63575494656, \"peak_working_set\": 30980685824, \"private\": 63575453696, \"process\": \"strata.exe\", \"working_set\": 30980665344}, {\"peak_private\": 203554816, \"peak_working_set\": 220352512, \"private\": 203390976, \"process\": \"python.exe\", \"working_set\": 214953984}, {\"peak_private\": 1142784, \"peak_working_set\": 7458816, \"private\": 1105920, \"process\": \"conhost.exe\", \"working_set\": 7442432}]; root disk bytes: 70751526929; current readiness seconds: 15.7; first startup: unavailable; engine failure counts: {\"crash_loop_stops\": 0, \"engine_error_lines\": 0, \"found_dead_and_restarted\": 4, \"requests_ended_disconnect\": 12, \"requests_ended_error\": 2, \"stopped_mid_request\": 2}; log scan: unavailable. Cross-gate samples: GPU peak MiB: 30252; minimum available RAM bytes: 5399609344. Runner: g21 rc=0, pass_observed=None.",
+  "profile_id": "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4",
+  "reason": "Measurement-only probe: pass requires recorded resource peaks, startup and engine-failure counts, not pass_observed.",
+  "retry_history": [],
+  "run_id": "g21-20261205T045546Z-de3a3e",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-05T04:55:50Z"
+}

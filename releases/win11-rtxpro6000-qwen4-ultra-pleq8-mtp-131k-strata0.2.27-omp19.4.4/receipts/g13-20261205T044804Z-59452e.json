@@ -1,0 +1,58 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g13-20261205T044804Z-59452e.json",
+      "scrubbed": true,
+      "sha256": "a580ffc33842fc1c119eb4ba2dfee3c15610f1615890ba081cd2d4943f2b5951"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Wrong/missing key refused on generation routes; dead endpoint fails; auxiliary routing and test egress controls evidenced.",
+  "gate_id": "G13",
+  "gate_key": "local_only",
+  "gate_title": "Authentication and no-cloud behavior",
+  "identity_fingerprint": "1e9a5972cccda68b77603c9e86523a196e20a1b4145292b5a1300985c5de7cfa",
+  "implementation_commit": "8c684db001ab8650683330c6423e334894658b77",
+  "limitations": [
+    "ETW is a bounded observation, not a firewall or OS sandbox; loopback discovery is not external egress.",
+    "Display-attached GPU; 2 graphics clients recorded by G10."
+  ],
+  "metrics": [
+    {
+      "boundary": "ETW kernel-network bounded probe",
+      "method": "external_verifier",
+      "name": "non_loopback_events",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "boundary": "ETW kernel-network bounded probe",
+      "method": "external_verifier",
+      "name": "etw_events_attributed",
+      "unit": "count",
+      "value": 4228
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "dead_endpoint_failure_wall",
+      "unit": "ms",
+      "value": 32081.0
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "wrong_key_failure_wall",
+      "unit": "ms",
+      "value": 508.5
+    }
+  ],
+  "observed": "Authentication and routing: protected routes enforced: true; correct key accepted: true; absent opt-in routes: {\"/api-monitor\": 404, \"/api/expert-heat\": 404, \"/api/requests\": 404, \"/models/no-such-model\": 404, \"/tool-media/\": 404, \"/v1/images/files/\": 404, \"/v1/models/no-such-model\": 404, \"POST /v1/images/generations\": 404}; CORS preflight: {\"allow_origin\": null, \"status\": 204}; launcher refusals: {\"blank\": \"refused_before_launch\", \"empty\": \"refused_before_launch\", \"missing\": \"refused_before_launch\"}; wrong-key client: {\"engine_requests\": 0, \"exit\": 1, \"wall_ms\": 508.5}; dead-endpoint client: {\"exit\": 1, \"timed_out\": false, \"wall_ms\": 32081.0}; ETW probe: {\"compactions_observed\": 1, \"conclusive\": true, \"daemon_socket_in_root\": null, \"events_attributed\": 4228, \"events_total\": 4383, \"exits\": [0, 0], \"loopback_dport_events\": {\"11434\": 1, \"1234\": 3, \"18090\": 2109, \"58176\": 138, \"58177\": 77, \"58187\": 1834, \"58188\": 60, \"8080\": 2, \"9\": 2, \"9931\": 2}, \"method\": \"etw-kernel-network\", \"non_loopback_endpoints\": 0, \"non_loopback_events\": 0, \"omp_daemon_survivors\": 0, \"provider_slot_daemon\": {\"exit_after_s\": 2.906, \"observed\": true}, \"provider_slot_network_events\": 0, \"started\": true}; route census: {\"apis\": [\"openai-completions\"], \"models\": [\"qwen4-35b-a3b-ultra\"], \"providers\": [\"strata-local\"], \"sessions\": 6}; settings unchanged: true. Runner: g13 rc=0, pass_observed=True.",
+  "profile_id": "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
+  "retry_history": [],
+  "run_id": "g13-20261205T044804Z-59452e",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-05T04:49:07Z"
+}

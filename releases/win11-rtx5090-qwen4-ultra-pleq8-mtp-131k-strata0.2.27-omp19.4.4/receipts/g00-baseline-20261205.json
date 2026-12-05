@@ -1,0 +1,28 @@
+{
+  "evidence": [
+    {
+      "kind": "config_audit",
+      "path_or_ref": "docs/BASELINE.md",
+      "scrubbed": true,
+      "sha256": null
+    }
+  ],
+  "execution_boundary": "source",
+  "expected": "Actual branch/state/instructions and source decisions recorded; existing work preserved.",
+  "gate_id": "G00",
+  "gate_key": "baseline",
+  "gate_title": "Repository and source audit",
+  "identity_fingerprint": "3811d43b0ca9f996f5b6889107d412e45ce784cff7f87dbf164360df510af078",
+  "implementation_commit": "d845a9a5f6f6718dca9766be81ab4e72cab7f667",
+  "limitations": [
+    "Source audit, not a claim that the stock tuple is qualified."
+  ],
+  "metrics": [],
+  "observed": "Source/configuration audit at integration commit d845a9a5f6f6718dca9766be81ab4e72cab7f667: stock Strata v0.2.27 annotated tag 34cc0545e31fbb88199d5c4df54ca1b42ac39350 resolves to 117c554a849ee34b46be7055de552d32fb1aa2b1, published 2026-12-04T20:03:19Z; releases/campaigns/v0.2.27+omp19.4.4.json freezes its asset inventory. Windows CUDA 13 component strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda13.tar.gz is pinned at 590268886 bytes, SHA-256 11ed1b77d2142d684bb708d76c8168f39290473fb99845c8091d799025c708dd; engine 0.1.74 build 4b13772d7b0a+cuda13.0 and engine-component manifest SHA-256 1ab1d4cbf27461095b14be2b67c2f92e7f17ca3905c09524f70d04bba4fc19b4 bind the stock runtime members. Component-signature verification is not claimed. OMP is stock 19.4.4 at a9fcb2a51bc7fc9f35796d872ade47c9298e114e, with pinned release binaries. Setup/server/start and explicit engine-env admissions must bind this exact stock source; no private config overrides or inherited source admissions qualify a new engine. The Control activity lease must stay inside the integration root via STRATA_RUNTIME_DIR and root-local LOCALAPPDATA. The pinned Python 3.13 lock is locks/strata-python-cp313-win_amd64-strata0.2.27.txt (SHA-256 18d23ab8ce4cfa72e07a39227260f443ce6b1dc13ea04502d121c3853b9e10d4); inherited STRATA_* variables are scrubbed. Stock Qwen4-35B-A3B uses the exact pinned weights, PLE-Q8, MTP and tokenizer inputs in the committed profile; supported start must prove the requested configuration. Model pins, setup/engine flags and floors are those of the exact committed profile profiles/win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json. First qualification: no predecessor profile, rollback, or paired speed bars. A lead decision and complete first-start measurement admit the main; the measurement is not a qualification receipt. Host-free dev-env evidence at d845a9a5f6f6718dca9766be81ab4e72cab7f667 passes 1559 tests, 8 skips, no failures/errors in 602.640 s, using the pinned stock frontend and OMP binary. This configuration audit and its suite do not qualify GPU behavior, authorize current/promotion, or inherit hardware receipts. Every lane needs its own real-host gates and restored-state evidence; reviewed source dispositions belong in docs/UPSTREAM.md and the pinned profiles.",
+  "profile_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4",
+  "retry_history": [],
+  "run_id": "g00-baseline-20261205",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-05T06:37:02Z"
+}

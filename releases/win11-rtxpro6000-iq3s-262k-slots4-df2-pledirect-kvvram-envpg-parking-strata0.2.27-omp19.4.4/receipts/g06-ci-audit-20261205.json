@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    {
+      "kind": "config_audit",
+      "path_or_ref": ".github/workflows/ci.yml",
+      "scrubbed": true,
+      "sha256": null
+    },
+    {
+      "kind": "config_audit",
+      "path_or_ref": ".github/workflows/pages.yml",
+      "scrubbed": true,
+      "sha256": null
+    }
+  ],
+  "execution_boundary": "host_free",
+  "expected": "Hosted least-privilege host-free CI; no untrusted PR access to GPU runners or secrets.",
+  "gate_id": "G06",
+  "gate_key": "ci_security",
+  "gate_title": "Public CI boundary",
+  "identity_fingerprint": "52d0b0b741aebbc082cda4e30b8c1439f4ac1b45baddb8ad7425c3b7e4c00d21",
+  "implementation_commit": "d845a9a5f6f6718dca9766be81ab4e72cab7f667",
+  "limitations": [
+    "Hosted Linux host-free suites do not qualify GPU behavior."
+  ],
+  "metrics": [],
+  "observed": "Hosted CI run 47488494369 on pull request 107, commit d845a9a5f6f6718dca9766be81ab4e72cab7f667, completed successfully including win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4. The host-free suite uses stock Strata v0.2.27 and pinned stock OMP 19.4.4 alongside current and rollback profiles. Hosted Linux runners have contents: read and no GPU runtime secrets; execution evidence is https://github.com/alphastorm/omp-strata/actions/runs/47488494369. Hosted CI does not qualify GPU behavior.",
+  "profile_id": "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4",
+  "retry_history": [],
+  "run_id": "g06-ci-audit-20261205",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-05T06:37:01Z"
+}

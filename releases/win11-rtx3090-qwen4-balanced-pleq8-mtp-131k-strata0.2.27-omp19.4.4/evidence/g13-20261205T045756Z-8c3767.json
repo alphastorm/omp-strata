@@ -1,0 +1,305 @@
+{
+  "absent_routes": {
+    "/api-monitor": 404,
+    "/api/expert-heat": 404,
+    "/api/requests": 404,
+    "/models/no-such-model": 404,
+    "/tool-media/": 404,
+    "/v1/images/files/": 404,
+    "/v1/models/no-such-model": 404,
+    "POST /v1/images/generations": 404
+  },
+  "auth_matrix": {
+    "GET /api/expert-heat": {
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /config": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /mcp": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /metrics": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /metrics/prometheus": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /models": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /models/{id}": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /props": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /settings": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /slots": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /status": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /tool-media/": {
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /v1/models": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /v1/models/{id}": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /v1/status": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "GET /v1/telemetry": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "POST /completion": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /config": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /load": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /settings": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /slots/": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /unload": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /v1/": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /v1/chat/completions": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "POST /v1/images/generations": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /v1/load": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /v1/messages": {
+      "correct": 200,
+      "none": 401,
+      "wrong": 401,
+      "wrong_x_api_key": 401
+    },
+    "POST /v1/messages/count_tokens": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /v1/responses": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /v1/responses/": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /v1/unload": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /v1/v1/messages": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /v1/v1/messages/count_tokens": {
+      "none": 401,
+      "wrong": 401
+    },
+    "POST /v1/vram": {
+      "none": 401,
+      "wrong": 401
+    }
+  },
+  "cors_preflight": {
+    "allow_origin": null,
+    "status": 204
+  },
+  "dead_endpoint_omp": {
+    "exit": 1,
+    "timed_out": false,
+    "wall_ms": 32471.5
+  },
+  "egress_probe": {
+    "compactions_observed": 1,
+    "conclusive": true,
+    "daemon_socket_in_root": null,
+    "events_attributed": 3611,
+    "events_total": 3878,
+    "exits": [
+      0,
+      0
+    ],
+    "loopback_dport_events": {
+      "11434": 1,
+      "1234": 3,
+      "18090": 2394,
+      "60165": 60,
+      "60166": 92,
+      "60168": 991,
+      "60169": 64,
+      "8080": 2,
+      "9": 2,
+      "9931": 2
+    },
+    "method": "etw-kernel-network",
+    "non_loopback_endpoints": 0,
+    "non_loopback_events": 0,
+    "omp_daemon_survivors": 0,
+    "provider_slot_daemon": {
+      "exit_after_s": 2.769,
+      "observed": true
+    },
+    "provider_slot_network_events": 0,
+    "started": true
+  },
+  "gate": "G13",
+  "launcher_refusals": {
+    "blank": "refused_before_launch",
+    "empty": "refused_before_launch",
+    "missing": "refused_before_launch"
+  },
+  "pass_observed": true,
+  "profile_fingerprint": "626fc5f7e94dd3bde3201bc9393d3e2316a75bdda2d42e37b9db41f8489c2a56",
+  "protected_routes_correct_key_ok": true,
+  "protected_routes_enforced": true,
+  "public_routes": {
+    "/": 200,
+    "/api/health": 200,
+    "/health": 200
+  },
+  "resource_samples": 44,
+  "resources": {
+    "gpu_used_mib": 22842,
+    "min_available_ram_bytes": 126133469184
+  },
+  "route_census": {
+    "apis": [
+      "openai-completions"
+    ],
+    "models": [
+      "qwen4-35b-a3b-balanced"
+    ],
+    "providers": [
+      "strata-local"
+    ],
+    "sessions": 6
+  },
+  "run_id": "g13-20261205T045756Z-8c3767",
+  "runtime_identity_sha256": "372a0b1ddeb4f3b29599b2ecbdd9600fcee6990c3a0ed8645a314ec55b98cb12",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 815104,
+      "peak_working_set": 4268032,
+      "private": 790528,
+      "process": "python.exe",
+      "working_set": 4255744
+    },
+    {
+      "peak_private": 1323008,
+      "peak_working_set": 6733824,
+      "private": 1060864,
+      "process": "conhost.exe",
+      "working_set": 6721536
+    },
+    {
+      "peak_private": 27122257920,
+      "peak_working_set": 2614116352,
+      "private": 27112964096,
+      "process": "strata-q4-lite.exe",
+      "working_set": 2182144000
+    },
+    {
+      "peak_private": 203911168,
+      "peak_working_set": 215818240,
+      "private": 203751424,
+      "process": "python.exe",
+      "working_set": 215724032
+    },
+    {
+      "peak_private": 1097728,
+      "peak_working_set": 6873088,
+      "private": 1069056,
+      "process": "conhost.exe",
+      "working_set": 6860800
+    }
+  ],
+  "settings_unchanged": true,
+  "utc": "2026-12-05T04:59:26Z",
+  "wall_s": 90.0,
+  "wrong_key_omp": {
+    "engine_requests": 0,
+    "exit": 1,
+    "wall_ms": 986.0
+  }
+}

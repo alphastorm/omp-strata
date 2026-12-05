@@ -4,12 +4,19 @@
       "execution_boundary": "real_host",
       "id": "G23",
       "key": "remote_route",
-      "note": "Draft route; G23 has not run. It needs an operator-approved window on the server host.",
+      "note": null,
       "pass_condition": "Every route member passes auth, tunnel failure, transcript resume and client/server restart checks; server qualification remains independent.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/538e9de5a8f94c1b8878c1396527bc97.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/538e9de5a8f94c1b8878c1396527bc97.json",
+          "sha256": "611e4a2084c546566c58f46bc57bc0c0fe72f3594dc242a8915ee003eacea223"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Authenticated remote OMP route"
     }
   ],

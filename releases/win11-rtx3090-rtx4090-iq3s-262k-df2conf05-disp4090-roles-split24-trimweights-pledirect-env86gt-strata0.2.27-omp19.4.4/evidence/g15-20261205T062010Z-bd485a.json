@@ -1,0 +1,139 @@
+{
+  "client_abort_control": {
+    "aborted_turn_stop": "Interrupted by user",
+    "recall_has_nonce": true,
+    "recall_stop": "stop",
+    "was_generating": true
+  },
+  "client_exit": 0,
+  "daemon_socket_in_root": null,
+  "gate": "G15",
+  "idle_kill": {
+    "engine_killed": true,
+    "engine_records": [
+      {
+        "decode_ms": 361.7,
+        "decode_tok_s": 99.5,
+        "duration_s": 7.0,
+        "finish": "stop",
+        "output_tokens": 36,
+        "prompt_ms": 6599.2,
+        "prompt_tokens": 8731,
+        "reused": 0
+      }
+    ],
+    "engine_restarted": true,
+    "recall_has_nonce": true,
+    "recall_stop": "stop",
+    "recall_wall_ms": 48441.0
+  },
+  "mid_generation_kill": {
+    "cut_turn_not_completed": true,
+    "cut_turn_stop": "the engine stopped unexpectedly (process exited; status unav",
+    "engine_killed": true,
+    "engine_records": [
+      {
+        "decode_ms": 4571.5,
+        "decode_tok_s": 139.3,
+        "duration_s": 11.5,
+        "finish": "stop",
+        "output_tokens": 637,
+        "prompt_ms": 6872.6,
+        "prompt_tokens": 8983,
+        "reused": 0
+      },
+      {
+        "decode_ms": 538.4,
+        "decode_tok_s": 146.7,
+        "duration_s": 0.8,
+        "finish": "stop",
+        "output_tokens": 79,
+        "prompt_ms": 229.7,
+        "prompt_tokens": 9673,
+        "reused": 9619
+      }
+    ],
+    "recall_has_nonce": true,
+    "recall_stop": "stop",
+    "recall_wall_ms": 49369.8,
+    "second_recall_has_nonce": true,
+    "second_recall_stop": "stop",
+    "was_generating": true
+  },
+  "omp_daemon_survivors": 0,
+  "pass_observed": true,
+  "profile_fingerprint": "fa5ec5475a2ac5659acfb14e6685812ab238b7974fde8829eda973d907be7dbc",
+  "provider_slot_daemon": {
+    "exit_after_s": 3.006,
+    "observed": true
+  },
+  "resource_samples": 60,
+  "resources": {
+    "complete": true,
+    "gpu_used_mib_sum_peak": 44747,
+    "gpus": [
+      {
+        "gpu_index": 1,
+        "pci_bus_id": "00000000:65:00.0",
+        "peak_gpu_used_mib": 22360,
+        "samples": 60,
+        "unavailable_samples": 0
+      },
+      {
+        "gpu_index": 0,
+        "pci_bus_id": "00000000:17:00.0",
+        "peak_gpu_used_mib": 22387,
+        "samples": 60,
+        "unavailable_samples": 0
+      }
+    ],
+    "min_available_ram_bytes": 67998945280,
+    "missing": []
+  },
+  "run_id": "g15-20261205T062010Z-bd485a",
+  "runtime_identity_sha256": "8964df7d11959d353971539810aa10f47f9da9902937cb3f2c5a2ed15a36496e",
+  "same_session": true,
+  "seed": {
+    "has_nonce": true,
+    "stop": "stop"
+  },
+  "server_tree_memory_end": [
+    {
+      "peak_private": 827392,
+      "peak_working_set": 4358144,
+      "private": 782336,
+      "process": "python.exe",
+      "working_set": 4337664
+    },
+    {
+      "peak_private": 1490944,
+      "peak_working_set": 6762496,
+      "private": 1073152,
+      "process": "conhost.exe",
+      "working_set": 6750208
+    },
+    {
+      "peak_private": 106796290048,
+      "peak_working_set": 59119280128,
+      "private": 106796244992,
+      "process": "strata.exe",
+      "working_set": 59119255552
+    },
+    {
+      "peak_private": 206151680,
+      "peak_working_set": 218046464,
+      "private": 203931648,
+      "process": "python.exe",
+      "working_set": 215928832
+    },
+    {
+      "peak_private": 1110016,
+      "peak_working_set": 6967296,
+      "private": 1069056,
+      "process": "conhost.exe",
+      "working_set": 6946816
+    }
+  ],
+  "utc": "2026-12-05T06:22:13Z",
+  "wall_s": 123.4
+}

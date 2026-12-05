@@ -1,0 +1,57 @@
+{
+  "evidence": [
+    {
+      "kind": "test_report",
+      "path_or_ref": "evidence/host-free-suite-20261205-d845a9a.txt",
+      "scrubbed": true,
+      "sha256": "a3b346ac8e03bb04f8c50718326c64a622fbd0467e368bf844386a9975dba380"
+    }
+  ],
+  "execution_boundary": "host_free",
+  "expected": "Idempotency, occupied port, stale PID, download/hash/space/config failures and safe cleanup.",
+  "gate_id": "G05",
+  "gate_key": "lifecycle_tests",
+  "gate_title": "Lifecycle ownership and edge cases",
+  "identity_fingerprint": "52d0b0b741aebbc082cda4e30b8c1439f4ac1b45baddb8ad7425c3b7e4c00d21",
+  "implementation_commit": "d845a9a5f6f6718dca9766be81ab4e72cab7f667",
+  "limitations": [
+    "Host-free macOS suite at d845a9a: 1559 tests in 598.642 s, OK with 8 skipped tests (the pinned Strata leaves a cut call's JSON unterminated; this proof needs the v0.2.13 pin selected by dev-env; this proof needs the v0.2.12 pin; dev-env checks out its selected profile's commit; this proof needs the v0.2.13 or v0.2.16 pin; exercises real procfs mappings; needs Linux /proc; needs Linux /proc; needs Linux /proc); pinned stock OMP 19.4.4 and Strata v0.2.27 frontend. Mocks do not qualify GPU behavior."
+  ],
+  "metrics": [
+    {
+      "boundary": "host_free macOS",
+      "method": "calculated",
+      "name": "tests_run",
+      "unit": "count",
+      "value": 1559
+    },
+    {
+      "boundary": "host_free macOS",
+      "method": "calculated",
+      "name": "skipped_tests",
+      "unit": "count",
+      "value": 8
+    },
+    {
+      "boundary": "host_free macOS",
+      "method": "calculated",
+      "name": "expected_failures",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "boundary": "host_free macOS",
+      "method": "monotonic_wall_clock",
+      "name": "suite_wall",
+      "unit": "s",
+      "value": 598.642
+    }
+  ],
+  "observed": "Host-free lifecycle tests pass for lock exclusion, stale identity ownership, idempotent stop, owned process trees, occupied ports, private non-replacing keys, download hash/size/HTTP refusal, pre-download disk headroom and status distinctions; inherited Strata tuning variables cannot reach the server; the generated-config check accepts only reviewed keys, \"parallel\" only as the profile's batch slots and stock recommendations only at their pinned values (added with stock write_config); the planner refuses a slot count stock warns about and a changed slot or recommendation body; a hotfix release accepts only its base engine build, and the route census follows handler delegation and finds every route G13 protects.",
+  "profile_id": "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4",
+  "retry_history": [],
+  "run_id": "g05-suite-20261205-d845a9a",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-05T06:37:01Z"
+}

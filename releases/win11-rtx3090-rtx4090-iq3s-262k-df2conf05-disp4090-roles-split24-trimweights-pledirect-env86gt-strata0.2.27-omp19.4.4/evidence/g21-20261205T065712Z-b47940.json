@@ -1,0 +1,284 @@
+{
+  "conversation_cache": {
+    "mib": 25344,
+    "source": "auto"
+  },
+  "current_ready_s": 40.7,
+  "disk_bytes": {
+    "appdata": 239,
+    "data": 9338469027,
+    "downloads": 2470253242,
+    "eval": 26626729,
+    "localappdata": 1398,
+    "logs": 185736,
+    "models": 83617663154,
+    "omp": 181020837,
+    "runtime": 1630581079,
+    "state": 25105,
+    "tooling": 53487012,
+    "work": 148867673
+  },
+  "disk_total_bytes": 97467181231,
+  "engine_events": {
+    "crash_loop_stops": 0,
+    "engine_error_lines": 0,
+    "found_dead_and_restarted": 2,
+    "requests_ended_disconnect": 5,
+    "requests_ended_error": 1,
+    "stopped_mid_request": 1
+  },
+  "gate": "G21",
+  "gate_results": [
+    {
+      "error": false,
+      "gate": "G10",
+      "min_available_ram_bytes": 69625946112,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G12",
+      "min_available_ram_bytes": 66992840704,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G13",
+      "min_available_ram_bytes": 66217213952,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G14",
+      "min_available_ram_bytes": 66520604672,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G14Q",
+      "min_available_ram_bytes": 68389765120,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G15",
+      "min_available_ram_bytes": 67998945280,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G16",
+      "min_available_ram_bytes": 68857761792,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G17",
+      "min_available_ram_bytes": 65335263232,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G18",
+      "min_available_ram_bytes": 61131018240,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G18L",
+      "min_available_ram_bytes": 54241214464,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G19",
+      "min_available_ram_bytes": 54794252288,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": "G20",
+      "min_available_ram_bytes": 65956610048,
+      "pass_observed": true,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": null,
+      "min_available_ram_bytes": null,
+      "pass_observed": null,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": null,
+      "min_available_ram_bytes": null,
+      "pass_observed": null,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": null,
+      "min_available_ram_bytes": null,
+      "pass_observed": null,
+      "peak_gpu_used_mib": null
+    },
+    {
+      "error": false,
+      "gate": null,
+      "min_available_ram_bytes": null,
+      "pass_observed": null,
+      "peak_gpu_used_mib": null
+    }
+  ],
+  "gpu_qualification": {
+    "cards": [
+      {
+        "arch": "86",
+        "display_attached": false,
+        "gpu_index": 1,
+        "gpu_model": "NVIDIA GeForce RTX 3090",
+        "pci_bus_id": "00000000:65:00.0",
+        "peak_used_mib": 22360,
+        "samples": 584,
+        "unavailable_samples": 0
+      },
+      {
+        "arch": "89",
+        "display_attached": true,
+        "gpu_index": 0,
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:17:00.0",
+        "peak_used_mib": 22387,
+        "samples": 584,
+        "unavailable_samples": 0
+      }
+    ],
+    "complete": true,
+    "gate": "G21",
+    "gpu_used_mib_sum_peak": 44747,
+    "min_available_ram_mib": 51728.453125,
+    "missing": [],
+    "profile_fingerprint": "fa5ec5475a2ac5659acfb14e6685812ab238b7974fde8829eda973d907be7dbc",
+    "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4",
+    "record_type": "gpu_qualification",
+    "runtime_identity_sha256": "8964df7d11959d353971539810aa10f47f9da9902937cb3f2c5a2ed15a36496e",
+    "schema_version": 1,
+    "stage_order": null
+  },
+  "pass_observed": null,
+  "profile_fingerprint": "fa5ec5475a2ac5659acfb14e6685812ab238b7974fde8829eda973d907be7dbc",
+  "resource_samples": 2,
+  "resources": {
+    "complete": true,
+    "gpu_used_mib_sum_peak": 44717,
+    "gpus": [
+      {
+        "gpu_index": 1,
+        "pci_bus_id": "00000000:65:00.0",
+        "peak_gpu_used_mib": 22350,
+        "samples": 2,
+        "unavailable_samples": 0
+      },
+      {
+        "gpu_index": 0,
+        "pci_bus_id": "00000000:17:00.0",
+        "peak_gpu_used_mib": 22367,
+        "samples": 2,
+        "unavailable_samples": 0
+      }
+    ],
+    "min_available_ram_bytes": 67925811200,
+    "missing": []
+  },
+  "run_id": "g21-20261205T065712Z-b47940",
+  "runtime_identity_sha256": "8964df7d11959d353971539810aa10f47f9da9902937cb3f2c5a2ed15a36496e",
+  "server_logs": 10,
+  "server_tree_memory": [
+    {
+      "peak_private": 806912,
+      "peak_working_set": 4268032,
+      "private": 782336,
+      "process": "python.exe",
+      "working_set": 4255744
+    },
+    {
+      "peak_private": 1495040,
+      "peak_working_set": 6762496,
+      "private": 1077248,
+      "process": "conhost.exe",
+      "working_set": 6750208
+    },
+    {
+      "peak_private": 108297416704,
+      "peak_working_set": 60649328640,
+      "private": 108179513344,
+      "process": "strata.exe",
+      "working_set": 60531654656
+    },
+    {
+      "peak_private": 203010048,
+      "peak_working_set": 214401024,
+      "private": 202727424,
+      "process": "python.exe",
+      "working_set": 214233088
+    },
+    {
+      "peak_private": 1089536,
+      "peak_working_set": 6889472,
+      "private": 1060864,
+      "process": "conhost.exe",
+      "working_set": 6877184
+    }
+  ],
+  "server_tree_memory_end": [
+    {
+      "peak_private": 806912,
+      "peak_working_set": 4268032,
+      "private": 782336,
+      "process": "python.exe",
+      "working_set": 4255744
+    },
+    {
+      "peak_private": 1495040,
+      "peak_working_set": 6762496,
+      "private": 1077248,
+      "process": "conhost.exe",
+      "working_set": 6750208
+    },
+    {
+      "peak_private": 108297416704,
+      "peak_working_set": 60649328640,
+      "private": 108179513344,
+      "process": "strata.exe",
+      "working_set": 60531654656
+    },
+    {
+      "peak_private": 203010048,
+      "peak_working_set": 214401024,
+      "private": 202727424,
+      "process": "python.exe",
+      "working_set": 214233088
+    },
+    {
+      "peak_private": 1089536,
+      "peak_working_set": 6889472,
+      "private": 1060864,
+      "process": "conhost.exe",
+      "working_set": 6877184
+    }
+  ],
+  "utc": "2026-12-05T06:57:15Z",
+  "wall_s": 3.1
+}

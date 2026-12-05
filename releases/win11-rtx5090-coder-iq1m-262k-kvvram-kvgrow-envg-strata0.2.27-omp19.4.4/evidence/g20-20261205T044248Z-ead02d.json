@@ -1,0 +1,120 @@
+{
+  "after_restart": "healthy",
+  "after_stop": "stopped",
+  "before": "healthy",
+  "daemon_socket_in_root": null,
+  "gate": "G20",
+  "gpu_after_stop": {
+    "compute_apps": 0,
+    "memory_used_mib": 25
+  },
+  "host_state_after": {
+    "scheduled_task_states": [
+      "OMP-ArmD-llama=Enabled",
+      "OMP-ContainerHostSupervisor=Disabled",
+      "OMP-LaneContainerSupervisor=Enabled",
+      "OMP-LfmEncoders=Disabled",
+      "OMP-Local5090Supervisor=Enabled",
+      "OMP-QwenVllmSupervisor=Disabled",
+      "OMP-ThermalSoftwareUpdate=Enabled"
+    ],
+    "stock_strata_appdata_absent": true,
+    "user_omp_baseline": {
+      "source": "requalify run start",
+      "utc": "2026-12-05T04:35:19Z"
+    },
+    "user_omp_dir_untouched_since_baseline": true
+  },
+  "host_state_before": {
+    "scheduled_task_states": [
+      "OMP-ArmD-llama=Enabled",
+      "OMP-ContainerHostSupervisor=Disabled",
+      "OMP-LaneContainerSupervisor=Enabled",
+      "OMP-LfmEncoders=Disabled",
+      "OMP-Local5090Supervisor=Enabled",
+      "OMP-QwenVllmSupervisor=Disabled",
+      "OMP-ThermalSoftwareUpdate=Enabled"
+    ],
+    "stock_strata_appdata_absent": true,
+    "user_omp_baseline": {
+      "source": "requalify run start",
+      "utc": "2026-12-05T04:35:19Z"
+    },
+    "user_omp_dir_untouched_since_baseline": true
+  },
+  "omp_daemon_survivors": 0,
+  "orphans_after_stop": [],
+  "pass_observed": true,
+  "port_released": true,
+  "profile_fingerprint": "54c70bb04f8d047767c604ac2dfc6aeec37578d74be2069d3abd85cd409963bf",
+  "provider_slot_daemon": {
+    "exit_after_s": 2.954,
+    "observed": true
+  },
+  "repeat_stop": "stopped",
+  "resource_samples": 19,
+  "resources": {
+    "gpu_used_mib": 30252,
+    "min_available_ram_bytes": 9595473920
+  },
+  "restart": {
+    "engine_found": true,
+    "ready_s": 16.1,
+    "wall_s": 19.3
+  },
+  "run_id": "g20-20261205T044248Z-ead02d",
+  "runtime_identity_sha256": "af8315eeb8843aec91eb763f2cb4c74d268ee4675c7a0bad9f2fe9cae4b50ff7",
+  "second_start_refused": "integration-owned processes already running (descendant[78332], engine, server, server_tree[0], server_tree[1], server_t",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 819200,
+      "peak_working_set": 4276224,
+      "private": 819200,
+      "process": "python.exe",
+      "working_set": 4276224
+    },
+    {
+      "peak_private": 1507328,
+      "peak_working_set": 7286784,
+      "private": 1142784,
+      "process": "conhost.exe",
+      "working_set": 7286784
+    },
+    {
+      "peak_private": 63135404032,
+      "peak_working_set": 29624090624,
+      "private": 63135383552,
+      "process": "strata.exe",
+      "working_set": 29624090624
+    },
+    {
+      "peak_private": 202461184,
+      "peak_working_set": 219451392,
+      "private": 202027008,
+      "process": "python.exe",
+      "working_set": 214065152
+    },
+    {
+      "peak_private": 1150976,
+      "peak_working_set": 7467008,
+      "private": 1150976,
+      "process": "conhost.exe",
+      "working_set": 7467008
+    }
+  ],
+  "smoke_after_restart": {
+    "exit": 0,
+    "has_nonce": true
+  },
+  "stopped": [
+    "server-descendant:conhost.exe",
+    "server-descendant:strata.exe",
+    "server-descendant:python.exe",
+    "server-descendant:conhost.exe",
+    "server:python.exe",
+    "wrapper-descendant:conhost.exe",
+    "wrapper:python.exe"
+  ],
+  "utc": "2026-12-05T04:43:26Z",
+  "wall_s": 38.8
+}
