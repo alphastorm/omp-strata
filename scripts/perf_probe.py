@@ -4,6 +4,8 @@
   python scripts/perf_probe.py --profile profiles/<id>.json --root <integration-root>
   python scripts/perf_probe.py --profile profiles/<id>.json --root <integration-root> \
       --depths 0,8K,32K,64K,100K --warm-depth 32K --max-tokens 512 --timeout 600
+  python scripts/perf_probe.py --profile profiles/<id>.json --root <integration-root> \
+      --capacity-ladder --warm-depth 32K --max-tokens 512 --timeout 3600
 
 K means 1024 tokens. Depth is the target total rendered input (0 means the minimal
 instruction). The authenticated count_tokens endpoint counts the same single-user,
@@ -12,6 +14,9 @@ minus output allowance minus Strata's 8-token slack. Actual usage is authoritati
 Each cold-prefix input starts with an independent nonce; the warm repeat deliberately
 reuses one exact input immediately. This is live prefix reuse, NOT process-cold or
 restart restoration. Even unique inputs share the unavoidable chat-template tokens.
+--capacity-ladder adds 200K/400K/800K where they fit and the loaded profile's full
+input budget. It measures capacity with the requested output reserve; it does not
+replace G17/G18L's OMP compaction and full-output-budget acceptance.
 
 TTFT is dispatch to first content OR reasoning delta, excluding comments/empty deltas.
 Client delta gaps are reported as inter-output-event p50/p95; they are NOT token
@@ -385,11 +390,22 @@ def depth_arg(text):
         raise argparse.ArgumentTypeError("depth must be 0..1048576 tokens, optionally suffixed K") from None
 
 
+def capacity_depths(window, max_tokens):
+    """Shared comparison depths plus this profile's actual near-capacity input."""
+    budget = window - max_tokens - 8
+    if budget <= 0:
+        raise ProtocolError("output allowance exceeds context window")
+    return sorted({0, *(k * 1024 for k in (8, 32, 64, 100, 200, 400, 800) if k * 1024 < budget), budget})
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--profile", required=True, type=Path)
     parser.add_argument("--root", required=True, type=Path)
-    parser.add_argument("--depths", default="0,8K,32K,64K,100K")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--depths", default="0,8K,32K,64K,100K")
+    selection.add_argument("--capacity-ladder", action="store_true",
+                           help="shared depths and near-capacity input from the loaded profile")
     parser.add_argument("--warm-depth", type=depth_arg, default=32768)
     parser.add_argument("--max-tokens", type=int, default=512)
     parser.add_argument("--timeout", type=float, default=600)
@@ -408,6 +424,12 @@ def main(argv=None):
         layout = Layout(args.root.resolve(), profile)
         if args.max_tokens + 8 >= profile.data["strata"]["setup_args"]["context"]:
             raise ProtocolError("output allowance exceeds context window")
+        window = profile.data["strata"]["setup_args"]["context"]
+        if args.capacity_ladder:
+            depths = capacity_depths(window, args.max_tokens)
+        record["depth_plan"] = {"kind": "capacity_ladder" if args.capacity_ladder else "explicit_depths",
+                                "depths": depths, "warm_depth": args.warm_depth,
+                                "input_budget": window - args.max_tokens - 8}
         record.update(run(layout, depths, args.warm_depth, args.max_tokens, args.timeout), status="complete")
         rc = 0
     except TimeoutError:

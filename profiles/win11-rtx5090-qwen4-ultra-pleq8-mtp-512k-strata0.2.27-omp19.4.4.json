@@ -1,0 +1,185 @@
+{
+  "capabilities": {
+    "durable_engine_state": false,
+    "live_prefix_reuse": true,
+    "long_sessions": true,
+    "multi_tenant": false,
+    "remote_client": false,
+    "text": true,
+    "transcript_replay_after_restart": true,
+    "typed_tools": true,
+    "vision": false
+  },
+  "description": "Stock Qwen4-35B-A3B Ultra on NVIDIA GeForce RTX 5090, native Windows, one text sequence, PLE Q8_0, int8 KV and stock MTP Auto. 524,288-token context capacity candidate; stock elastic expert placement must be measured at depth. No inherited hardware qualification.",
+  "host": {
+    "display_attached": false,
+    "gpu_index": 0,
+    "gpu_model": "NVIDIA GeForce RTX 5090",
+    "min_available_ram_gib_at_start": 34,
+    "min_driver_major": 580,
+    "min_free_disk_gib": 90,
+    "min_gpu_vram_mib": 32000,
+    "min_total_ram_gib": 45,
+    "os": "windows",
+    "route": "native-windows"
+  },
+  "model": {
+    "files": [
+      {
+        "bytes": 28078309376,
+        "path": "Qwen4-35B-A3B-Ultra.strata",
+        "sha256": "63c6473c4e561457590e9b209ad6b0366011a60fdec12f6d74781e2bb2205438",
+        "sha256_source": "Stock v0.2.27 qwen4_family pin and pinned Hugging Face SHA256SUMS"
+      },
+      {
+        "bytes": 21760423792,
+        "path": "Qwen4-35B-A3B-PLE-Q8_0.gguf",
+        "sha256": "d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56",
+        "sha256_source": "Stock v0.2.27 qwen4_family pin and pinned Hugging Face SHA256SUMS"
+      },
+      {
+        "bytes": 375226368,
+        "path": "Qwen4-35B-A3B-MTP.strata",
+        "sha256": "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2",
+        "sha256_source": "Stock v0.2.27 qwen4_family pin and pinned Hugging Face SHA256SUMS"
+      },
+      {
+        "bytes": 13305274,
+        "path": "tokenizer/tokenizer.json",
+        "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+        "sha256_source": "Stock v0.2.27 qwen4_family pin and pinned Hugging Face SHA256SUMS"
+      },
+      {
+        "bytes": 8645,
+        "path": "tokenizer/tokenizer_config.json",
+        "sha256": "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9",
+        "sha256_source": "Stock v0.2.27 qwen4_family pin and pinned Hugging Face SHA256SUMS"
+      },
+      {
+        "bytes": 11897,
+        "path": "tokenizer/chat_template.jinja",
+        "sha256": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0",
+        "sha256_source": "Stock v0.2.27 qwen4_family pin and pinned Hugging Face SHA256SUMS"
+      },
+      {
+        "bytes": 201,
+        "path": "tokenizer/generation_config.json",
+        "sha256": "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc",
+        "sha256_source": "Stock v0.2.27 qwen4_family pin and pinned Hugging Face SHA256SUMS"
+      }
+    ],
+    "license": "Qwen base model terms (Qwen/Qwen4-35B-A3B)",
+    "quantization": "Ultra",
+    "repository": "strata-engine/Qwen4-35B-A3B-Strata",
+    "revision": "e41f3637798568c4e0f7844bf14c217bbbe0f69e",
+    "variant": "qwen4-35b-a3b"
+  },
+  "omp": {
+    "artifacts": {
+      "darwin-arm64": {
+        "bytes": 292505904,
+        "file": "omp-darwin-arm64",
+        "sha256": "6a1e00c7cfc55019e4dd064ce34e13743f3425d16dba672d035441e683571e5b",
+        "sha256_source": "GitHub release asset digest for can1357/oh-my-pi v19.4.4",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-darwin-arm64"
+      },
+      "linux-x64": {
+        "bytes": 316377264,
+        "file": "omp-linux-x64",
+        "sha256": "4dd0a99606debdb0cc3bf374583ef687216cf977837d06c6d3cc998ce550f9f6",
+        "sha256_source": "GitHub release asset digest for can1357/oh-my-pi v19.4.4",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-linux-x64"
+      },
+      "windows-x64": {
+        "bytes": 321485568,
+        "file": "omp-windows-x64.exe",
+        "sha256": "1d45dcd283fb75bff3582f1d7b0bfc3a9ceaa8da67a8ca3c8999342e3a1dfd78",
+        "sha256_source": "GitHub release asset digest for can1357/oh-my-pi v19.4.4",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-windows-x64.exe"
+      }
+    },
+    "context_window": 524288,
+    "max_tokens": 32768,
+    "profile_name": "omp-strata",
+    "provider_id": "strata-local",
+    "repository": "can1357/oh-my-pi",
+    "source_commit": "a9fcb2a51bc7fc9f35796d872ade47c9298e114e",
+    "tag": "v19.4.4",
+    "version": "19.4.4"
+  },
+  "profile_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-512k-strata0.2.27-omp19.4.4",
+  "schema_version": 1,
+  "server": {
+    "api_key_env": "STRATA_API_KEY",
+    "listen_host": "127.0.0.1",
+    "port": 18090,
+    "ready_timeout_s": 900,
+    "shared_settings": "empty",
+    "stop_timeout_s": 60
+  },
+  "status": "draft",
+  "strata": {
+    "artifacts": {
+      "engine_archive": {
+        "bytes": 590268886,
+        "file": "strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda13.tar.gz",
+        "sha256": "11ed1b77d2142d684bb708d76c8168f39290473fb99845c8091d799025c708dd",
+        "sha256_source": "Strata v0.2.26 release SHA256SUMS",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.26/strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda13.tar.gz"
+      },
+      "feed": {
+        "bytes": 58080,
+        "file": "strata-feed.json",
+        "sha256": "6e3e21da0cbf69b7087ecf35910ca8aad78819c7306054e213eb06167751427d",
+        "sha256_source": "Strata v0.2.27 release SHA256SUMS",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.27/strata-feed.json"
+      },
+      "feed_sig": {
+        "bytes": 151,
+        "file": "strata-feed.json.sig",
+        "sha256": "aba670c7f7a6f48994c3fab8c1a03eb4b930ea407dbc3697d83e51c97f09f2a7",
+        "sha256_source": "Strata v0.2.27 release SHA256SUMS",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.27/strata-feed.json.sig"
+      }
+    },
+    "commit": "117c554a849ee34b46be7055de552d32fb1aa2b1",
+    "engine_component": {
+      "backend": "cuda",
+      "build_commit": "4b13772d7b0a",
+      "build_id": "4b13772d7b0a+cuda13.0",
+      "build_source": "packaging/build_cuda_windows.py",
+      "format": "tar.gz",
+      "manifest_sha256": "1ab1d4cbf27461095b14be2b67c2f92e7f17ca3905c09524f70d04bba4fc19b4",
+      "platform": "windows-x86_64",
+      "variant": "cuda13"
+    },
+    "engine_version": "0.1.74",
+    "expected_engine_flags": [
+      "--max-ctx",
+      "524288",
+      "--kv",
+      "int8"
+    ],
+    "model_name": "qwen4-35b-a3b-ultra",
+    "python_lock": {
+      "path": "locks/strata-python-cp313-win_amd64-strata0.2.27.txt",
+      "python": "3.13",
+      "sha256": "18d23ab8ce4cfa72e07a39227260f443ce6b1dc13ea04502d121c3853b9e10d4"
+    },
+    "repository": "https://github.com/Niko1221/Strata.git",
+    "setup_args": {
+      "context": 524288,
+      "effort": "high",
+      "family": "qwen4-35b-a3b",
+      "gpu": 0,
+      "kv": "int8",
+      "loop": "off",
+      "model": "Ultra",
+      "mtp": "auto",
+      "ple": "q8",
+      "vision": "no"
+    },
+    "tag": "v0.2.27",
+    "undeclared_tool_calls": "call"
+  }
+}

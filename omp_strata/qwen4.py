@@ -16,6 +16,9 @@ REPO = "strata-engine/Qwen4-35B-A3B-Strata"
 REVISION = "e41f3637798568c4e0f7844bf14c217bbbe0f69e"
 LICENSE = "Qwen base model terms (Qwen/Qwen4-35B-A3B)"
 CONTEXT = 131072
+# The released .strata engine admits 512K. 1M and batching require an independently
+# admitted engine >= 0.1.75; a newer control-app tag alone does not unlock them.
+CONTEXTS = (CONTEXT, 262144, 524288)
 EFFORT = {"off": "off", "low": "low", "medium": "high", "high": "high"}
 CARDS = {
     "NVIDIA GeForce RTX 5090": ("Ultra", 0, False),
@@ -78,13 +81,13 @@ def artifacts():
     return result
 
 
-def setup_args(build, gpu):
-    return {"family": FAMILY, "model": build, "context": CONTEXT, "kv": "int8", "vision": "no",
+def setup_args(build, gpu, context=CONTEXT):
+    return {"family": FAMILY, "model": build, "context": context, "kv": "int8", "vision": "no",
             "ple": "q8", "mtp": "auto", "loop": "off", "effort": "high", "gpu": gpu}
 
 
-def stock_flags():
-    return ["--max-ctx", str(CONTEXT), "--kv", "int8"]
+def stock_flags(context=CONTEXT):
+    return ["--max-ctx", str(context), "--kv", "int8"]
 
 
 def validate(data):
@@ -99,11 +102,15 @@ def validate(data):
     problems = []
     if host["gpu_index"] != gpu or host.get("display_attached", False) is not display:
         problems.append("host: Qwen4 selected card index or display attachment differs from the reviewed lane")
-    if setup != setup_args(build, gpu) or type(setup.get("gpu")) is not int or type(setup.get("context")) is not int:
+    context = setup.get("context")
+    if type(context) is not int or context not in CONTEXTS:
+        problems.append("strata.setup_args.context: Qwen4 engine 0.1.74 admits 131072, 262144 or 524288; "
+                        "1M requires a separately admitted released engine >= 0.1.75")
+    if setup != setup_args(build, gpu, context) or type(setup.get("gpu")) is not int:
         problems.append("strata.setup_args: not the reviewed .strata build, GPU, context, PLE, KV, MTP, Loop and effort")
     expected = {"tag": TAG, "commit": COMMIT, "repository": "https://github.com/Niko1221/Strata.git",
                 "engine_version": ENGINE_VERSION, "engine_component": COMPONENT, "artifacts": artifacts(),
-                "model_name": model_name(build), "undeclared_tool_calls": "call", "expected_engine_flags": stock_flags()}
+                "model_name": model_name(build), "undeclared_tool_calls": "call", "expected_engine_flags": stock_flags(context)}
     if set(strata) != expected.keys() | {"python_lock", "setup_args"}:
         problems.append("strata: unreviewed Qwen4 keys (no Flash-Next or hand-set engine options)")
     for key, want in expected.items():
@@ -119,7 +126,7 @@ def validate(data):
 def setup_argv(layout):
     s = layout.profile.data["strata"]["setup_args"]
     srv = layout.profile.data["server"]
-    return [str(layout.venv_python), "setup.py", *(word for k in setup_args(s["model"], s["gpu"])
+    return [str(layout.venv_python), "setup.py", *(word for k in setup_args(s["model"], s["gpu"], s["context"])
                                                   for word in ("--" + k, str(s[k]))),
             "--data-dir", str(layout.data), "--gguf-dir", str(layout.models_dir), "--feed", str(layout.engine_dir),
             "--port", str(srv["port"]), "--host", srv["listen_host"], "--yes", "--no-start"]
@@ -160,8 +167,9 @@ def verify_inputs(layout, *, log):
 
 
 def config_args(layout):
-    build = layout.profile.data["strata"]["setup_args"]["model"]
-    return ["--model", str(layout.models_dir / model_file(build)), "--ple-gguf", str(layout.models_dir / PLE), *stock_flags()]
+    setup = layout.profile.data["strata"]["setup_args"]
+    return ["--model", str(layout.models_dir / model_file(setup["model"])), "--ple-gguf", str(layout.models_dir / PLE),
+            *stock_flags(setup["context"])]
 
 
 def verify_generated(layout, cfg):

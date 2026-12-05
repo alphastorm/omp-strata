@@ -146,6 +146,39 @@ class PerfProbeTests(unittest.TestCase):
             probe.Client("http://example.com:8000", "secret", "fixture", 1)
 
 
+class CapacityLadderTests(unittest.TestCase):
+    def test_ladder_reaches_each_profiles_budget_without_claiming_larger_context(self):
+        for context in (131072, 262144, 524288, 1048576):
+            for output in (512, 32768):
+                with self.subTest(context=context, output=output):
+                    depths = probe.capacity_depths(context, output)
+                    self.assertEqual(depths[:4], [0, 8192, 32768, 65536])
+                    self.assertEqual(depths[-1], context - output - 8)
+                    self.assertEqual(depths, sorted(set(depths)))
+                    self.assertTrue(all(d + output + 8 <= context for d in depths))
+                    self.assertEqual(819200 in depths, context == 1048576)
+        with self.assertRaises(probe.ProtocolError):
+            probe.capacity_depths(8192, 8192)
+
+    def test_cli_selects_loaded_profile_capacity_and_preserves_warm_and_queue_run(self):
+        from omp_strata.profile import load
+        from tests.unit.test_qwen4 import draft_path
+        profile = load(draft_path("rtxpro6000", "512k"))
+        with tempfile.TemporaryDirectory() as root, patch.object(probe, "run", return_value={}) as run, \
+                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(probe.main(["--profile", str(profile.path), "--root", root, "--capacity-ladder",
+                                         "--warm-depth", "32K", "--max-tokens", "512", "--timeout", "3600"]), 0)
+            _, depths, warm, output, timeout = run.call_args.args
+            self.assertEqual(depths, [0, 8192, 32768, 65536, 102400, 204800, 409600, 523768])
+            self.assertEqual((warm, output, timeout), (32768, 512, 3600))
+            record = json.loads(out.getvalue())
+            self.assertEqual(record["depth_plan"]["input_budget"], 523768)
+            self.assertEqual(record["depth_plan"]["kind"], "capacity_ladder")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+            probe.main(["--profile", str(profile.path), "--root", root, "--capacity-ladder", "--depths", "1M"])
+        self.assertEqual(exc.exception.code, 2)
+
+
 class RequalifyPerfTests(unittest.TestCase):
     def plan(self, *extra):
         output = io.StringIO()
