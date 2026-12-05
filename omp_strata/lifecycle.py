@@ -882,9 +882,11 @@ def card_observations(profile, *, owned_pids=None) -> list[dict]:
 # (terminal/serve/server.py:4006-4009,4037-4046; terminal/strata_control/gpu_roles.py:255-277).
 # The native child_env/engine_args boundary is exercised in test_stage_order_stock; this does not qualify auto K.
 # v0.2.23 / 0.1.70: the tag keeps those order rules and parsed startup messages; native observation is still required.
+# v0.2.27 / 0.1.73: the tag keeps them too; the RTX 3090 + RTX 4090 measurement start (2026-12-05) printed the same
+# stage-order line and kept the configured [1, 0] order with layers 0-23 / 24-47.
 STAGE_ORDER_REVIEWED_ENGINES = frozenset({"0.1.42", "0.1.43", "0.1.43.1", "0.1.44.1", "0.1.46", "0.1.48", "0.1.52",
                                         "0.1.54", "0.1.55", "0.1.56", "0.1.57", "0.1.58", "0.1.59", "0.1.62",
-                                        "0.1.69", "0.1.70"})
+                                        "0.1.69", "0.1.70", "0.1.73"})
 # v0.2.11's server prints through a bounded console queue (serve/nonblocking_out.py) that flushes a line's text and
 # its newline separately, so a capture taken at readiness may briefly end mid-line.
 CONSOLE_QUEUE_SINCE = (0, 1, 57)
