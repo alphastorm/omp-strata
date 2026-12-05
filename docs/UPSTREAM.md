@@ -1340,6 +1340,63 @@ The server's declared-tool handling fixes and required `tool_choice` repair need
 called `undeclared_tool_calls: call` unreachable because OMP declares its tools; launch-omp also runs mounted `xd://`
 devices it does not declare ([2026-11-12 finding](#stock-xd-devices-and-stratas-undeclared-call-policy)).
 
+## Stock Qwen4-35B-A3B family (Strata v0.2.27)
+
+These are **drafts**, not qualified lanes. Ultra on the RTX PRO 6000 and RTX 5090, and Balanced on the
+RTX 3090, use the `.strata` build, PLE Q8_0, int8 KV and 131,072 tokens. Stock MTP Auto is on; Loop
+and vision are off. One card and one live sequence only: no layer split, batch slots, conversation
+parking or durable engine state. An expert tier partly in pinned host RAM is allowed; an SSD tier is not.
+Expert placement and live prefix reuse are observations, not guarantees. The UD GGUF builds use a
+different executable and are not admitted here.
+
+**Source and inputs.** The [app tag](https://github.com/Niko1221/Strata/tree/v0.2.27) at `117c554a`
+and [model revision](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/e41f3637798568c4e0f7844bf14c217bbbe0f69e)
+are immutable pins. The model directory for both `fetch` and setup `--gguf-dir` is
+`<root>/models/qwen4-35b-a3b-<Build>/`: the build `.strata`, `Qwen4-35B-A3B-PLE-Q8_0.gguf` and
+`Qwen4-35B-A3B-MTP.strata` sit directly inside it. `tokenizer/` holds `tokenizer.json`,
+`tokenizer_config.json`, `chat_template.jinja` and `generation_config.json`. `fetch` reuses verified
+files already in these locations; `fetch --only engine,feed,model` covers the stock family inputs.
+Install hashes all seven model inputs before stock runs. In particular, stock looks up its optional MTP
+file by size, and can reuse a converted tokenizer before looking at its source files.
+
+**Installer review.** `QWEN4_SOURCE_REVIEWS` in `scripts/upstream_watch.py` pins complete ASTs in the
+v0.2.27 `terminal/` tree, checked at draft generation and install. The `setup.py` entry covers `main`,
+`install_qwen4`, engine selection, local file and tokenizer selection, and config writing. Explicit
+`--gguf-dir` means `own=True`: a missing model does not start a download. `qwen4_family.py` and
+`qwen4_fit.py` select the standalone CUDA program, the sidecars and accepted KV; the explicit build, PLE
+and KV are not requests for Auto selection. `tools/strata_tokenizer.py` converts the four verified
+sources. No `STRATA_QWEN4_SOURCE`, custom model, llama.cpp or Flash-Next draft pack is used.
+
+`strata_control/{engine_component,shape_engine,feed,updater}.py`: the app's signed local feed and
+detached signature are pinned beside its downloads. The v0.2.27 feed (sequence 145) selects
+`strata-q4-lite` 0.1.74 from the **v0.2.26** release, not a v0.2.27 engine asset. The verified tree goes
+in `<root>/localappdata/Strata/components/shapes/q4_lite/engine/0.1.74-windows-x86_64-cuda-cuda13/`.
+`setup.shape_engine_fetch` passes `--feed` to `shape_engine.ensure`; `feed.fetch` reads both local
+files. With 0.1.74 installed, `update_one` returns `current` before its download branch. If the pinned
+feed later expires, stock falls back to its installed engine, not a remote URL. The manifest's
+`strata.exe` is **not** the program for this build: the config references
+`component:strata-q4-lite/strata-q4-lite`. Binary identity is the archive SHA-256 `11ed1b77…`, not
+the version-free protocol label. Build `4b13772d7b0a`, v0.2.26 and v0.2.27 have identical
+`engine/src/q4lite` and `engine/include` trees. The other engine differences are unused pre-sm_70
+CUDA compile stubs and a CMake project version change, not source-to-binary attestation.
+
+**Start and wire review.** `serve/{server,qwen4_kind,qwen4_dialect,frontend}.py` and
+`strata_control/user_args.py`: `engine_args` returns through the standalone path before Flash-Next
+cache, pooling and drafting defaults. It appends `--mtp <sidecar> --spec 2` and, on WDDM, exactly
+`--vram-reserve 1536`. With no `--device` flag stock queries the **first** NVIDIA driver-model row,
+even when cfg `gpu` is 1. All three lanes expect WDDM (display attachment is not that query). GPU
+selection itself is separate: setup takes the nvidia-smi index and stock `child_env` sets
+`CUDA_DEVICE_ORDER=PCI_BUS_ID` and `CUDA_VISIBLE_DEVICES` to that singleton. On the two-card host
+only the RTX 3090 (index 1) should acquire the engine; confirm PCI ordering and ownership before qualification.
+
+Readiness requires the one pinned model key and the expected INFO-derived `/props` build label
+`Strata strata-q4-lite-serve-0`. Each owned start must show one exact program/argv, the selected model
+tier, the Q8_0 PLE table, MTP weights and an experts placement line. A dropped flag, missing drafter
+or ignored option is a refusal. Confirm the label and log spellings on the first real start. The
+performance probe reads `/metrics.engine.spec`; this program does **not** report draft acceptance.
+OMP's low/medium/high choices stay unchanged: stock maps medium to high, defaults to high and accepts
+off for a nonthinking probe. No xhigh OMP variant is claimed.
+
 ## DeepSeek V4.1-Flash comparison admission
 
 The [DeepSeek V4.1-Flash profile](../profiles/win11-rtxpro6000-dsv41-iq2xs-262k-experts6-strata0.2.11-omp18.16.0.json)

@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from omp_strata import dsv41, hostrun, lifecycle, transcript  # noqa: E402
+from omp_strata import dsv41, hostrun, lifecycle, qwen4, transcript  # noqa: E402
 from omp_strata.layout import Layout, default_root  # noqa: E402
 from omp_strata.profile import load  # noqa: E402
 
@@ -107,7 +107,8 @@ def one_run(layout: Layout, key: str, index: int, max_time_s: int, thinking: str
     (ws / "NONCE.txt").write_text(rotated + "\n", encoding="utf-8")
     t2 = hostrun.run_omp(layout, TURN2, cwd=ws, out_dir=ev, name="turn2", max_time_s=max_time_s,
                          continue_session=True, thinking=thinking, key=key)
-    after = hostrun.strata_metrics(layout, key).get("totals", {})
+    after_metrics = hostrun.strata_metrics(layout, key)
+    after = after_metrics.get("totals", {})
 
     session = session_for(layout, ws)
     summary = transcript.summarize(session) if session else {}
@@ -166,6 +167,11 @@ def one_run(layout: Layout, key: str, index: int, max_time_s: int, thinking: str
     result = {"run_id": run_id, "protocol_pass": protocol_ok, "task_pass": task_ok, "protocol": protocol,
               "task": task, "cache": cache,
               "timing_ms": {"turn1_wall": t1.wall_ms, "turn2_wall": t2.wall_ms}}
+    if qwen4.is_pinned(layout.profile.data):
+        result["reasoning_effort"] = {"omp_requested": thinking, "stock_template_level": qwen4.EFFORT.get(thinking),
+                                      "basis": "reviewed stock template mapping; no per-request effort in /metrics",
+                                      "wire_observed": False}
+        result["engine_spec"] = (after_metrics.get("engine") or {}).get("spec")
     if dsv41.is_pinned(layout.profile.data):
         result["reasoning_effort"] = {"omp_requested": thinking,
                                       "deepseek_template_value": dsv41.EFFORT_WIRE.get(thinking),
@@ -205,7 +211,7 @@ def main() -> int:
     layout = Layout(root=Path(a.root).resolve() if a.root else default_root().resolve(), profile=load(Path(a.profile)))
     if a.max_time is None:
         a.max_time = dsv41.INVOCATION_TIMEOUT_S if dsv41.is_pinned(layout.profile.data) else 900
-    if dsv41.is_pinned(layout.profile.data) and a.thinking is None:
+    if (dsv41.is_pinned(layout.profile.data) or qwen4.is_pinned(layout.profile.data)) and a.thinking is None:
         a.thinking = "high"
     key = lifecycle.ensure_healthy(layout)
     results = [one_run(layout, key, i + 1, a.max_time, a.thinking) for i in range(a.runs)]

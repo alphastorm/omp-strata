@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from . import dsv41
+from . import dsv41, qwen4
 from .common import IntegrityError, download_verified, verify_file
 from .layout import Layout, host_platform
 
@@ -42,6 +42,11 @@ def plan(layout: Layout, *, platform: str | None = None, only: set[str] | None =
         if plat == "windows-x64":
             items.append(Item("engine", eng["url"], layout.engine_archive, eng["bytes"], eng["sha256"],
                               eng["sha256_source"]))
+            if qwen4.is_pinned(p):
+                for key in ("feed", "feed_sig"):
+                    art = p["strata"]["artifacts"][key]
+                    items.append(Item("feed", art["url"], layout.engine_dir / art["file"], art["bytes"],
+                                      art["sha256"], art["sha256_source"]))
         ll = p["strata"]["artifacts"].get("llama_cpp_archive")
         if ll is not None:
             items.append(Item("llama", ll["url"], layout.llama_archive, ll["bytes"], ll["sha256"], ll["sha256_source"]))

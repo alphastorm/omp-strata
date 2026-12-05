@@ -364,7 +364,7 @@ class Startup(unittest.TestCase):
             def interval(_layout, _run, name, _base):
                 return ('{"mtp": false}' if name == "log" else "\n".join(START_LINES), {"offset": 17})
             with patch.object(lifecycle, "_startup_log_interval", side_effect=interval):
-                lifecycle._check_dsv41_start(layout)
+                lifecycle._check_family_start(layout)
             record = read_json(layout.run_record)
             self.assertEqual(record["dsv41_start"]["engine_log_interval"], {"offset": 17})
             self.assertNotIn("drafting", record)

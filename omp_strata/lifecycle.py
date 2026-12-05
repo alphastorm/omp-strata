@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Callable
 from xml.etree import ElementTree
 
-from . import dflash2, dsv41, fetch, nvfp4, procs
+from . import dflash2, dsv41, fetch, nvfp4, procs, qwen4
 from .common import (IntegrityError, atomic_write_bytes, atomic_write_json, canonical_json, flag_pairs, read_json,
                      release_version, sha256_bytes, sha256_file, utc_now, verified_ok)
 from .install import InstallError, SECRET_ENV_MARKERS, check_stock_layout, stock_state_env, verify_generated
@@ -1427,8 +1427,10 @@ def _unrecorded(layout: Layout, table: dict[int, procs.ProcInfo], known: dict) -
     (`runtime/strata`: the engine, the DSV41 engine, the llama.cpp tools, the venv interpreter). A process running
     from elsewhere is not counted; that is the declared residual."""
     pids = {proc.pid for proc in known.values()} | {os.getpid()}
+    shape_dir = qwen4.engine_dir(layout) if qwen4.is_pinned(layout.profile.data) else None
     return {f"unrecorded[{proc.pid}]": proc for proc in table.values()
-            if proc.pid not in pids and runs_from(proc.exe, layout.strata)}
+            if proc.pid not in pids and (runs_from(proc.exe, layout.strata)
+                                         or shape_dir is not None and runs_from(proc.exe, shape_dir))}
 
 
 
@@ -1687,7 +1689,7 @@ def runtime_checks(layout: Layout, key: str, *, deadline: float | None = None) -
     native = nvfp4.is_local(p["model"])
     expected_path = (dsv41.pack_dir(layout) if deepseek else nvfp4.engine_paths(layout)["--native"] if native
                      else layout.model_file(p["model"]["files"][0])).resolve()
-    if (native or deepseek) and (not isinstance(model_path, str) or not model_path.strip()):
+    if (native or deepseek or qwen4.is_pinned(p)) and (not isinstance(model_path, str) or not model_path.strip()):
         problems.append("/props model_path is missing or invalid")
     elif model_path and Path(model_path).resolve() != expected_path:
         problems.append("/props model_path is not the pinned DeepSeek pack" if deepseek else
@@ -1980,15 +1982,18 @@ def _dflash2_start(layout, server_text, engine_text):
     return observation
 
 
-def _check_dsv41_start(layout: Layout) -> None:
+def _check_family_start(layout: Layout) -> None:
+    standalone = qwen4.is_pinned(layout.profile.data)
     try:
         run = read_json(layout.run_record)
         server_text, server_interval = _startup_log_interval(layout, run, "log", layout.logs)
         engine_text, engine_interval = _startup_log_interval(layout, run, "engine_log", layout.root)
-        observation = dsv41.start_evidence(server_text, engine_text)
+        observation = (qwen4.start_evidence(layout, server_text, engine_text) if standalone
+                       else dsv41.start_evidence(server_text, engine_text))
     except (OSError, ValueError, KeyError) as exc:
-        raise LifecycleError(f"stock DeepSeek start: {exc}") from exc
-    run["dsv41_start"] = {**observation, "log_interval": server_interval, "engine_log_interval": engine_interval}
+        raise LifecycleError(f"stock {'Qwen4' if standalone else 'DeepSeek'} start: {exc}") from exc
+    run["qwen4_start" if standalone else "dsv41_start"] = {
+        **observation, "log_interval": server_interval, "engine_log_interval": engine_interval}
     atomic_write_json(layout.run_record, run)
 
 
@@ -2355,6 +2360,8 @@ def start(layout: Layout, *, tool_argv: list[str], log: Log, timeout: int | None
                 raise LifecycleError("; ".join(problems))
         else:
             gpu = gpu_facts(p["host"]["gpu_index"])
+            if qwen4.is_pinned(p) and gpu.get("name") != p["host"]["gpu_model"]:
+                raise LifecycleError("Qwen4 selected GPU ordinal is not the profile's GPU model")
             busy = gpu_busy(gpu, bool(p["host"].get("display_attached", False)))
             if busy:
                 raise LifecycleError(f"GPU {p['host']['gpu_index']} is in use ({busy}); its owner must release it first")
@@ -2477,6 +2484,9 @@ def _finish_start(layout: Layout, *, launch_id: str, key: str, t0: float,
             log("readiness failed: " + "; ".join(result.get("problems", ["server exited"])))
             raise LifecycleError("Strata did not become ready: " + "; ".join(result.get("problems", ["exited"])))
         engines = [e for e in tree if Path(e.exe).name.lower().startswith("strata")]
+        if qwen4.is_pinned(p) and ([Path(e.exe).resolve() for e in engines]
+                                   != [(qwen4.engine_dir(layout) / qwen4.PROGRAM).resolve()]):
+            raise LifecycleError("expected the single owned standalone Qwen4 component program")
         if experiment_token and len(engines) != 1:
             raise LifecycleError("owned candidate engine identity unavailable after readiness")
         engine = engines[0] if engines else None
@@ -2505,8 +2515,8 @@ def _finish_start(layout: Layout, *, launch_id: str, key: str, t0: float,
         if "batch_mtp" in p["strata"]:
             _check_batch_mtp(layout)
         if layout.profile.start_path_reviewed:
-            if dsv41.is_pinned(p):
-                _check_dsv41_start(layout)
+            if dsv41.is_pinned(p) or qwen4.is_pinned(p):
+                _check_family_start(layout)
             else:
                 _check_drafting(layout)
                 _check_start_fallbacks(layout)

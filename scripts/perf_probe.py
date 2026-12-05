@@ -46,7 +46,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from omp_strata import dsv41, lifecycle
+from omp_strata import dsv41, lifecycle, qwen4
 from omp_strata.common import atomic_write_json, utc_now
 from omp_strata.layout import Layout
 from omp_strata.profile import load
@@ -84,6 +84,7 @@ class Client:
             raise ProtocolError("only the profile's loopback HTTP server is permitted")
         self.host, self.port = url.hostname, url.port
         self.key, self.model, self.timeout = key, model, timeout
+        self.effort = "none"
 
     def request(self, path, body=None, stream=False):
         """A timer interrupts even trickling responses: timeout is total, not inactivity."""
@@ -232,7 +233,7 @@ class Client:
     def chat(self, text, max_tokens):
         return self.request("/v1/chat/completions", {"model": self.model, "stream": True,
                             "stream_options": {"include_usage": True}, "temperature": 0,
-                            "reasoning_effort": "none", "max_tokens": max_tokens,
+                            "reasoning_effort": self.effort, "max_tokens": max_tokens,
                             "messages": [{"role": "user", "content": text}]}, stream=True)
 
 
@@ -328,10 +329,21 @@ def queue_pair(client, first, second, max_tokens, *, mtp=True):
 
 def run(layout, depths, warm_depth, max_tokens, timeout):
     profile = layout.profile
-    mtp = not dsv41.is_pinned(profile.data)
+    standalone = qwen4.is_pinned(profile.data)
+    mtp_counters = not (standalone or dsv41.is_pinned(profile.data))
     window = profile.data["strata"]["setup_args"]["context"]
     budget = window - max_tokens - 8
     client = Client(lifecycle.base_url(layout), lifecycle.read_key(layout), profile.data["strata"]["model_name"], timeout)
+    family_evidence = {}
+    if standalone:
+        client.effort = "off"
+        spec = (client.request("/metrics").get("engine") or {}).get("spec")
+        if spec != "mtp":
+            raise ProtocolError("standalone Qwen4 engine did not report spec=mtp")
+        family_evidence = {"model_family": qwen4.FAMILY, "engine_spec": spec, "requested_effort": client.effort,
+                           "draft_acceptance_reported": False}
+    elif not mtp_counters:
+        family_evidence = {"model_family": dsv41.FAMILY}
     health = client.request("/health")
     if health.get("status") != "ok" or health.get("max_context") != window or health.get("model") != client.model or health.get("api_key") is not True or health.get("loaded") is False:
         raise ProtocolError("health does not match the authenticated loaded profile")
@@ -347,7 +359,7 @@ def run(layout, depths, warm_depth, max_tokens, timeout):
             if value(row, "prompt_tokens") != actual or actual > budget:
                 raise ProtocolError("count_tokens and completion usage disagree")
             row.update(scenario=label, requested_depth=depth, capped_target=target)
-            row["metrics"] += acceptance(before, client.request("/metrics"), 1, mtp=mtp)
+            row["metrics"] += acceptance(before, client.request("/metrics"), 1, mtp=mtp_counters)
             rows.append(row)
     slots = profile.data["strata"]["setup_args"].get("parallel") or 1
     if slots > 1:
@@ -357,10 +369,10 @@ def run(layout, depths, warm_depth, max_tokens, timeout):
     else:
         first, _, _ = prompt_for(client, 0, budget)
         second, _, _ = prompt_for(client, 0, budget)
-        queue = (queue_pair(client, first, second, max_tokens, mtp=False) if not mtp
+        queue = (queue_pair(client, first, second, max_tokens, mtp=False) if not mtp_counters
                  else queue_pair(client, first, second, max_tokens))
     return {"samples": rows, "queue": queue, "context_window": window, "max_tokens": max_tokens,
-            **({"model_family": dsv41.FAMILY} if not mtp else {})}
+            **family_evidence}
 
 
 def depth_arg(text):
@@ -407,11 +419,11 @@ def main(argv=None):
         rc = 1
     atomic_write_json(args.root.resolve() / "evidence" / record["run_id"] / "result.json", record)
     print(json.dumps(record, allow_nan=False))
-    deepseek = record.get("model_family") == dsv41.FAMILY
-    print("scenario       input   TTFT ms   prefill tok/s   decode tok/s" + ("" if deepseek else "   MTP acceptance"),
+    has_counters = record.get("model_family") not in (qwen4.FAMILY, dsv41.FAMILY)
+    print("scenario       input   TTFT ms   prefill tok/s   decode tok/s" + ("   MTP acceptance" if has_counters else ""),
           file=sys.stderr)
     for row in record.get("samples", []):
-        names = ("prompt_tokens", "ttft_ms", "prefill_tokens_s", "decode_tokens_s") + (() if deepseek else ("mtp_acceptance",))
+        names = ("prompt_tokens", "ttft_ms", "prefill_tokens_s", "decode_tokens_s") + (("mtp_acceptance",) if has_counters else ())
         fields = [value(row, name) for name in names]
         print(row["scenario"] + "  " + "  ".join("unavailable" if v is None else f"{v:.2f}" for v in fields), file=sys.stderr)
     return rc

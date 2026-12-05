@@ -203,7 +203,9 @@ def start_path_sources(engine_version: str) -> tuple[str, ...]:
 
 
 def runtime_build_labels(strata: dict) -> frozenset[str]:
-    from . import dsv41
+    from . import dsv41, qwen4
+    if strata["setup_args"].get("family") == qwen4.FAMILY:
+        return qwen4.BUILD_LABELS
     if strata["setup_args"].get("family") == dsv41.FAMILY:
         return dsv41.BUILD_LABELS
     return frozenset(f"Strata {label}" for label in engine_labels(strata["engine_version"]))
@@ -353,9 +355,10 @@ class Profile:
 
     @property
     def stock_start_defaults(self) -> bool:
-        from . import dsv41
+        from . import dsv41, qwen4
         version = release_version(str(self.data["strata"]["engine_version"]))
-        return version is not None and version >= STOCK_START_SINCE and not dsv41.is_pinned(self.data)
+        return (version is not None and version >= STOCK_START_SINCE
+                and not (dsv41.is_pinned(self.data) or qwen4.is_pinned(self.data)))
 
     @property
     def pins_runtime_dir(self) -> bool:
@@ -373,8 +376,8 @@ class Profile:
     def parks_automatically(self) -> bool:
         """A profile without a parking pin leaves sizing to stock: engine 0.1.48+ sizes after load (Strata #3493);
         from 0.1.69 the server can raise that budget before load (see run.json's stock_start fact)."""
-        from . import dsv41
-        if dsv41.is_pinned(self.data):
+        from . import dsv41, qwen4
+        if dsv41.is_pinned(self.data) or qwen4.is_pinned(self.data):
             return False
         strata = self.data["strata"]
         engine = tuple(int(n) for n in str(strata["engine_version"]).lstrip("v").split("."))
@@ -567,7 +570,10 @@ def validate(data: Any, *, require_status: str | None = None) -> list[str]:
     for where, block in (("strata", strata), ("strata.setup_args", setup)):
         if "env" in block:
             problems.append(f"{where}.env: engine environment only as strata.engine_env")
-    from . import dsv41
+    from . import dsv41, qwen4
+    if qwen4.is_pinned(data):
+        problems.extend(qwen4.validate(data))
+        return _validate_client(data, problems, setup.get("context"), setup)
     if dsv41.is_pinned(data):
         problems.extend(dsv41.validate(data))
         return _validate_client(data, problems, setup.get("context"), setup)

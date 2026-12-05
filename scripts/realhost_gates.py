@@ -1874,8 +1874,9 @@ def kept_conversation(layout: Layout, key: str) -> dict:
 
 
 def start_cache(layout: Layout, run: dict) -> dict | None:
+    from omp_strata import qwen4
     if (release_version(layout.profile.data["strata"]["engine_version"]) < (0, 1, 69)
-            or dsv41.is_pinned(layout.profile.data)):
+            or dsv41.is_pinned(layout.profile.data) or qwen4.is_pinned(layout.profile.data)):
         return None
     cache = (run.get("stock_start") or {}).get("conversation_cache") or {}
     source, mib = cache.get("source"), cache.get("mib")
@@ -1890,8 +1891,9 @@ def conversation_claim(layout: Layout, key: str) -> tuple[bool, dict | None]:
     cache, sized from the RAM free after load (Strata #3493). Only the engine's explicit report that it left the cache
     off withdraws the claim; a missing report keeps it, so the reuse probe still runs."""
     profile = layout.profile
-    if dsv41.is_pinned(profile.data):
-        return False, None  # This arm disables the disk slots and makes no Qwen parking/reuse claim.
+    from omp_strata import qwen4
+    if dsv41.is_pinned(profile.data) or qwen4.is_pinned(profile.data):
+        return False, None  # One live sequence; neither arm claims parked conversations.
     if release_version(profile.data["strata"]["engine_version"]) >= (0, 1, 69):
         cache = start_cache(layout, json.loads(layout.run_record.read_text()))
         if cache["source"] != "engine" or ompcfg.inflight_limit(profile) > 1:

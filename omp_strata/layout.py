@@ -111,6 +111,9 @@ class Layout:
         return self.root / "models" / f"{m['variant']}-{m['quantization']}"
 
     def model_file(self, entry: dict) -> Path:
+        from . import qwen4
+        if qwen4.is_pinned(self.profile.data):
+            return self.models_dir / entry["path"]  # stock searches tokenizer/ beside the selected .strata
         if self.profile.data["model"].get("format") == "modelopt-fp4-local":
             from .nvfp4 import checkpoint_dir
             return checkpoint_dir(self) / entry["path"]
@@ -198,7 +201,8 @@ class Layout:
     def strata_config(self) -> Path:
         s = self.profile.data["strata"]["setup_args"]
         tag = {"qwen": "", "swift": "swift-", "coder": "coder-", "unsloth": "unsloth-",
-               "nvfp4": "nvfp4-", "deepseek41": "deepseek-v4.1-flash-"}[s["family"]] + s["model"]
+               "nvfp4": "nvfp4-", "deepseek41": "deepseek-v4.1-flash-",
+               "qwen4-35b-a3b": "qwen4-35b-a3b-"}[s["family"]] + s["model"]
         return self.control_root / f"strata-{tag.lower()}.json"
 
     @property

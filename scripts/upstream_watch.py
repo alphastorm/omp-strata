@@ -4365,5 +4365,89 @@ def main(argv=None):
             scratch.cleanup()
 
 
+QWEN4_SOURCE_REVIEWS = {
+    "setup.py": "f7bb0c9b665c8f0199b7be18ab6e07c0eb0f6c152bc45ca37177538f628d974c",
+    "strata_control/qwen4_family.py": "74bbf5b279f84211fe29aa266856b5e16204026fbf0b3b5960e794836ec4d229",
+    "strata_control/qwen4_fit.py": "eae2f6dab5fa34e858f5745af0b46f7077dcb03c72dc7ecc70be026b85d831cc",
+    "strata_control/shape_engine.py": "661814c2848be4cf57bcad702f8852f06f10532920dacc05c5265236ddb606cf",
+    "strata_control/engine_component.py": "5e54e23e5d0e911485d5d53dd49e43556dce5f3eb8a14dc1119803584eb9dc7b",
+    "strata_control/feed.py": "26acd8fa1a54299cf8b6bec555901bb7238f632fd7f2d9e03eef6aad9a068067",
+    "strata_control/updater.py": "112ddf2b1eb32c26b96da7cce2859a4a6b584dfa29822455f28e6a49b4d3032a",
+    "tools/strata_tokenizer.py": "72b57931106bf620a067be83ee0bc87a3104924b5d2cabbd1acee175e34b0fe3",
+    "serve/qwen4_kind.py": "3f1a2fb2e30ec3b930211dc993750c0d5a7599309d277309eae5d76192b79123",
+    "serve/qwen4_dialect.py": "eb7dd0b0dbf12bcc564a3978c8492b263aff2297807b5176da6be66ea25b423e",
+    "serve/server.py": "14e6f65285423dcdf5055319d52c7ee79261ec2a3ace0f9c615ef6106f777f09",
+    "serve/frontend.py": "8ab6da79b8349f5adf5a63f5b90fd72b052ceb2898a3c27aa76e4f82dc0c43fd",
+    "strata_control/user_args.py": "50990c336ee1ea1d63ce8f3f556824631fe5a7b201525bb82f63d163d5a2ee4e",
+}
+
+COMPONENT_ENGINE_SOURCE_REVIEWS[("0.2.27", "strata-q4-lite")] = {
+    "kind": "diff", "build_commit": "4b13772d7b0a",
+    "allowed": frozenset({"engine/CMakeLists.txt", "engine/src/kernels/cuda/verify_kernels.cu"}),
+}
+
+
+def qwen4_source_review(control_root):
+    """Full AST, not just the two entry points: includes setup main, all setup helpers and server engine_args."""
+    for name, digest in QWEN4_SOURCE_REVIEWS.items():
+        if reviewed_hash(ast.parse((control_root / name).read_text(encoding="utf-8"))) != digest:
+            raise Incomplete(f"stock Qwen4 path changed: {name}")
+
+
+def qwen4_draft_files(stock, base, gpu_model):
+    """Offline, reviewable generator. Base supplies only the admitted tuple's common OMP/lock and host floors.
+
+    Return bytes; never replace or inherit a qualified release's ledger.
+    """
+    from omp_strata import qwen4
+    review = COMPONENT_ENGINE_SOURCE_REVIEWS[("0.2.27", qwen4.COMPONENT_ID)]
+    if (base["strata"]["commit"] != qwen4.COMMIT or base["omp"]["tag"] != "v19.4.4"
+            or git(stock, "rev-parse", "HEAD").strip() != qwen4.COMMIT):
+        raise Incomplete("Qwen4 drafts require the exact admitted stock tuple")
+    qwen4_source_review(stock / "terminal")
+    for tag in ("v0.2.26", qwen4.TAG):
+        _review_component_engine_source(stock, tag, review["build_commit"], allowed=review["allowed"])
+    build, gpu, display = qwen4.CARDS[gpu_model]
+    host = dict(base["host"])
+    card, = (c for c in gpu_requirements(host) if c["gpu_model"] == gpu_model)
+    if card["gpu_index"] != gpu or card.get("display_attached", False) != display:
+        raise Incomplete("Qwen4 card does not match predecessor GPU ordinal and display role")
+    host.pop("gpus", None)
+    host.update(gpu_model=gpu_model, gpu_index=gpu, display_attached=display,
+                min_gpu_vram_mib=card["min_gpu_vram_mib"], min_free_disk_gib=90)
+    label = {"NVIDIA GeForce RTX 3090": "rtx3090", "NVIDIA GeForce RTX 5090": "rtx5090",
+             "NVIDIA RTX PRO 6000 Blackwell Workstation Edition": "rtxpro6000"}[gpu_model]
+    pid = f"win11-{label}-qwen4-{build.lower()}-pleq8-mtp-131k-strata0.2.27-omp19.4.4"
+    data = {"profile_id": pid, "schema_version": 1, "status": "draft", "host": host,
+            "description": f"Stock Qwen4-35B-A3B {build} on {gpu_model}, native Windows, one text sequence, "
+                           "PLE Q8_0, int8 KV and stock MTP Auto. No inherited hardware qualification.",
+            "strata": {"repository": base["strata"]["repository"], "tag": qwen4.TAG, "commit": qwen4.COMMIT,
+                       "engine_version": qwen4.ENGINE_VERSION, "engine_component": qwen4.COMPONENT,
+                       "artifacts": qwen4.artifacts(), "model_name": qwen4.model_name(build),
+                       "expected_engine_flags": qwen4.stock_flags(), "undeclared_tool_calls": "call",
+                       "python_lock": base["strata"]["python_lock"], "setup_args": qwen4.setup_args(build, gpu)},
+            "omp": {**base["omp"], "context_window": qwen4.CONTEXT}, "model": qwen4.model_pin(build),
+            "server": {**base["server"], "ready_timeout_s": 900}, "capabilities": base["capabilities"]}
+    errors = validate(data)
+    if errors:
+        raise Incomplete("; ".join(errors))
+    path = f"profiles/{pid}.json"
+    fingerprint = Profile(Path(path), data).fingerprint
+    ledger = read_json(ROOT / "docs/handoff/2026-09-30/acceptance_matrix.json")
+    ledger.update(prepared_date="2026-12-04", profile_id=pid, profile_fingerprint=fingerprint, execution_performed=False)
+    for gate in ledger["gates"]:
+        gate.update(status="not_run", receipts=[], receipt_paths=[], note=None)
+    release = f"releases/{pid}"
+    ledger_bytes = json_bytes(ledger)
+    manifest = {"schema_version": 1, "candidate_id": pid, "status": "draft",
+                "profile": {"path": "../../" + path, "fingerprint": fingerprint},
+                "qualification": {"ledger": "qualification.json", "ledger_sha256": sha256_bytes(ledger_bytes)},
+                "capabilities": data["capabilities"], "claims": {"comparative_claims": False, "engine_only_comparison": False},
+                "install": {"generated_files": [], "runtime_identity_sha256": None}, "publication_authorized": False,
+                "blockers": ["Draft: no gate has run on this tuple yet."]}
+    return {path: json_bytes(data), release + "/manifest.json": json_bytes(manifest),
+            release + "/qualification.json": ledger_bytes}
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

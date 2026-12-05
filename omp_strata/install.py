@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 from typing import Callable, Mapping
 
-from . import dflash2, dsv41, engine_component, nvfp4
+from . import dflash2, dsv41, engine_component, nvfp4, qwen4
 from . import fetch as fetch_mod
 from .common import IntegrityError, atomic_write_bytes, atomic_write_json, canonical_json, engine_labels, flag_pairs, \
     read_json, release_version, sha256_bytes, sha256_file, utc_now, verify_file
@@ -376,6 +376,8 @@ def sibling_installs(layout: Layout, *, log: Log = print) -> list[Path]:
 
 
 def setup_argv(layout: Layout) -> list[str]:
+    if qwen4.is_pinned(layout.profile.data):
+        return qwen4.setup_argv(layout)
     if dsv41.is_pinned(layout.profile.data):
         return dsv41.setup_argv(layout)
     s = layout.profile.data["strata"]["setup_args"]
@@ -407,6 +409,12 @@ def stage_engine(layout: Layout, *, log: Log) -> None:
     pin = s.get("engine_component")
     if pin is None:
         return
+    if qwen4.is_pinned(layout.profile.data):
+        directory = qwen4.engine_dir(layout)
+        engine_component.stage(layout.engine_archive, directory, s["artifacts"]["engine_archive"], pin,
+                               engine_version=s["engine_version"], format=engine_component.Q4LITE_FORMAT)
+        log(f"staged Qwen4 component {pin['build_id']} in {directory}")
+        return
     build = engine_component.stage(layout.engine_archive, layout.control_root / "engine", s["artifacts"]["engine_archive"],
                                    pin, engine_version=s["engine_version"])
     minimum = tuple(setup_constants(layout)["MIN_ENGINE"])  # type: ignore[arg-type]
@@ -418,7 +426,7 @@ def stage_engine(layout: Layout, *, log: Log) -> None:
 
 def run_setup(layout: Layout, *, log: Log) -> None:
     if layout.terminal_layout:
-        if not (layout.data / "mtp/rt/experts.bin").is_file():
+        if not qwen4.is_pinned(layout.profile.data) and not (layout.data / "mtp/rt/experts.bin").is_file():
             raise InstallError("missing packed MTP layer; refusing stock drafter acquisition")
         dirty = run(["git", "-C", str(layout.strata), "status", "--porcelain", "--untracked-files=all", "--", "engine"],
                     log=log, capture=True).stdout.strip()
@@ -638,6 +646,11 @@ def verify_generated(layout: Layout) -> dict:
     if not cfg_path.is_file():
         raise InstallError(f"setup.py did not write {cfg_path.name}")
     cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
+    if qwen4.is_pinned(p):
+        problems = qwen4.verify_generated(layout, cfg)
+        if problems:
+            raise InstallError("generated Qwen4 config rejected:\n  " + "\n  ".join(problems))
+        return cfg
     if dsv41.is_pinned(p):
         problems = dsv41.verify_generated(layout, cfg)
         if problems:
@@ -768,6 +781,9 @@ def freeze_shared_settings(layout: Layout) -> None:
 
 
 def engine_build(layout: Layout) -> dict:
+    if qwen4.is_pinned(layout.profile.data):
+        return engine_component.verify_tree(qwen4.engine_dir(layout), layout.profile.data["strata"]["engine_component"],
+                                            engine_version=qwen4.ENGINE_VERSION, format=engine_component.Q4LITE_FORMAT)
     if dsv41.is_pinned(layout.profile.data):
         return dsv41.verify_engine_tree(layout)
     s = layout.profile.data["strata"]
@@ -803,6 +819,10 @@ def runtime_sources(profile) -> tuple[str, ...]:
         sources = ("serve/server.py",) if "engine_env" in profile.data["strata"] else ()
     if dflash2.drafting_user_args(profile.data) is not None and "terminal/strata_control/user_args.py" not in sources:
         sources = (*sources, "strata_control/user_args.py")
+    if qwen4.is_pinned(profile.data):
+        from scripts.upstream_watch import QWEN4_SOURCE_REVIEWS
+        return tuple(dict.fromkeys((*sources, *(stock_relpath(profile.data["strata"]["tag"], rel)
+                                                for rel in QWEN4_SOURCE_REVIEWS))))
     return tuple(stock_relpath(profile.data["strata"]["tag"], rel) for rel in sources)
 
 
@@ -816,15 +836,21 @@ def runtime_identity(layout: Layout, cfg: dict) -> dict:
     pairs = flag_pairs(cfg["args"])
     files: dict[str, dict] = {}
     deepseek = dsv41.is_pinned(layout.profile.data)
-    for f in (layout.dsv41_engine_dir if deepseek else layout.control_root / "engine").iterdir():
-        if f.is_file():
-            files[f.resolve().relative_to(root).as_posix()] = {"bytes": f.stat().st_size, "sha256": sha256_file(f)}
+    standalone = qwen4.is_pinned(layout.profile.data)
+    engine = (qwen4.engine_dir(layout) if standalone else layout.dsv41_engine_dir if deepseek
+              else layout.control_root / "engine")
+    if standalone:
+        files.update(_hash_tree(engine, root))
+    else:
+        for f in engine.iterdir():
+            if f.is_file():
+                files[f.resolve().relative_to(root).as_posix()] = {"bytes": f.stat().st_size, "sha256": sha256_file(f)}
     for relative in runtime_sources(layout.profile):
         source = layout.strata / relative
         files[source.resolve().relative_to(root).as_posix()] = {"bytes": source.stat().st_size, "sha256": sha256_file(source)}
-    files.update(_hash_tree(Path(pairs["--pack"]), root,
+    files.update(_hash_tree(qwen4.tokenizer_dir(layout) if standalone else Path(pairs["--pack"]), root,
                             exclude=dsv41.PACK_MUTABLE_FILES if deepseek else frozenset()))
-    if not deepseek:
+    if not deepseek and not standalone:
         files.update(_hash_tree(Path(pairs["--mtp"]), root))
     if dflash2.is_pinned(layout.profile.data):
         files.update(_hash_tree(layout.dflash2_dir, root))
@@ -850,6 +876,7 @@ def install(layout: Layout, *, log: Log) -> dict:
     layout.state.mkdir(parents=True, exist_ok=True)
     commit = checkout_strata(layout, log=log)
     deepseek = dsv41.is_pinned(layout.profile.data)
+    standalone = qwen4.is_pinned(layout.profile.data)
     if deepseek:
         from scripts.upstream_watch import dsv41_setup_review, dsv41_server_review
         dsv41_setup_review((layout.control_root / "setup.py").read_text(encoding="utf-8"))
@@ -859,11 +886,15 @@ def install(layout: Layout, *, log: Log) -> dict:
         dsv41.verify_inputs(layout, log=log)
         dsv41.inspect_package(layout)
     else:
+        if standalone:
+            from scripts.upstream_watch import qwen4_source_review
+            qwen4_source_review(layout.control_root)
+            qwen4.verify_inputs(layout, log=log)
         stage_engine(layout, log=log)
     py = install_python(layout, log=log)
     if not deepseek and not layout.terminal_layout:
         stage_llama(layout, log=log)
-    if deepseek:
+    if deepseek or standalone:
         mtp_digest = None
     elif nvfp4.is_local(layout.profile.data["model"]):
         pin = layout.profile.data["strata"]["conversion_lock"]

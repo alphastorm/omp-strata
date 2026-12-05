@@ -1,0 +1,214 @@
+"""Stock Qwen4 .strata builds on the single-sequence q4_lite CUDA program (not the GGUF engine)."""
+from __future__ import annotations
+
+import re
+
+from .common import IntegrityError, read_json, sha256_file, verify_file
+
+FAMILY = "qwen4-35b-a3b"
+TAG = "v0.2.27"
+COMMIT = "117c554a849ee34b46be7055de552d32fb1aa2b1"
+ENGINE_VERSION = "0.1.74"
+COMPONENT_ID = "strata-q4-lite"
+PROGRAM = "strata-q4-lite.exe"
+BUILD_LABELS = frozenset({"Strata strata-q4-lite-serve-0"})
+REPO = "strata-engine/Qwen4-35B-A3B-Strata"
+REVISION = "e41f3637798568c4e0f7844bf14c217bbbe0f69e"
+LICENSE = "Qwen base model terms (Qwen/Qwen4-35B-A3B)"
+CONTEXT = 131072
+EFFORT = {"off": "off", "low": "low", "medium": "high", "high": "high"}
+CARDS = {
+    "NVIDIA GeForce RTX 5090": ("Ultra", 0, False),
+    "NVIDIA RTX PRO 6000 Blackwell Workstation Edition": ("Ultra", 0, True),
+    "NVIDIA GeForce RTX 3090": ("Balanced", 1, False),
+}
+PLE = "Qwen4-35B-A3B-PLE-Q8_0.gguf"
+MTP = "Qwen4-35B-A3B-MTP.strata"
+MODEL_PINS = {
+    "Qwen4-35B-A3B-Ultra.strata": (28078309376, "63c6473c4e561457590e9b209ad6b0366011a60fdec12f6d74781e2bb2205438"),
+    "Qwen4-35B-A3B-Balanced.strata": (22636199936, "8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7"),
+    PLE: (21760423792, "d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56"),
+    MTP: (375226368, "a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2"),
+    "tokenizer/tokenizer.json": (13305274, "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"),
+    "tokenizer/tokenizer_config.json": (8645, "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9"),
+    "tokenizer/chat_template.jinja": (11897, "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0"),
+    "tokenizer/generation_config.json": (201, "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc"),
+}
+TOKENIZER_OUTPUTS = {"tokenizer.json", "merges.txt", "token_type.json", "vocab.json", "chat_template.jinja"}
+PACKAGE_DIR = ENGINE_VERSION + "-windows-x86_64-cuda-cuda13"
+PACKAGE = COMPONENT_ID + "-" + PACKAGE_DIR + ".tar.gz"
+COMPONENT = {"format": "tar.gz", "platform": "windows-x86_64", "backend": "cuda", "variant": "cuda13",
+             "manifest_sha256": "1ab1d4cbf27461095b14be2b67c2f92e7f17ca3905c09524f70d04bba4fc19b4",
+             "build_id": "4b13772d7b0a+cuda13.0", "build_source": "packaging/build_cuda_windows.py",
+             "build_commit": "4b13772d7b0a"}
+ARTIFACT_PINS = {
+    "engine_archive": (PACKAGE, 590268886, "11ed1b77d2142d684bb708d76c8168f39290473fb99845c8091d799025c708dd"),
+    "feed": ("strata-feed.json", 58080, "6e3e21da0cbf69b7087ecf35910ca8aad78819c7306054e213eb06167751427d"),
+    "feed_sig": ("strata-feed.json.sig", 151, "aba670c7f7a6f48994c3fab8c1a03eb4b930ea407dbc3697d83e51c97f09f2a7"),
+}
+
+
+def is_pinned(data):
+    return data.get("strata", {}).get("setup_args", {}).get("family") == FAMILY
+
+
+def model_name(build):
+    return FAMILY + "-" + build.lower()
+
+
+def model_file(build):
+    return f"Qwen4-35B-A3B-{build}.strata"
+
+
+def model_pin(build):
+    files = [model_file(build), PLE, MTP, *(name for name in MODEL_PINS if name.startswith("tokenizer/"))]
+    return {"variant": FAMILY, "quantization": build, "repository": REPO, "revision": REVISION, "license": LICENSE,
+            "files": [{"path": name, "bytes": MODEL_PINS[name][0], "sha256": MODEL_PINS[name][1],
+                       "sha256_source": "Stock v0.2.27 qwen4_family pin and pinned Hugging Face SHA256SUMS"}
+                      for name in files]}
+
+
+def artifacts():
+    from .profile import engine_release_tag
+    result = {}
+    for key, (name, size, digest) in ARTIFACT_PINS.items():
+        tag = engine_release_tag(TAG, COMPONENT_ID) if key == "engine_archive" else TAG
+        result[key] = {"file": name, "bytes": size, "sha256": digest, "sha256_source": f"Strata {tag} release SHA256SUMS",
+                       "url": f"https://github.com/Niko1221/Strata/releases/download/{tag}/{name}"}
+    return result
+
+
+def setup_args(build, gpu):
+    return {"family": FAMILY, "model": build, "context": CONTEXT, "kv": "int8", "vision": "no",
+            "ple": "q8", "mtp": "auto", "loop": "off", "effort": "high", "gpu": gpu}
+
+
+def stock_flags():
+    return ["--max-ctx", str(CONTEXT), "--kv", "int8"]
+
+
+def validate(data):
+    from .profile import _check_engine_component, _check_python_lock
+    strata, host = data["strata"], data.get("host") or {}
+    setup = strata["setup_args"]
+    card = CARDS.get(str(host.get("gpu_model")))
+    if (card is None or type(host.get("gpu_index")) is not int or "gpus" in host
+            or host.get("route") != "native-windows" or host.get("os") != "windows"):
+        return ["host: Qwen4 requires a reviewed single NVIDIA GPU on native Windows"]
+    build, gpu, display = card
+    problems = []
+    if host["gpu_index"] != gpu or host.get("display_attached", False) is not display:
+        problems.append("host: Qwen4 selected card index or display attachment differs from the reviewed lane")
+    if setup != setup_args(build, gpu) or type(setup.get("gpu")) is not int or type(setup.get("context")) is not int:
+        problems.append("strata.setup_args: not the reviewed .strata build, GPU, context, PLE, KV, MTP, Loop and effort")
+    expected = {"tag": TAG, "commit": COMMIT, "repository": "https://github.com/Niko1221/Strata.git",
+                "engine_version": ENGINE_VERSION, "engine_component": COMPONENT, "artifacts": artifacts(),
+                "model_name": model_name(build), "undeclared_tool_calls": "call", "expected_engine_flags": stock_flags()}
+    if set(strata) != expected.keys() | {"python_lock", "setup_args"}:
+        problems.append("strata: unreviewed Qwen4 keys (no Flash-Next or hand-set engine options)")
+    for key, want in expected.items():
+        if strata.get(key) != want:
+            problems.append(f"strata.{key}: not the reviewed Qwen4 pin")
+    if data.get("model") != model_pin(build):
+        problems.append("model: exactly the pinned build, PLE Q8_0, MTP and four tokenizer files required")
+    _check_engine_component(problems, strata.get("engine_component"), strata, host, prefix=COMPONENT_ID)
+    _check_python_lock(problems, strata.get("python_lock"), data.get("status"))
+    if (data.get("server") or {}).get("listen_host") != "127.0.0.1" or (data.get("server") or {}).get("port") != 18090:
+        problems.append("server: Qwen4 reviewed listener is 127.0.0.1:18090")
+    return problems
+
+
+def setup_argv(layout):
+    s = layout.profile.data["strata"]["setup_args"]
+    srv = layout.profile.data["server"]
+    return [str(layout.venv_python), "setup.py", *(word for k in setup_args(s["model"], s["gpu"])
+                                                  for word in ("--" + k, str(s[k]))),
+            "--data-dir", str(layout.data), "--gguf-dir", str(layout.models_dir), "--feed", str(layout.engine_dir),
+            "--port", str(srv["port"]), "--host", srv["listen_host"], "--yes", "--no-start"]
+
+
+def engine_dir(layout):
+    return layout.localappdata / "Strata/components/shapes/q4_lite/engine" / PACKAGE_DIR
+
+
+def tokenizer_dir(layout):
+    return layout.data / "packs" / layout.profile.data["strata"]["model_name"] / "tokenizer"
+
+
+def check_component_selection(layout):
+    # Stock's component reference resolves dynamically to the newest installed compatible version.
+    directory = engine_dir(layout)
+    if directory.parent.exists() and any(p != directory for p in directory.parent.iterdir() if p.is_dir()):
+        raise IntegrityError("another q4_lite package could shadow this profile's verified engine")
+
+
+def verify_inputs(layout, *, log):
+    s = layout.profile.data["strata"]
+    for row in layout.profile.data["model"]["files"]:
+        verify_file(layout.model_file(row), row["bytes"], row["sha256"], source=row["sha256_source"], deep=True, log=log)
+    for key in ("feed", "feed_sig"):
+        row = s["artifacts"][key]
+        verify_file(layout.engine_dir / row["file"], row["bytes"], row["sha256"], source=row["sha256_source"],
+                    deep=True, log=log)
+    check_component_selection(layout)
+    # Stock reuses converted tokenizer output on only two existence checks, before reading the pinned sources.
+    dest = tokenizer_dir(layout)
+    if dest.exists():
+        recorded = read_json(layout.install_record)["identity"]["files"] if layout.install_record.is_file() else {}
+        if {p.name for p in dest.iterdir()} != TOKENIZER_OUTPUTS or any(
+                not p.is_file() or recorded.get(p.relative_to(layout.root).as_posix(), {}).get("sha256") != sha256_file(p)
+                for p in dest.iterdir()):
+            raise IntegrityError("refusing unrecorded or changed converted Qwen4 tokenizer")
+
+
+def config_args(layout):
+    build = layout.profile.data["strata"]["setup_args"]["model"]
+    return ["--model", str(layout.models_dir / model_file(build)), "--ple-gguf", str(layout.models_dir / PLE), *stock_flags()]
+
+
+def verify_generated(layout, cfg):
+    s = layout.profile.data["strata"]
+    args = config_args(layout)
+    tok = tokenizer_dir(layout)
+    expected = {"exe": "component:strata-q4-lite/strata-q4-lite", "args": args, "args_written": args,
+                "cwd": str(layout.control_root), "tokenizer": str(tok), "model_name": s["model_name"],
+                "arch": "qwen4exp_q4_lite", "log": str(layout.strata_config.with_suffix(".log")), "lib_dirs": [],
+                "port": 18090, "host": "127.0.0.1", "drafting": "off", "effort": "high", "thinking": "on",
+                "qwen4_mtp": str(layout.models_dir / MTP), "qwen4_mtp_mode": "auto", "gpu": s["setup_args"]["gpu"],
+                "gpus_asked": True, "shape_title": "Qwen Qwen4-35B-A3B", "undeclared_tool_calls": "call"}
+    problems = [f"{key} differs from stock Qwen4 config" for key in sorted(expected.keys() | cfg.keys())
+                if key not in cfg or key not in expected or type(cfg[key]) is not type(expected[key])
+                or cfg[key] != expected[key]]
+    if not tok.is_dir() or {p.name for p in tok.iterdir() if p.is_file()} != TOKENIZER_OUTPUTS:
+        problems.append("Qwen4 converted tokenizer incomplete or unexpected")
+    check_component_selection(layout)
+    return problems
+
+
+def start_evidence(layout, server, engine):
+    """Exact, generation-bounded evidence. Never serialize the absolute argv, which contains private paths."""
+    if "[strata] Qwen4-35B-A3B:" in server or "accepted and ignored" in engine or "SSD tier" in engine:
+        raise ValueError("Qwen4: refused feature fallback, ignored flag, or SSD expert tier")
+    lines = engine.splitlines()
+    started = [line.split("engine started: ", 1)[1] for line in lines if "engine started: " in line]
+    # Stock joins argv with spaces, not shell quoting. Compare the actual joined pins; don't split paths on spaces.
+    argv = [str(engine_dir(layout) / PROGRAM), "--serve", *config_args(layout), "--mtp", str(layout.models_dir / MTP),
+            "--spec", "2", "--vram-reserve", "1536"]
+    if started != [" ".join(argv)]:
+        raise ValueError("Qwen4: expected one pinned standalone start with MTP spec 2 and the WDDM reserve")
+    def one(prefix, pattern):
+        candidates = [line for line in lines if line.startswith(prefix)]
+        match = re.fullmatch(pattern, candidates[0]) if len(candidates) == 1 else None
+        if not match:
+            raise ValueError(f"Qwen4: expected one matching {prefix} line")
+        return match
+    tier = layout.profile.data["strata"]["setup_args"]["model"]
+    one("model ", rf"model .+ tier {tier} format \S+ geometry \S+, [1-9]\d* trunk tensors")
+    ple = one("PLE table ", r"PLE table Q8_0: ([1-9]\d*) rows")
+    one("MTP: weights ", r"MTP: weights [1-9]\d* MiB \(fp32\), experts \d+ MiB, scratch \+ KV \d+ MiB, load \d+\.\d s")
+    placement = one("experts: ", r"experts: (\d+) in VRAM \(\d+\.\d{2} GiB\), (\d+) in pinned host memory "
+                    r"\(\d+\.\d{2} GiB\), ranked by .+; card free before \d+\.\d{2} GiB(?: \(elastic\))?")
+    vram, host = map(int, placement.groups())
+    return {"build": tier, "ple_rows": int(ple[1]), "mtp": True, "spec": 2, "vram_reserve_mib": 1536,
+            "placement": "hybrid" if host else "resident", "vram_experts": vram, "host_experts": host,
+            "experts_line": placement[0]}
