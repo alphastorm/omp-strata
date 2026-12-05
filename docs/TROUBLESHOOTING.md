@@ -29,7 +29,7 @@ Categories:
   variable's name as a literal bearer token instead of failing locally.
 - Fix: use the integration's keygen and launch-omp commands in the same root. Do not pass a key in
   argv or copy it into model configuration. Do not launch the raw OMP binary to bypass this check.
-  A missing Strata key is not a keychain problem: on OMP 19.3.0 the launcher disables stock credential-vault
+  A missing Strata key is not a keychain problem: since OMP 19.3.0 the launcher disables stock credential-vault
   access for its fresh store. Do not import an existing OMP credential database or change the host vault.
 - Reference: [security](SECURITY.md), [upstream OMP item 3](UPSTREAM.md#omp).
 
@@ -282,7 +282,7 @@ These entries describe versioned observations, not new qualification of any draf
 ### `omp_worker_daemon_survived`
 <!-- symptom-source: scripts/realhost_gates.py -->
 - Cause: the gate could not establish a clean client exit. OMP 19.0.0 gets its original five-second check.
-  On 19.2.1 the provider-slot worker is expected, but another survivor, network activity from the worker in G13
+  Since 19.2.1 the provider-slot worker is expected, but another survivor, network activity from the worker in G13
   or a worker exceeding the ten-second deadline is not. A gate also waits up to that deadline, before its first
   client, for an earlier worker of the same binary to retire (clients sharing an OMP home join a live worker).
   On Windows a PID can remain in a snapshot after exit or be reused. If its image is unreadable, the gate checks

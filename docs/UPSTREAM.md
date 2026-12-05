@@ -3393,6 +3393,70 @@ The existing version thresholds in `tests/candidate.py` already select the right
 
 </details>
 
+## Stock OMP 19.4.4 surface
+
+Stock [19.4.4](https://github.com/can1357/oh-my-pi/tree/a9fcb2a51bc7fc9f35796d872ade47c9298e114e) keeps the
+authenticated Chat Completions route, six transport attempts, session fields and terminal `agent_end`
+signal. The rendered settings and model keys are unchanged. The isolated environment keeps
+`OMP_AUTH_ENCRYPT=0` and the Codex floor `0.172.0`; the provider-slot protocol and
+`natives/<version>/embedded-<hash>/` layout are unchanged.
+
+- **Wire.** Stock now probes the configured loopback provider with `GET /v1/models`. If the response does
+  not identify an engine, it can also probe `/`, `/.well-known/serviceinfo`, `/live`, `/v1/cluster/auth`,
+  `/v1/system/info` and `/version`. This is not an inference turn. Stock caches detection in the isolated
+  HOME for one day with no match or seven days with a match. Strata's model listing matches no stock rule
+  in source review, so no detected engine rules apply. Explicit thinking and `compat.thinkingFormat`
+  still prevent separate thinking-dialect probes. G02 allows only these probe paths on the local route,
+  checks headers and bodies for discovery canaries, and requires exactly one `POST /v1/chat/completions`.
+- **CLI.** The pinned Darwin binary's help lists `--agent-name` (rule scoping), `--session-id` (select or
+  assign a session ID) and `--only-mcp` (narrow the discovered MCP set), none of which selects a different
+  provider. `--preset` remains forbidden. Stock now interprets custom system-prompt text as strict Jinja
+  templates; ordinary text is unchanged.
+- **Stock defaults.** `task.crossInstance` stays true; RPC now joins the local daemon mesh as interactive
+  sessions do. `task.maxRecursionDepth` defaults to 1, so a subagent does not start another subagent.
+  `secrets.enabled` defaults to `auto` (pasted and explicitly marked secrets, not the full scan). Bash
+  calls can use a second local IPC endpoint for file-touch hooks; Python and Node can inherit the hooks.
+  The evaluator sandbox does not add a socket grant for those hooks. None of these defaults requires
+  a rendered setting.
+- **Non-interactive cleanup.** Stock no longer reaps a print invocation's `cmd &` jobs on exit. Bounded
+  evaluation phases and local print launches own their process tree: a Windows kill-on-close job, or
+  a POSIX process group plus an attempt-local environment marker and observed descendants. On macOS,
+  system binaries can hide their marker, so the census includes known identities from before exit.
+  The phase stderr records terminated and remaining descendant counts without changing the frozen
+  scorer. Shared-HOME gate runs clean up tool descendants but leave the pinned image for the existing
+  strict slot-worker census. The RPC gates sample live parentage before closing stdin: a fast loopback
+  turn could otherwise orphan the worker between samples. With that parentage proved, the worker
+  retired after 3.209 seconds in the Darwin probe. The gate still refuses an unexpected survivor
+  and retains the ten-second deadline.
+- **Measurements are not like-for-like with 19.3.0.** Stock can run independent tool calls concurrently.
+  A detected thinking loop can continue with another request; stock folds that request's usage into the
+  same assistant message. The system prompt and tool descriptions also changed. Report G24 as measured
+  on this client, not as a pure engine comparison.
+
+**Darwin ARM64 calibration, stock 19.4.4 against loopback mocks.** Fixed tokens are OMP's
+`contextSnapshot.nonMessageTokens`, not Strata's count of a templated request.
+
+| Probe | Stock 19.4.4 |
+|---|---:|
+| Default print tools: fixed tokens (schemas) | 7,829 (4,461) |
+| G24 explicit `read,bash,edit,write,grep,glob`: fixed tokens (schemas) | 4,645 (1,999) |
+| G13 `read,bash` stock MockEngine: first / peak input bytes | 15,994 / 22,851 |
+| G17 first HTTP body, gate instruction and one-word attachment | 32,787 bytes |
+
+- **G13/G18.** Rounding `1.25 × 7,829 / 0.8` up to the next thousand gives 13,000 tokens (above the
+  7,680-fixed-token boundary for 12,000). At 144 dense rows the stock frontend with the local Qwen BPE
+  counted 8,634 on the first request and 15,175 after the read. The continuation compacted once, from
+  15,252 to 7,907 tokens. The stock byte-token test alone mounts `read,bash` and triggers at 18,000:
+  its post-read request was 22,650 bytes, and the first request has room for Linux's historically
+  ~1 KB larger prompt. Real gates still use the default tools.
+- **G17.** Reserve `ceil(7,604 × 32,787 / 29,004 + 300) = 8,896` overhead tokens pending native counts.
+  A 20,826-byte attachment (225 filler rows) reached 13,097 tokens before compaction. Against the PRO
+  calibration of 22.975 Qwen tokens per filler line, `(13,097 − 7,829) / (225 × 22.975) = 1.019`;
+  the 95% target still gives about 96.8%, below the 99% adjustment boundary.
+
+These are host-free observations, not Windows or GPU qualification. Rollback config, model and
+environment bytes are unchanged.
+
 ## Stock OMP 19.3.0 surface
 
 Stock [19.3.0](https://github.com/can1357/oh-my-pi/tree/828ffec8b1250c7da95df78d6ce27857ae9a8df7) keeps

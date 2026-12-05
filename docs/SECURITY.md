@@ -357,7 +357,7 @@ Design and commands: [`REMOTE.md`](REMOTE.md).
 - **Client environment allowlist.** The environment is an allowlist (PATH, system roots, locale). Provider API keys,
   tokens, proxies, OTEL exporters, `NODE_OPTIONS`, shell startup files and credential sockets are dropped (unit and mock
   tests).
-- **OS credential vault (19.3.0, source review).** An isolated HOME does not isolate Windows Credential Manager.
+- **OS credential vault (since 19.3.0, source review).** An isolated HOME does not isolate Windows Credential Manager.
   The launcher sets `OMP_AUTH_ENCRYPT=0` so stock does not read or create `sh.omp.agent/credential-key` for the
   integration's fresh credential store. The Strata key still comes from the root's private file, not that store.
   Never copy a sealed `agent.db` into the root: stock can read the vault to open existing sealed rows even with
@@ -393,6 +393,11 @@ Design and commands: [`REMOTE.md`](REMOTE.md).
   On Linux, attempts can share an executable but not a native cache. Before deleting the attempt's extracted
   addon, cleanup checks the pinned image's processes for mappings of that file (device and inode). A mapping
   in another attempt's cache is not a reason to retain this one; an unreadable mapping table is.
+- **OMP 19.4 print and RPC.** RPC can hold a local agent-mesh lease; it does not introduce another routed provider.
+  Stock print stops reaping its own background jobs, so bounded local runs terminate owned descendants or record a
+  residual census. The real-host gate still requires the pinned client to be gone and identifies the only allowed
+  temporary survivor by its worker selector and lack of network sockets. This is process ownership, not a sandbox
+  against a command that deliberately hides its identity.
 - **Missing-key refusal.** The launcher refuses a missing or blank key before starting OMP, because **stock OMP (18.4.0
   and 18.4.6) sends the literal text `Bearer STRATA_API_KEY` when the key variable is unset**, instead of failing.
 
@@ -404,6 +409,9 @@ Design and commands: [`REMOTE.md`](REMOTE.md).
   compiled floor (`0.169.0` on 19.0–19.2.x, `0.172.0` from 19.3.0), so OMP skips its startup npm registry lookup
   of the Codex client version (`6591bb2`); the pin does
   not stop the public model catalog fetch, which the guard still covers.
+- **OMP 19.4 endpoint detection.** On a fresh isolated HOME, stock can make authenticated GETs to the configured
+  provider's loopback endpoint (or the owned SSH forward). These do not send a prompt, change the route, or admit
+  another provider. The stock detection result stays in the isolated HOME. See [the 19.4.4 surface](UPSTREAM.md#stock-omp-1944-surface).
 - **This is not enforcement.** A process that ignores proxy variables (raw sockets, some tools) can still reach the
   network. No firewall rule was added, because the host's network policy is out of scope. For a hard guarantee, use a
   host or container that has no route out.

@@ -2,7 +2,7 @@
 
 This is a **client route**, not a second server installation. Stock [Oh My Pi](https://github.com/can1357/oh-my-pi)
 (OMP) speaks OpenAI Chat Completions directly to stock [Strata](https://github.com/Niko1221/Strata) through an
-authenticated SSH local forward. There is no request proxy, daemon, engine-state store or OMP fork. The server
+authenticated SSH local forward. There is no request proxy, integration daemon, engine-state store or OMP fork. The server
 continues to bind only `127.0.0.1` and requires its API key.
 
 - **Current client route (qualified, 2026-11-29):**
@@ -896,22 +896,25 @@ listener sample before launcher/probe connect; none receives an Authorization
 header in those exercised races. Only launcher/probe HTTP connections have the
 established-peer check; stock OMP retains the exit-to-kill window described above.
 
-On OMP 19.0.0, 19.2.1 and 19.3.0 routes the generated config also sets `composer.predictions: false` (no extra
+On OMP 19 routes the generated config also sets `composer.predictions: false` (no extra
 request to Strata after each interactive answer), `launch.enabled: false` (no service-mode daemon outliving OMP) and
 `spelling.autocomplete: off`, and disables the `ssh-json`, `ssh-config` and `custom-context` discovery providers;
 the environment pins `PI_AI_CODEX_CLIENT_VERSION` to stock's compiled floor (`0.169.0` on 19.0–19.2.x,
 `0.172.0` from 19.3.0), so OMP skips the npm registry
 lookup of the Codex client version at startup (`6591bb2`). OMP 19.2.1 keeps 19.0.0's chat wire, rendered keys and
-defaults. On OMP 19.3.0 every launch also runs with `OMP_AUTH_ENCRYPT=0`, because in auto mode a fresh OMP can read
+defaults. From OMP 19.3.0 every launch also runs with `OMP_AUTH_ENCRYPT=0`, because in auto mode a fresh OMP can read
 or create a machine-wide key in the user's OS credential vault ([UPSTREAM.md](UPSTREAM.md#stock-omp-1930-surface)).
 `launch-omp` refuses `--offline` on these routes, because it would restrict subagents to the active provider
 (`3e1bbb2`). Routes on OMP 18.x, including the `v0.2.13` `df2tuned` alternate route, keep their earlier renders.
 
-On OMP 19.2.1 and 19.3.0, because the route config sets `providers.maxInFlightRequests`, every OMP run that reaches
+Since OMP 19.2.1, because the route config sets `providers.maxInFlightRequests`, every OMP run that reaches
 Strata starts a per-user provider-slot worker. The worker exits about 3 s after its last client (3.0-3.1 s measured on
 Windows with 19.2.1 and 2.98-3.08 s with 19.3.0; 3.195 s on the Mac Studio client in the current route's G23), and a
 client that shares an OMP home with a running worker joins it instead of starting another. The gates wait for exactly
 that worker's idle exit and allow no other process to survive ([UPSTREAM.md](UPSTREAM.md#stock-omp-1930-surface)).
+From 19.4, stock can also probe the configured provider with GETs through the same owned forward before
+or alongside the first turn. These requests are not inference calls and do not change the SSH or provider boundary
+([UPSTREAM.md](UPSTREAM.md#stock-omp-1944-surface)).
 
 To continue after an outage, deliberately launch again with the same root and
 `-- --continue`. OMP's previously persisted transcript is authoritative. Immediate
