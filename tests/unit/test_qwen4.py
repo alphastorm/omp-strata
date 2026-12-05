@@ -174,7 +174,7 @@ def stock_lines(layout):
         f"[strata] 2026-12-04 01:23:45 engine started: {engine} --serve --model "
         f"{folder / f'Qwen4-35B-A3B-{build}.strata'} --ple-gguf {folder / 'Qwen4-35B-A3B-PLE-Q8_0.gguf'} "
         f"--max-ctx 131072 --kv int8 --mtp {folder / 'Qwen4-35B-A3B-MTP.strata'} --spec 2 --vram-reserve 1536",
-        f"model Qwen4-35B-A3B tier {build} format v1 geometry q4_lite, 394 trunk tensors",
+        f"model Qwen4-35B-A3B-{build} tier {build.lower()} format strata_v1.2 geometry q4_lite, 894 trunk tensors",
         "PLE table Q8_0: 248320 rows",
         "experts: 200 in VRAM (2.10 GiB), 5 in pinned host memory (0.20 GiB), ranked by expert id order; "
         "card free before 23.00 GiB (elastic)",
@@ -197,6 +197,24 @@ class Start(unittest.TestCase):
         self.lines[3] = self.lines[3].replace("5 in pinned", "0 in pinned")
         self.assertEqual(self.parse(self.lines)["placement"], "resident")
 
+    def test_observed_rtx3090_balanced_start_lines(self):
+        # The first host start (RTX 3090, 2026-12-05) verbatim after the argv line; its unparsed lines must not matter.
+        lines = [self.lines[0],
+                 "model Qwen4-35B-A3B-Balanced tier balanced format strata_v1.2 geometry q4_lite, 894 trunk tensors",
+                 "PLE table Q8_0: 160003086 rows",
+                 "q4lite tier: 18280 of 18640 MiB of experts on the card (97.6 % of the experts), the rest in pinned "
+                 "RAM; floor 1536 MiB, 9.3 s",
+                 "experts: 9994 in VRAM (17.85 GiB), 246 in pinned host memory (0.35 GiB), ranked by STRP profile; "
+                 "card free before 19.35 GiB (elastic)",
+                 "kv: 0.12 of 1.29 GiB mapped under 40 pools (virtual, grows with the context)",
+                 "tier: 9140 of 9320 chunks of experts on the card (97.6 % of the experts), 0 chunks given to the KV, "
+                 "0 taken back",
+                 "q4lite: trunk 2.77 GiB, experts 18.20 GiB, 40 layers, load 1.3 s, packed S8 copies 0.00 GiB",
+                 "MTP: weights 203 MiB (fp32), experts 254 MiB, scratch + KV 309 MiB, load 0.4 s"]
+        evidence = self.parse(lines)
+        self.assertEqual(("Balanced", 160003086, "hybrid", 9994, 246),
+                         tuple(evidence[key] for key in ("build", "ple_rows", "placement", "vram_experts", "host_experts")))
+
     def test_refuse_missing_mixed_or_ambiguous_start(self):
         for n in range(len(self.lines)):
             with self.subTest(missing=n), self.assertRaises(ValueError):
@@ -205,7 +223,7 @@ class Start(unittest.TestCase):
                 self.parse(self.lines + [self.lines[n]])
         for old, new in (("--spec 2", "--spec 3"), (" --vram-reserve 1536", ""), ("--kv int8", "--kv fp16"),
                          ("--serve", "--serve --loop 2"), ("strata-q4-lite.exe", "strata.exe"),
-                         ("tier Balanced", "tier Ultra"), ("PLE table Q8_0", "PLE table Q4_0"),
+                         ("tier balanced", "tier ultra"), ("PLE table Q8_0", "PLE table Q4_0"),
                          ("--mtp ", "--mtp elsewhere/")):
             with self.subTest(change=new), self.assertRaises(ValueError):
                 self.parse([line.replace(old, new) for line in self.lines])

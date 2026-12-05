@@ -202,7 +202,8 @@ def start_evidence(layout, server, engine):
             raise ValueError(f"Qwen4: expected one matching {prefix} line")
         return match
     tier = layout.profile.data["strata"]["setup_args"]["model"]
-    one("model ", rf"model .+ tier {tier} format \S+ geometry \S+, [1-9]\d* trunk tensors")
+    # Engine 0.1.74 prints its lowercase tier id (RTX 3090, 2026-12-05: `... tier balanced format strata_v1.2 ...`).
+    one("model ", rf"model .+ tier {re.escape(tier.lower())} format \S+ geometry \S+, [1-9]\d* trunk tensors")
     ple = one("PLE table ", r"PLE table Q8_0: ([1-9]\d*) rows")
     one("MTP: weights ", r"MTP: weights [1-9]\d* MiB \(fp32\), experts \d+ MiB, scratch \+ KV \d+ MiB, load \d+\.\d s")
     placement = one("experts: ", r"experts: (\d+) in VRAM \(\d+\.\d{2} GiB\), (\d+) in pinned host memory "
