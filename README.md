@@ -42,6 +42,12 @@ no cloud fallback · every byte hash-pinned</sub>
 
 ## Qualified now
 
+**512K Qwen4 capacity candidates are ready for hardware screening:**
+[262K/512K profiles, memory budgets and runnable acceptance ladder](docs/QWEN4_CONTEXT.md).
+The existing 131K profiles record the qualified starting point; stock engine 0.1.74
+supports 512K. The new candidates have fresh, unrun ledgers. 1M and concurrent
+`.strata` serving require a newer released engine component.
+
 Qualified on 2026-12-05 ([decision](docs/DECISION.md)). Qwen4-35B-A3B (stock Strata's own `.strata` quantization) is
 current on all three hosts and the Mac Studio route. Qwen4 lanes serve one request at a time with a 131,072-token
 context and no conversation cache, so OMP subagents queue on them; use the qualified Qwen3.8 alternates below when

@@ -1,0 +1,36 @@
+{
+  "blockers": [
+    "Draft: 524,288-token capacity has not run on this GPU. All gates and depth-dependent memory/performance measurements are pending."
+  ],
+  "candidate_id": "win11-rtx3090-qwen4-balanced-pleq8-mtp-512k-strata0.2.27-omp19.4.4",
+  "capabilities": {
+    "durable_engine_state": false,
+    "live_prefix_reuse": true,
+    "long_sessions": true,
+    "multi_tenant": false,
+    "remote_client": false,
+    "text": true,
+    "transcript_replay_after_restart": true,
+    "typed_tools": true,
+    "vision": false
+  },
+  "claims": {
+    "comparative_claims": false,
+    "engine_only_comparison": false
+  },
+  "install": {
+    "generated_files": [],
+    "runtime_identity_sha256": null
+  },
+  "profile": {
+    "fingerprint": "6051bac18c457dd8ab47203f0111cd254cf0b071688f214c2e056281a610bae0",
+    "path": "../../profiles/win11-rtx3090-qwen4-balanced-pleq8-mtp-512k-strata0.2.27-omp19.4.4.json"
+  },
+  "publication_authorized": false,
+  "qualification": {
+    "ledger": "qualification.json",
+    "ledger_sha256": "b7b8c372114a83c93cbfbaf075f779dc83200e83941574c863c3e9ac97de2174"
+  },
+  "schema_version": 1,
+  "status": "draft"
+}

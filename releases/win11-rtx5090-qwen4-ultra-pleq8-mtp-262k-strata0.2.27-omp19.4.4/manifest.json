@@ -1,0 +1,36 @@
+{
+  "blockers": [
+    "Draft: 262,144-token capacity has not run on this GPU. All gates and depth-dependent memory/performance measurements are pending."
+  ],
+  "candidate_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-262k-strata0.2.27-omp19.4.4",
+  "capabilities": {
+    "durable_engine_state": false,
+    "live_prefix_reuse": true,
+    "long_sessions": true,
+    "multi_tenant": false,
+    "remote_client": false,
+    "text": true,
+    "transcript_replay_after_restart": true,
+    "typed_tools": true,
+    "vision": false
+  },
+  "claims": {
+    "comparative_claims": false,
+    "engine_only_comparison": false
+  },
+  "install": {
+    "generated_files": [],
+    "runtime_identity_sha256": null
+  },
+  "profile": {
+    "fingerprint": "b9d73217ce2847b7007584e493ec47a716250c06f0d04b0cf204ad706002acfb",
+    "path": "../../profiles/win11-rtx5090-qwen4-ultra-pleq8-mtp-262k-strata0.2.27-omp19.4.4.json"
+  },
+  "publication_authorized": false,
+  "qualification": {
+    "ledger": "qualification.json",
+    "ledger_sha256": "a2db7877c6ced106b15acc9925b9343edc27d9b2a392c030efd2a5893b64978d"
+  },
+  "schema_version": 1,
+  "status": "draft"
+}

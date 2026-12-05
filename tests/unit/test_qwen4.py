@@ -15,8 +15,8 @@ from scripts import realhost_gates as gates, perf_probe, verify_release
 from tests.candidate import REPO
 
 
-def draft_path(card):
-    return next((REPO / "profiles").glob(f"win11-{card}-qwen4-*-strata0.2.27-omp19.4.4.json"))
+def draft_path(card, context="131k"):
+    return next((REPO / "profiles").glob(f"win11-{card}-qwen4-*-{context}-strata0.2.27-omp19.4.4.json"))
 
 
 class Drafts(unittest.TestCase):
@@ -56,12 +56,77 @@ class Drafts(unittest.TestCase):
                 self.assertTrue(validate(data))
 
 
+class ContextCapacity(unittest.TestCase):
+    def test_candidates_have_fresh_ledgers_and_one_consistent_context_contract(self):
+        for card in ("rtx3090", "rtx5090", "rtxpro6000"):
+            for label, context in (("262k", 262144), ("512k", 524288)):
+                with self.subTest(card=card, context=context), tempfile.TemporaryDirectory() as root:
+                    profile = load(draft_path(card, label))
+                    layout = Layout(Path(root), profile)
+                    self.assertEqual(profile.data["omp"]["context_window"], context)
+                    self.assertEqual(profile.data["strata"]["setup_args"]["context"], context)
+                    self.assertEqual(profile.data["strata"]["expected_engine_flags"],
+                                     ["--max-ctx", str(context), "--kv", "int8"])
+                    setup = install.setup_argv(layout)
+                    self.assertEqual(setup[setup.index("--context") + 1], str(context))
+                    cfg = generated_config(layout)
+                    self.assertEqual(qwen4.config_args(layout), cfg["args"])
+                    qwen4.tokenizer_dir(layout).mkdir(parents=True)
+                    for name in qwen4.TOKENIZER_OUTPUTS:
+                        (qwen4.tokenizer_dir(layout) / name).touch()
+                    self.assertEqual(qwen4.verify_generated(layout, cfg), [])
+                    # A stock setup that silently clamps the requested capacity must fail admission.
+                    cfg["args"][cfg["args"].index("--max-ctx") + 1] = "131072"
+                    self.assertTrue(qwen4.verify_generated(layout, cfg))
+                    qwen4.start_evidence(layout, "", "\n".join(stock_lines(layout)))
+                    with self.assertRaises(ValueError):
+                        qwen4.start_evidence(layout, "", "\n".join(stock_lines(layout)).replace(
+                            f"--max-ctx {context}", "--max-ctx 131072"))
+                    models = json.loads(ompcfg.render_models_yml(profile, base_url="http://127.0.0.1:18090/v1"))
+                    model = models["providers"]["strata-local"]["models"][0]
+                    self.assertEqual(model["contextWindow"], context - 1024)
+                    self.assertEqual(model["maxTokens"], 32768)
+                    config = json.loads(ompcfg.render_config_yml(profile))
+                    self.assertEqual(config["providers"]["maxInFlightRequests"]["strata-local"], 1)
+                    self.assertEqual(config["compaction"], {"asyncEnabled": False})
+                    self.assertGreater(gates.omp_compaction_threshold(gates.omp_window(profile.data),
+                                       omp_version=profile.data["omp"]["version"]), 131072)
+                    manifest_path = REPO / "releases" / profile.id / "manifest.json"
+                    manifest = read_json(manifest_path)
+                    ledger = read_json(manifest_path.parent / "qualification.json")
+                    self.assertEqual(manifest["status"], "draft")
+                    self.assertFalse(manifest["publication_authorized"] or ledger["execution_performed"])
+                    self.assertIsNone(manifest["install"]["runtime_identity_sha256"])
+                    self.assertEqual(manifest["install"]["generated_files"], [])
+                    self.assertTrue(all(g["status"] == "not_run" and not g["receipts"] and not g["receipt_paths"]
+                                        for g in ledger["gates"]))
+                    self.assertEqual(verify_release.verify(manifest_path)["errors"], [])
+                    self.assertTrue(verify_release.verify(manifest_path, require_ready=True)["errors"])
+
+    def test_reject_unreleased_capacity_and_mismatched_client_or_engine(self):
+        for context in (True, 524288.0, 393216, 1048576):
+            data = read_json(draft_path("rtxpro6000", "512k"))
+            data["strata"]["setup_args"]["context"] = context
+            data["omp"]["context_window"] = context
+            data["strata"]["expected_engine_flags"][1] = str(context)
+            with self.subTest(context=context):
+                self.assertTrue(any("context: Qwen4 engine 0.1.74" in p for p in validate(data)))
+        for section in ("omp", "strata"):
+            data = read_json(draft_path("rtxpro6000", "512k"))
+            if section == "omp":
+                data["omp"]["context_window"] = 131072
+            else:
+                data["strata"]["expected_engine_flags"][1] = "131072"
+            with self.subTest(mismatch=section):
+                self.assertTrue(validate(data))
+
+
 def generated_config(layout):
     setup = layout.profile.data["strata"]["setup_args"]
     name = layout.profile.data["strata"]["model_name"]
     folder = layout.models_dir
     args = ["--model", str(folder / f"Qwen4-35B-A3B-{setup['model']}.strata"),
-            "--ple-gguf", str(folder / "Qwen4-35B-A3B-PLE-Q8_0.gguf"), "--max-ctx", "131072", "--kv", "int8"]
+            "--ple-gguf", str(folder / "Qwen4-35B-A3B-PLE-Q8_0.gguf"), "--max-ctx", str(setup["context"]), "--kv", "int8"]
     return {"exe": "component:strata-q4-lite/strata-q4-lite", "args": args, "args_written": args.copy(),
             "cwd": str(layout.control_root), "tokenizer": str(layout.data / "packs" / name / "tokenizer"),
             "model_name": name, "arch": "qwen4exp_q4_lite",
@@ -169,11 +234,12 @@ class Offline(unittest.TestCase):
 def stock_lines(layout):
     folder = layout.models_dir
     build = layout.profile.data["strata"]["setup_args"]["model"]
+    context = layout.profile.data["strata"]["setup_args"]["context"]
     engine = qwen4.engine_dir(layout) / "strata-q4-lite.exe"
     return [
         f"[strata] 2026-12-04 01:23:45 engine started: {engine} --serve --model "
         f"{folder / f'Qwen4-35B-A3B-{build}.strata'} --ple-gguf {folder / 'Qwen4-35B-A3B-PLE-Q8_0.gguf'} "
-        f"--max-ctx 131072 --kv int8 --mtp {folder / 'Qwen4-35B-A3B-MTP.strata'} --spec 2 --vram-reserve 1536",
+        f"--max-ctx {context} --kv int8 --mtp {folder / 'Qwen4-35B-A3B-MTP.strata'} --spec 2 --vram-reserve 1536",
         f"model Qwen4-35B-A3B-{build} tier {build.lower()} format strata_v1.2 geometry q4_lite, 894 trunk tensors",
         "PLE table Q8_0: 248320 rows",
         "experts: 200 in VRAM (2.10 GiB), 5 in pinned host memory (0.20 GiB), ranked by expert id order; "
