@@ -264,6 +264,7 @@ class NVFP4Artifacts(unittest.TestCase):
                 self.assertFalse(self.layout.state.exists())
 
     def test_quiet_install_refuses_foreign_root_before_fetch_or_setup_through_both_entrypoints(self):
+        self.enterContext(patch.object(lifecycle, "port_in_use", return_value=False))
         for fingerprint in (load(CHAMPION).fingerprint, None, ""):
             with self.subTest(fingerprint=fingerprint):
                 atomic_write_json(self.layout.install_record, {

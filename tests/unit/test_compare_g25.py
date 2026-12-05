@@ -36,7 +36,7 @@ addon = Path(os.environ["HOME"]) / ".omp" / "natives" / "18.5.0" / "pi_natives.n
 addon.parent.mkdir(parents=True, exist_ok=True)
 addon.write_bytes(b"addon")
 if mode == "interrupt":
-    os.kill(os.getppid(), signal.SIGINT)
+    os.kill(int(os.environ["G25_TEST_RUNNER_PID"]), signal.SIGINT)
     time.sleep(60)
 if mode == "timeout":
     time.sleep(60)
@@ -81,7 +81,7 @@ class FakeAdapter:
         self.prepares += 1
         root.mkdir(parents=True)
         env = {"PATH": os.environ.get("PATH", ""), "HOME": str(root), "USERPROFILE": str(root),
-               "G25_TEST_SOURCE": str(ROOT), "G25_TEST_MODE": self.mode}
+               "G25_TEST_SOURCE": str(ROOT), "G25_TEST_MODE": self.mode, "G25_TEST_RUNNER_PID": str(os.getpid())}
         if "SYSTEMROOT" in os.environ:
             env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
         return ArmLaunch([sys.executable, str(self.executable)], env, root, "a" * 64, "b" * 64, self.preflight())
