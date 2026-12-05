@@ -1790,7 +1790,10 @@ def g18(layout: Layout, key: str, ev: Path) -> dict:
 
     runs = [turn(f"Remember this project code for later: {fact}. Reply with just OK.", "g18-t0", first=True)]
     for i in range(1, 7):
-        runs.append(turn(f"Read part{i}.txt with your read tool and reply with its last line number only.", f"g18-t{i}"))
+        # "all of", as in G18L: with stock 19.4's `path:-N` read selector, the RTX 5090 Coder model read only
+        # `part<i>.txt:-5` for "Read part<i>.txt ...", so the session never reached the threshold (2026-12-05).
+        runs.append(turn(f"Read all of part{i}.txt with your read tool and reply with its last line number only.",
+                         f"g18-t{i}"))
     final = turn("Fix the bug in calc.py with your edit tool so that add returns the sum, then reply "
                  "with exactly `CODE: <the project code I asked you to remember>`.", "g18-final", timeout=final_timeout)
     sess = session_for(layout, ws)
