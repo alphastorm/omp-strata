@@ -9,7 +9,7 @@ from omp_strata.common import atomic_write_json, read_json, sha256_file
 from omp_strata.profile import load
 from omp_strata.receipts import make_receipt, update_ledger, write_receipt
 from scripts.verify_release import rebind, verify
-from tests.candidate import CANDIDATE, REPO, single_gpu_lane
+from tests.candidate import CANDIDATE, QWEN38_BASE, REPO, single_gpu_lane
 from tests.unit.test_receipts import gpu_qualification_fixture, two_gpu_profile_data
 
 
@@ -37,9 +37,10 @@ class VerifyReleaseTests(unittest.TestCase):
         atomic_write_json(self.path, self.manifest)
 
     def use_two_gpu(self):
-        data = two_gpu_profile_data(self.profile.data)
+        data = two_gpu_profile_data(read_json(QWEN38_BASE))
         atomic_write_json(self.root / "profile.json", data)
         self.profile = load(self.root / "profile.json")
+        self.manifest["candidate_id"] = self.ledger["profile_id"] = self.profile.id
         self.manifest["profile"]["fingerprint"] = self.profile.fingerprint
         self.manifest["install"]["runtime_identity_sha256"] = "d" * 64
         self.ledger["profile_fingerprint"] = self.profile.fingerprint

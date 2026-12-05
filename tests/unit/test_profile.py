@@ -11,7 +11,7 @@ from omp_strata.profile import (DFLASH2_START_FLAGS, ENGINE_ENV_GROUPS, Profile,
                                 start_path_sources, validate)
 from omp_strata.receipts import schema_errors
 
-from tests.candidate import PROFILE
+from tests.candidate import PROFILE, QWEN38_BASE
 
 
 def plain_gguf_data(data, *, qwen_only=False):
@@ -41,7 +41,7 @@ def plain_gguf_data(data, *, qwen_only=False):
 
 def unpipelined_data():
     """Explicit default engine subject even when the selected lane pins reviewed stock engine options."""
-    data = read_json(PROFILE)
+    data = read_json(QWEN38_BASE)
     # Version-mutation tests need a coherent flat checkout even when CI selects a terminal-layout candidate.
     if has_terminal_layout(data["strata"]["tag"]):
         pins = read_json(Path(__file__).resolve().parents[2] /
@@ -889,7 +889,7 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual(before, selected)
 
     def test_default_subject_helpers_drop_drafting_without_changing_the_selected_profile(self):
-        selected = copy.deepcopy(self.data)
+        selected = read_json(QWEN38_BASE)
         selected["strata"]["drafting"] = "dflash2"
         selected["strata"]["drafting_args"] = {"--draft-conf": "0.5"}
         selected["model"]["dflash2_source"] = {"fixture": "selected drafter"}
@@ -897,7 +897,7 @@ class ProfileTests(unittest.TestCase):
         original_read = read_json
 
         def selected_read(path):
-            return copy.deepcopy(selected) if path == PROFILE else original_read(path)
+            return copy.deepcopy(selected) if path == QWEN38_BASE else original_read(path)
 
         with patch("tests.unit.test_profile.read_json", side_effect=selected_read):
             for helper in (unpipelined_data, single_gpu_data, multi_gpu_data, calibrated_multi_gpu_data, component_data):
@@ -1060,8 +1060,9 @@ class ProfileTests(unittest.TestCase):
 
     def test_missing_component_pins(self):
         cases = [("strata", "commit"), ("omp", "source_commit"), ("model", "revision"),
-                 ("model", "mtp_source", "revision"), ("omp", "artifacts"),
-                 ("model", "files"), ("strata", "artifacts", "engine_archive")]
+                 ("omp", "artifacts"), ("model", "files"), ("strata", "artifacts", "engine_archive")]
+        if "mtp_source" in self.data["model"]:
+            cases.append(("model", "mtp_source", "revision"))
         for keys in cases:
             with self.subTest(keys=keys):
                 data = copy.deepcopy(self.data)
@@ -1121,8 +1122,9 @@ class ProfileTests(unittest.TestCase):
                 data = copy.deepcopy(self.data)
                 data["strata"]["expected_engine_flags"].extend([flag, "1"])
                 self.assertTrue(validate(data))
-        self.data["strata"]["forbidden_engine_flags"].append("--max-context")
-        self.assertTrue(validate(self.data))
+        flash = read_json(QWEN38_BASE)
+        flash["strata"]["forbidden_engine_flags"].append("--max-context")
+        self.assertTrue(validate(flash))
 
     def test_tuning_flags_need_the_exact_pinned_stock_calibration(self):
         calibrated = read_json(Path(__file__).resolve().parents[2] /
@@ -1283,7 +1285,7 @@ class ProfileTests(unittest.TestCase):
                     self.assertEqual(expected_valid, not problems, problems)
 
     def test_budget_flag_cannot_enable_budget_mode_for_another_model(self):
-        self.data = plain_gguf_data(self.data)
+        self.data = plain_gguf_data(read_json(QWEN38_BASE))
         self.data["strata"]["forbidden_engine_flags"] = []
         self.data["strata"]["expected_engine_flags"].extend(["--resident-budget-gib", "71"])
         self.assertTrue(any("only for stock budget models" in p for p in validate(self.data)))

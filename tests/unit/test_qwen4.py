@@ -10,7 +10,7 @@ from unittest.mock import patch
 from omp_strata import fetch, install, lifecycle, ompcfg, qwen4
 from omp_strata.common import IntegrityError, read_json
 from omp_strata.layout import Layout
-from omp_strata.profile import Profile, load, validate
+from omp_strata.profile import load, validate
 from scripts import realhost_gates as gates, perf_probe, verify_release
 from tests.candidate import REPO
 
@@ -166,28 +166,28 @@ class Offline(unittest.TestCase):
             perf_probe.run(self.layout, [0], 0, 16, 1)
 
 
+def stock_lines(layout):
+    folder = layout.models_dir
+    build = layout.profile.data["strata"]["setup_args"]["model"]
+    engine = qwen4.engine_dir(layout) / "strata-q4-lite.exe"
+    return [
+        f"[strata] 2026-12-04 01:23:45 engine started: {engine} --serve --model "
+        f"{folder / f'Qwen4-35B-A3B-{build}.strata'} --ple-gguf {folder / 'Qwen4-35B-A3B-PLE-Q8_0.gguf'} "
+        f"--max-ctx 131072 --kv int8 --mtp {folder / 'Qwen4-35B-A3B-MTP.strata'} --spec 2 --vram-reserve 1536",
+        f"model Qwen4-35B-A3B tier {build} format v1 geometry q4_lite, 394 trunk tensors",
+        "PLE table Q8_0: 248320 rows",
+        "experts: 200 in VRAM (2.10 GiB), 5 in pinned host memory (0.20 GiB), ranked by expert id order; "
+        "card free before 23.00 GiB (elastic)",
+        "MTP: weights 30 MiB (fp32), experts 40 MiB, scratch + KV 25 MiB, load 0.9 s",
+    ]
+
+
 class Start(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix="root with spaces ")
         self.addCleanup(tmp.cleanup)
-        setup = {"family": qwen4.FAMILY, "model": "Balanced", "gpu": 1, "context": 131072}
-        self.layout = Layout(Path(tmp.name), Profile(Path("test.json"), {
-            "strata": {"setup_args": setup, "tag": qwen4.TAG, "model_name": qwen4.FAMILY + "-balanced"},
-            "model": {"variant": qwen4.FAMILY, "quantization": "Balanced"}}))
-        folder = self.layout.models_dir
-        engine = qwen4.engine_dir(self.layout) / "strata-q4-lite.exe"
-        self.lines = [
-            f"[strata] 2026-12-04 01:23:45 engine started: {engine} --serve --model "
-            f"{folder}/Qwen4-35B-A3B-Balanced.strata --ple-gguf {folder}/Qwen4-35B-A3B-PLE-Q8_0.gguf "
-            f"--max-ctx 131072 --kv int8 --mtp {folder}/Qwen4-35B-A3B-MTP.strata --spec 2 --vram-reserve 1536",
-            "model Qwen4-35B-A3B tier Balanced format v1 geometry q4_lite, 394 trunk tensors",
-            "PLE table Q8_0: 248320 rows",
-            "experts: 200 in VRAM (2.10 GiB), 5 in pinned host memory (0.20 GiB), ranked by expert id order; "
-            "card free before 23.00 GiB (elastic)",
-            "MTP: weights 30 MiB (fp32), experts 40 MiB, scratch + KV 25 MiB, load 0.9 s",
-        ]
-        # Match the path spelling on native Windows as well.
-        self.lines[0] = self.lines[0].replace(f"{folder}/", str(folder / "x")[:-1])
+        self.layout = Layout(Path(tmp.name), load(draft_path("rtx3090")))
+        self.lines = stock_lines(self.layout)
 
     def parse(self, lines, server=""):
         return qwen4.start_evidence(self.layout, server, "\n".join(lines))

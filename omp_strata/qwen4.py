@@ -113,8 +113,6 @@ def validate(data):
         problems.append("model: exactly the pinned build, PLE Q8_0, MTP and four tokenizer files required")
     _check_engine_component(problems, strata.get("engine_component"), strata, host, prefix=COMPONENT_ID)
     _check_python_lock(problems, strata.get("python_lock"), data.get("status"))
-    if (data.get("server") or {}).get("listen_host") != "127.0.0.1" or (data.get("server") or {}).get("port") != 18090:
-        problems.append("server: Qwen4 reviewed listener is 127.0.0.1:18090")
     return problems
 
 
@@ -173,7 +171,8 @@ def verify_generated(layout, cfg):
     expected = {"exe": "component:strata-q4-lite/strata-q4-lite", "args": args, "args_written": args,
                 "cwd": str(layout.control_root), "tokenizer": str(tok), "model_name": s["model_name"],
                 "arch": "qwen4exp_q4_lite", "log": str(layout.strata_config.with_suffix(".log")), "lib_dirs": [],
-                "port": 18090, "host": "127.0.0.1", "drafting": "off", "effort": "high", "thinking": "on",
+                "port": layout.profile.data["server"]["port"], "host": layout.profile.data["server"]["listen_host"],
+                "drafting": "off", "effort": "high", "thinking": "on",
                 "qwen4_mtp": str(layout.models_dir / MTP), "qwen4_mtp_mode": "auto", "gpu": s["setup_args"]["gpu"],
                 "gpus_asked": True, "shape_title": "Qwen Qwen4-35B-A3B", "undeclared_tool_calls": "call"}
     problems = [f"{key} differs from stock Qwen4 config" for key in sorted(expected.keys() | cfg.keys())

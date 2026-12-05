@@ -8,6 +8,7 @@ import os
 import unittest
 from pathlib import Path
 
+from omp_strata import qwen4
 from omp_strata.profile import gpu_requirements
 
 REPO = Path(__file__).resolve().parents[1]
@@ -21,6 +22,9 @@ def _version(text: str) -> tuple[int, ...]:
 
 
 _PINS = json.loads(PROFILE.read_text(encoding="utf-8"))
+# A subject that constructs a Flash-Next split, calibration, DFlash or GGUF option needs a Flash-Next model.
+# Client, lifecycle, receipt and rendering subjects still exercise PROFILE.
+QWEN38_BASE = REPO / "profiles" / f"{CURRENT}.json" if qwen4.is_pinned(_PINS) else PROFILE
 MULTI_GPU = len(gpu_requirements(_PINS["host"])) > 1
 single_gpu_lane = unittest.skipIf(MULTI_GPU, "G25 compares single-GPU profiles only; single-GPU lanes cover it")
 

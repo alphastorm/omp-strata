@@ -20,7 +20,7 @@ import unittest
 from unittest.mock import patch
 import urllib.request
 
-from omp_strata import common, dflash2, fetch, lifecycle, nvfp4, procs
+from omp_strata import common, dflash2, fetch, lifecycle, nvfp4, procs, qwen4
 from omp_strata.lifecycle import IDLE_STATES
 from omp_strata.layout import Layout
 from omp_strata.profile import ENGINE_ENV_GROUPS, Profile, engine_env_group_values, engine_env_groups, engine_env_union, load
@@ -1884,6 +1884,18 @@ class MultiGpuLifecycleTests(LifecycleFixture):
         data["server"] = self.layout.profile.data["server"]
         self.layout = Layout(self.layout.root, Profile(PROFILE, data))
         strata = data["strata"]
+        if qwen4.is_pinned(data):
+            from tests.unit.test_qwen4 import stock_lines
+            self.engine = procs.ProcInfo(101, 100, "engine-created", str(qwen4.engine_dir(self.layout) / qwen4.PROGRAM))
+            old = "SSD tier: stale start\n"
+            self.prepare_start(engine_prefix=old, engine_text="\n".join(stock_lines(self.layout)))
+            self.assertEqual("healthy", lifecycle.start(self.layout, tool_argv=["python"], log=self.messages.append)["state"])
+            run = common.read_json(self.layout.run_record)
+            self.assertEqual(self.engine.as_dict(), run["engine"])
+            self.assertEqual("hybrid", run["qwen4_start"]["placement"])
+            self.assertEqual(len(old.encode()), run["qwen4_start"]["engine_log_interval"]["start"])
+            self.assertNotIn("drafting", run)
+            return
         text = "engine ready\n"
         if self.layout.profile.multi_gpu:
             configured_split = strata["setup_args"]["layer_split"]
