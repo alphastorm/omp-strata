@@ -730,13 +730,14 @@ G13_KEY_ONLY_GET = ("/tool-media/",)
 G13_MODEL_PREFIXES = ("/v1/models/", "/models/")
 G13_PROTECTED_POST = ("/v1/chat/completions", "/v1/messages")
 # Controls, token counting and routes OMP never calls: only missing and wrong keys are sent, since a correct one would
-# change settings or VRAM, (un)load the model, run inference OMP does not use (v0.1.39's stateless Responses API, and
-# v0.2.0-beta's /v1/v1/ aliases of the Anthropic routes for clients whose base URL already ends in /v1), or
-# save/restore held conversations to/from slot files (v0.1.40.1's /slots/ prefix, opt-in and off in this profile).
+# change settings or VRAM, (un)load the model, run inference OMP does not use (v0.1.39's stateless Responses API,
+# v0.2.0-beta's /v1/v1/ aliases of the Anthropic routes for clients whose base URL already ends in /v1, and v0.2.27's
+# Hy4-Flash native /completion), or save/restore held conversations to/from slot files (v0.1.40.1's /slots/ prefix,
+# opt-in and off in this profile). v0.2.27's foreign-page guard names the whole /v1/ prefix as a POST target.
 # Stock answers 401 before it routes any POST, so the set holds on releases without a route.
 G13_KEY_ONLY_POST = ("/settings", "/load", "/unload", "/v1/load", "/v1/unload", "/v1/messages/count_tokens",
                      "/config", "/v1/vram", "/v1/responses", "/v1/responses/", "/slots/", "/v1/images/generations",
-                     "/v1/v1/messages", "/v1/v1/messages/count_tokens")
+                     "/v1/v1/messages", "/v1/v1/messages/count_tokens", "/completion", "/v1/")
 G13_PUBLIC_GET = ("/health", "/api/health", "/")
 # The web app's own files (prefixes), including v0.2.7's whitelisted translations and vendored KaTeX subtrees.
 G13_PUBLIC_STATIC = ("/web/", "/fonts/", "/web/locales/", "/web/vendor/")  # public by design, not probed
