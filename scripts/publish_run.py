@@ -20,6 +20,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from omp_strata import qwen4
 from omp_strata.common import atomic_write_json, is_sha256, read_json, release_version, sha256_bytes, sha256_file
 from omp_strata.layout import Layout
 from omp_strata.profile import load
@@ -143,9 +144,13 @@ def row_pass(row: dict) -> bool:
     return type(row.get("rc")) is int and row["rc"] == 0 and row.get("pass_observed") is True
 
 
+# The engine child of the server tree: strata.exe for Qwen3.8, the standalone program for the Qwen4 family.
+ENGINE_PROCESSES = frozenset({"strata.exe", qwen4.PROGRAM})
+
+
 def resource_values(result: dict) -> dict:
     engines = [item for item in result.get("server_tree_memory", [])
-               if item.get("process", "").lower() == "strata.exe"]
+               if item.get("process", "").lower() in ENGINE_PROCESSES]
     samples = result.get("gate_results", [])
     values = {
         "engine_peak_working_set": measured((item.get("peak_working_set") for item in engines), max),

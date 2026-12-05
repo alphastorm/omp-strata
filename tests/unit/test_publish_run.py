@@ -269,6 +269,14 @@ class MultiGpuPublicationTests(unittest.TestCase):
                     self.assertTrue({"gpu.2.peak_used_mib", "gpu.0.peak_used_mib", "gpu.sum.peak_used_mib"} <= names)
                     self.assertNotIn("gpu_memory_used_peak", names)
 
+    def test_g21_engine_peaks_include_the_qwen4_program(self):
+        # The Qwen4 lanes' G21 published as failed: their engine is strata-q4-lite.exe, not strata.exe (2026-12-05).
+        tree = [{"process": "python.exe", "peak_working_set": 4, "peak_private": 5},
+                {"process": "strata-q4-lite.exe", "peak_working_set": 2276925440, "peak_private": 34178568192}]
+        values = publish_run.resource_values({"server_tree_memory": tree})
+        self.assertEqual((2276925440, 34178568192),
+                         (values["engine_peak_working_set"], values["engine_peak_private_commit"]))
+
     def test_g21_uses_simultaneous_sum_and_indexed_records_not_scalar_samples(self):
         record = self.record("G21")
         result = self.result(record)
