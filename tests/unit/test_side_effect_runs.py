@@ -50,6 +50,14 @@ class SideEffectRuns(unittest.TestCase):
                                 ("bash", {"command": "python not_append.py"})])
         self.assertEqual(gates.count_runs(session, "append.py"), 0)
 
+    def test_an_eval_cell_that_shells_out_to_the_script_is_a_run(self):
+        # Qwen4 on the RTX PRO 6000 (2026-12-05) ran the fixture once from an eval cell; G14 counted 0 runs.
+        session = self.session([("eval", {"language": "py",
+                                          "code": 'result = await sh("python append.py", timeout=120)\nprint(result)'}),
+                                ("eval", {"language": "py", "code": 'print(open("append.py").read())'}),
+                                ("eval", {"language": "js", "code": "await sh`python3 append.py`"})])
+        self.assertEqual(gates.count_runs(session, "append.py"), 2)
+
     def test_no_session_has_no_runs(self):
         self.assertEqual(gates.count_runs(None, "append.py"), 0)
 

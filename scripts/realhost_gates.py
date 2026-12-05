@@ -243,13 +243,16 @@ def assistant_usages(session: Path | None) -> list[dict]:
 
 
 def count_runs(session: Path | None, script: str) -> int:
-    """Shell tool calls in the session that run `script` with Python. Reading, listing or printing the file is not
-    running it, so a model that inspects append.py before running it once still has exactly one run."""
-    run = re.compile(r"(?:^|[\s;&|(\"'\\/])(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?\s+(?:-\S+\s+)*[\"']?"
+    """Tool calls in the session that run `script` with Python. Reading, listing or printing the file is not
+    running it, so a model that inspects append.py before running it once still has exactly one run. Stock OMP 19.4's
+    eval tool can run the same shell command from a cell (Qwen4 on the RTX PRO 6000, 2026-12-05:
+    `await sh("python append.py", timeout=120)`), so eval code counts like a bash command."""
+    run = re.compile(r"(?:^|[\s;&|(\"'`\\/])(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?\s+(?:-\S+\s+)*[\"']?"
                      r"(?:[^\s\"']*[\\/])?" + re.escape(script) + r"\b")
+    fields = {"bash": "command", "eval": "code"}
     cycles = transcript.tool_cycles(transcript.load(session)) if session else []
-    return sum(1 for c in cycles
-               if c.get("name") == "bash" and run.search(str((c.get("arguments") or {}).get("command", ""))))
+    return sum(1 for c in cycles if c.get("name") in fields
+               and run.search(str((c.get("arguments") or {}).get(fields[c["name"]], ""))))
 
 
 def kill_tree(pid: int) -> None:
