@@ -17,7 +17,7 @@ import unittest
 from unittest.mock import patch
 
 from omp_strata import lifecycle
-from omp_strata.common import atomic_write_json, read_json, release_version
+from omp_strata.common import atomic_write_json, canonical_json, read_json, release_version, sha256_bytes
 from scripts import campaign
 from scripts.upstream_watch import API, GITHUB, Incomplete, REPOS
 from tests.unit.test_upstream_watch import FixtureTransport
@@ -959,6 +959,218 @@ class CampaignIntakeCoalescingTests(unittest.TestCase):
             self.assertEqual(before, path.read_bytes())
             done = qualify(omp["peeled_commit"])
         self.assertEqual("qualified", next(row for row in done["hosts"] if row["profile_id"] == route)["status"])
+
+
+class FirstQualificationTests(unittest.TestCase):
+    REASON = "First qualification of this profile family on this host"
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.record = read_json(ROOT / "releases/campaigns/v0.2.23+omp19.3.0.json")
+        self.record["status"] = "pending"
+        for row in self.record["hosts"]:
+            row.update(status="pending", result_refs=[], restored_state_ref=None)
+        self.path = campaign.campaign_path(self.root, self.record["tag"], self.record["omp_tag"])
+        atomic_write_json(self.path, self.record)
+        self.tags = ["--release", self.record["tag"], "--omp-tag", self.record["omp_tag"]]
+        self.suffix = "-strata0.2.23-omp19.3.0"
+        self.family = "win11-rtx5090-fixture-131k"
+        self.profile_id = self.family + self.suffix
+
+    def write_draft(self, profile_id=None, *, profile_status="draft", manifest_status="draft", **pins):
+        profile_id = profile_id or self.profile_id
+        snapshot = self.record["omp_release"]
+        asset = next(asset for asset in snapshot["assets"] if asset["name"] == "omp-windows-x64.exe")
+        data = {"profile_id": profile_id, "status": profile_status, "strata": {"tag": self.record["tag"]},
+                "omp": {"tag": snapshot["tag"], "source_commit": snapshot["peeled_commit"],
+                        "artifacts": {"windows-x64": {"file": asset["name"],
+                                                       **{k: asset[k] for k in ("url", "bytes", "sha256")}}}}}
+        for component, changes in pins.items():
+            data[component].update(changes)
+        atomic_write_json(self.root / f"profiles/{profile_id}.json", data)
+        result = f"releases/{profile_id}/manifest.json"
+        atomic_write_json(self.root / result, {
+            "candidate_id": profile_id, "status": manifest_status,
+            "profile": {"path": f"../../profiles/{profile_id}.json",
+                        "fingerprint": sha256_bytes(canonical_json(data))},
+        })
+        return result
+
+    def cli(self, command, *args):
+        with patch.object(campaign, "ROOT", self.root), contextlib.redirect_stdout(io.StringIO()) as stdout:
+            code = campaign.main([command, *self.tags, *args])
+        return code, json.loads(stdout.getvalue())
+
+    def add(self, profile_id=None, *, reason=REASON):
+        return self.cli("add-first", "--profile", profile_id or self.profile_id, "--reason", reason)
+
+    def assert_add_refused(self, message, profile_id=None, **kwargs):
+        before = self.path.read_bytes()
+        code, refusal = self.add(profile_id, **kwargs)
+        self.assertEqual(2, code)
+        self.assertEqual("refused", refusal["state"])
+        self.assertIn(message, refusal["reason"])
+        self.assertEqual(before, self.path.read_bytes())
+
+    def test_first_qualification_lifecycle_preserves_evidence_and_has_no_predecessor(self):
+        self.write_draft(self.family + "-strata0.2.22-omp19.2.1")  # An earlier draft is not a baseline.
+        self.write_draft()
+        code, opened = self.add()
+        self.assertEqual(0, code, opened)
+        self.assertEqual(self.record["hosts"], opened["hosts"][:-1])
+        row = opened["hosts"][-1]
+        self.assertEqual((self.profile_id, "rtx5090-win-a", "server", "pending"),
+                         (row["profile_id"], row["host"], row["kind"], row["status"]))
+        self.assertIsNone(row["predecessor"])
+        admission = row["first_qualification"]
+        self.assertEqual(self.REASON, admission["reason"])
+        self.assertEqual((0, opened), self.cli("status"))
+
+        def update(status, **evidence):
+            return campaign.set_host(self.root, self.record["tag"], self.profile_id, status,
+                                     omp_tag=self.record["omp_tag"], **evidence)["hosts"][-1]
+
+        for status in ("queued", "running"):
+            self.assertEqual(status, update(status)["status"])
+        failure = f"releases/{self.profile_id}/failed.json"
+        atomic_write_json(self.root / failure, {"failed_gate": "G15"})
+        self.assertEqual("failed", update("failed", result=failure)["status"])
+        self.assertEqual("queued", update("queued")["status"])
+        self.assertEqual("running", update("running")["status"])
+        result = self.write_draft(manifest_status="qualified")
+        with self.assertRaisesRegex(ValueError, "restored-state"):
+            update("qualified", result=result)
+        restored = f"releases/{self.profile_id}/restored-state.json"
+        atomic_write_json(self.root / restored, {"restored": True})
+        update("running", restored_state=restored)
+        with patch.object(campaign, "verify", return_value={"status": "qualified", "errors": []}):
+            sibling = self.family + "-arm"
+            alternate = self.write_draft(sibling + self.suffix, manifest_status="qualified")
+            lane = ((self.family, sibling), "rtx5090-win-a", "server")
+            # Registering this family as a normal lane later does not change the exact draft that was admitted.
+            with patch.object(campaign, "LANES", (*campaign.LANES, lane)):
+                with self.assertRaisesRegex(ValueError, "ready qualified"):
+                    update("qualified", result=alternate)
+            self.write_draft(manifest_status="qualified", omp={"source_commit": "f" * 40})
+            with self.assertRaisesRegex(ValueError, "frozen client"):
+                update("qualified", result=result)
+            self.write_draft(manifest_status="qualified")
+            done = update("qualified", result=result)
+        self.assertEqual(("qualified", [failure, result], restored),
+                         (done["status"], done["result_refs"], done["restored_state_ref"]))
+        self.assertEqual((None, admission), (done["predecessor"], done["first_qualification"]))
+        self.assertEqual(done, self.cli("status")[1]["hosts"][-1])
+        with self.assertRaisesRegex(ValueError, "invalid host transition"):
+            update("queued")
+
+    def test_first_drafts_append_independently_on_all_three_hosts(self):
+        expected = []
+        for gpu in ("rtxpro6000", "rtx5090", "rtx3090"):
+            profile_id = f"win11-{gpu}-new-family" + self.suffix
+            self.write_draft(profile_id)
+            code, record = self.add(profile_id)
+            self.assertEqual(0, code, record)
+            expected.append((profile_id, gpu + "-win-a", None))
+        self.assertEqual(self.record["hosts"], record["hosts"][:-3])
+        self.assertEqual(expected, [(row["profile_id"], row["host"], row["predecessor"])
+                                    for row in record["hosts"][-3:]])
+
+    def test_first_refuses_missing_profile_or_manifest(self):
+        manifest = self.write_draft()
+        for missing, path in (("profile", f"profiles/{self.profile_id}.json"), ("manifest", manifest)):
+            with self.subTest(missing=missing):
+                self.write_draft()
+                (self.root / path).unlink()
+                self.assert_add_refused(f"{missing} is missing")
+
+    def test_first_refuses_non_draft_profile_or_manifest(self):
+        for statuses, reason in (({"profile_status": "candidate"}, "profile is not a draft"),
+                                 ({"manifest_status": "qualified"}, "manifest is not a draft")):
+            with self.subTest(statuses=statuses):
+                self.write_draft(**statuses)
+                self.assert_add_refused(reason)
+
+    def test_first_refuses_another_tuple_in_the_id_or_pins(self):
+        for changes in ({"strata": {"tag": "v0.2.22"}}, {"omp": {"tag": "v19.2.1"}}):
+            with self.subTest(changes=changes):
+                self.write_draft(**changes)
+                self.assert_add_refused("campaign release tuple")
+        other = self.family + "-strata0.2.23-omp19.2.1"
+        self.write_draft(other)
+        self.assert_add_refused("campaign release tuple", other)
+
+    def test_first_refuses_an_existing_row(self):
+        self.write_draft()
+        self.assertEqual(0, self.add()[0])
+        self.assert_add_refused("already a row")
+
+    def test_first_refuses_a_qualified_predecessor_in_another_variant_of_the_lane(self):
+        alternate = "win11-rtx5090-iq3s-131k-lowram" + self.suffix
+        row = next(row for row in self.record["hosts"]
+                   if row["profile_id"] == "win11-rtx5090-coder-iq1m-131k" + self.suffix)
+        predecessor = row["predecessor"]
+        self.write_draft(alternate)
+        self.assert_add_refused("qualified predecessor " + predecessor["profile_id"], alternate)
+        # A qualified sibling still disqualifies this as a first even if the current campaign did not derive its row.
+        self.record["hosts"].remove(row)
+        atomic_write_json(self.path, self.record)
+        source = ROOT / predecessor["manifest"]
+        atomic_write_json(self.root / predecessor["manifest"], read_json(source))
+        self.assert_add_refused("qualified predecessor " + predecessor["profile_id"], alternate)
+
+    def test_first_refuses_a_qualified_predecessor_even_outside_the_registered_lanes(self):
+        self.write_draft()
+        old = self.family + "-strata0.2.22-omp19.2.1"
+        self.write_draft(old, manifest_status="qualified", strata={"tag": "v0.2.22"}, omp={"tag": "v19.2.1"})
+        self.assert_add_refused("qualified predecessor " + old)
+
+    def test_first_refuses_an_unbound_draft_manifest_or_client_snapshot(self):
+        ref = self.write_draft()
+        manifest = read_json(self.root / ref)
+        manifest["profile"]["fingerprint"] = "0" * 64
+        atomic_write_json(self.root / ref, manifest)
+        self.assert_add_refused("manifest/profile identity mismatch")
+        self.write_draft(omp={"source_commit": "f" * 40})
+        self.assert_add_refused("frozen client")
+
+    def test_first_refuses_an_empty_reason(self):
+        self.write_draft()
+        self.assert_add_refused("reason", reason=" \t")
+
+    def test_first_cannot_reopen_a_completed_or_older_tuple(self):
+        self.write_draft()
+        complete = copy.deepcopy(self.record)
+        complete["status"] = "complete"
+        for row in complete["hosts"]:
+            row["status"] = "qualified"
+        atomic_write_json(self.path, complete)
+        self.assert_add_refused("immutable")
+
+        atomic_write_json(self.path, self.record)
+        newer = copy.deepcopy(self.record)
+        newer["tag"] = "v0.2.24"
+        for asset in newer["assets"]:
+            asset["url"] = asset["url"].replace("/v0.2.23/", "/v0.2.24/")
+        for row in newer["hosts"]:
+            row["profile_id"] = row["profile_id"].replace("-strata0.2.23-", "-strata0.2.24-")
+        atomic_write_json(campaign.campaign_path(self.root, newer["tag"], newer["omp_tag"]), newer)
+        self.assert_add_refused("newest stable")
+
+    def test_schema_requires_first_qualification_exactly_when_predecessor_is_null(self):
+        record = copy.deepcopy(self.record)
+        row = record["hosts"][0]
+        predecessor = row["predecessor"]
+        row["predecessor"] = None
+        with self.assertRaisesRegex(ValueError, r"first_qualification: required"):
+            campaign.validate(record)
+        row["first_qualification"] = {"reason": self.REASON}
+        with self.assertRaisesRegex(ValueError, r"added_utc: required"):
+            campaign.validate(record)
+        row["first_qualification"]["added_utc"] = "2026-11-29T07:00:00Z"
+        campaign.validate(record)
+        row["predecessor"] = predecessor
+        with self.assertRaisesRegex(ValueError, r"predecessor: invalid type"):
+            campaign.validate(record)
 
 
 class CampaignContractTests(unittest.TestCase):

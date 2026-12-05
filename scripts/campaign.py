@@ -3,6 +3,7 @@
 
 Usage: python3 scripts/campaign.py open --release v0.1.45
        python3 scripts/campaign.py status [--release v0.1.45]
+       python3 scripts/campaign.py add-first --release TAG --omp-tag TAG --profile ID --reason TEXT
        python3 scripts/campaign.py set-host --release v0.1.45 --profile ID --status queued
 
 Exit 0 = recorded/read, 2 = refused, 4 = unavailable metadata (never no update).
@@ -19,7 +20,8 @@ import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from omp_strata import lifecycle
-from omp_strata.common import atomic_write_json, prerelease_tag, read_json, utc_now
+from omp_strata.common import atomic_write_json, canonical_json, prerelease_tag, read_json, sha256_bytes, utc_now
+from omp_strata.profile import PROFILE_ID
 from omp_strata.receipts import schema_errors
 from scripts.upstream_watch import (API, Incomplete, REPOS, assert_same_release, auth_token, campaign_name,
                                    client_matches, discover_release, version)
@@ -28,7 +30,7 @@ from scripts.verify_release import verify
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schemas/release-campaign.schema.json"
 # Lanes, not version pins. Only qualified release manifests select their predecessors.
-# One row per lane. A lane lists its stock variants' profile families (each a profile of its own, AGENTS.md); its
+# One derived row per lane. A lane lists its stock variants' profile families (each a profile of its own, AGENTS.md); its
 # predecessor is the newest qualified profile across them, and the next candidate keeps that variant. Several qualified
 # variants at the same Strata and OMP release rank by this order, the lane's current variant last.
 LANES = (
@@ -66,6 +68,7 @@ LANES = (
       "client-rtxpro6000-262k-df2-pledirect-kvvram-envpgt", "client-rtxpro6000-262k-df2-pledirect-kvvram-envpg"),
      "mac-studio-client", "client-route"),
 )
+PROFILE_TUPLE_SUFFIX = r"-strata[0-9.]+-omp[0-9.]+"
 TRANSITIONS = {
     "pending": {"queued", "blocked"}, "queued": {"running", "blocked"},
     "running": {"qualified", "failed", "blocked"}, "failed": {"queued", "blocked"},
@@ -179,14 +182,21 @@ def _keeps_terminal(stored, row):
 
 
 def persist(path, record):
-    """The one campaign writer. It refuses unless this thread holds the campaign lock of the file's repository, and
-    never replaces a host row terminal on disk with a non-terminal one, whatever the caller read earlier."""
+    """Write under the repository's campaign lock; preserve terminal rows and allow only a pending first-row append."""
     if path.parents[2].resolve() not in _held_roots():
         raise ValueError(f"{path.name}: writing a campaign requires holding the campaign lock; nothing was written")
     validate(record)
     if path.is_file():
-        stored = read_campaign(path)["hosts"]
-        if len(stored) != len(record["hosts"]) or not all(map(_keeps_terminal, stored, record["hosts"])):
+        prior = read_campaign(path)
+        stored, rows = prior["hosts"], record["hosts"]
+        if len(rows) == len(stored) + 1:
+            added = rows[-1]
+            kept = (prior["status"] in ("pending", "running") and added["predecessor"] is None
+                    and added["status"] == "pending" and "superseded_by" not in added
+                    and all(old == row for old, row in zip(stored, rows)))
+        else:
+            kept = len(stored) == len(rows) and all(map(_keeps_terminal, stored, rows))
+        if not kept:
             raise ValueError(f"{path.name}: a terminal host row cannot be replaced; nothing was written")
     atomic_write_json(path, record)
 
@@ -240,7 +250,7 @@ def host_rows(root, tag, candidate_omp=None):
             for path in (root / folder).glob(family + "-strata*.json"):
                 profile = read_json(path)
                 identifier = profile["profile_id"]
-                if not re.fullmatch(re.escape(family) + r"-strata[0-9.]+-omp[0-9.]+", identifier):
+                if not re.fullmatch(re.escape(family) + PROFILE_TUPLE_SUFFIX, identifier):
                     continue
                 manifest_ref = f"releases/{identifier}/manifest.json"
                 manifest = read_json(root / manifest_ref)
@@ -389,7 +399,7 @@ def evidence_path(root, ref):
 
 def lane_variant(row_id, candidate_id):
     """True when `candidate_id` names another stock variant of `row_id`'s lane at the same Strata and OMP release."""
-    pattern = r"(.+)(-strata[0-9.]+-omp[0-9.]+)"
+    pattern = rf"(.+)({PROFILE_TUPLE_SUFFIX})"
     row, other = re.fullmatch(pattern, row_id), re.fullmatch(pattern, candidate_id or "")
     return bool(row and other and row[2] == other[2] and row[1] != other[1]
                 and any(row[1] in families and other[1] in families for families, _, _ in LANES))
@@ -404,17 +414,101 @@ def candidate_clients(root, profile_path, kind):
             for member in profile["members"]]
 
 
+def _edit_record(root, records, tag, omp_tag):
+    """Select from the checked records; report an alternate identity rather than redirecting the write."""
+    name = campaign_name(tag, omp_tag)
+    for prior in records:
+        if campaign_name(prior["tag"], prior.get("omp_tag")) == name:
+            return prior
+    if omp_tag is not None:
+        refuse_alias(root, records, tag, omp_tag, (version(tag), version(omp_tag)))
+    raise ValueError(f"{name}: no such campaign")
+
+
+def _qualified_predecessor(root, record, family):
+    families = next((families for families, _, _ in LANES if family in families), (family,))
+    for row in record["hosts"]:
+        predecessor = row["predecessor"]
+        if predecessor is not None and predecessor["profile_id"].rsplit("-strata", 1)[0] in families:
+            return predecessor["profile_id"]
+    # Also look outside LANES: a previously qualified but unregistered family is not a first qualification.
+    for sibling in families:
+        for path in (root / "releases").glob(f"{sibling}-strata*-omp*/manifest.json"):
+            identifier = path.parent.name
+            if not re.fullmatch(re.escape(sibling) + PROFILE_TUPLE_SUFFIX, identifier):
+                continue
+            manifest = read_json(path)
+            if manifest["candidate_id"] != identifier:
+                raise ValueError("predecessor manifest/profile identity mismatch")
+            if manifest["status"] == "qualified":
+                return identifier
+    return None
+
+
+def add_first(root, tag, profile_id, reason, *, omp_tag):
+    """Lead-only admission of one exact server draft without a qualified predecessor; never qualifies it."""
+    reason = reason.strip()
+    if not reason:
+        raise ValueError("first qualification requires a nonblank reason")
+    if not PROFILE_ID.fullmatch(profile_id):
+        raise ValueError("invalid profile id")
+    with campaign_lock(root):
+        records = campaigns(root)
+        record = _edit_record(root, records, tag, omp_tag)
+        if not tuple_generation(record) or record["prerelease"]:
+            raise ValueError("first qualification requires a stable tuple campaign")
+        if record["status"] in ("complete", "superseded"):
+            raise ValueError("superseded/complete campaign evidence is immutable")
+        if _newest_stable(records, record) is not record:
+            raise ValueError("first qualification requires the newest stable tuple campaign")
+        if any(row["profile_id"] == profile_id for row in record["hosts"]):
+            raise ValueError(f"{profile_id} is already a row in this campaign")
+
+        strata_tag, client_tag = (record[key].removeprefix("v") for key in ("tag", "omp_tag"))
+        family = profile_id.removesuffix(f"-strata{strata_tag}-omp{client_tag}")
+        if family == profile_id:
+            raise ValueError("profile id does not name the campaign release tuple")
+        # A deployment label is given by the public Windows profile prefix, not a particular GPU model.
+        host = next((host for _, host, kind in LANES if kind == "server"
+                     and family.startswith(f"win11-{host.removesuffix('-win-a')}-")), None)
+        if host is None:
+            raise ValueError("profile id does not name a campaign host")
+        profile_path = root / "profiles" / f"{profile_id}.json"
+        manifest_path = root / "releases" / profile_id / "manifest.json"
+        if not profile_path.is_file():
+            raise ValueError(f"{profile_id}: profile is missing")
+        profile = read_json(profile_path)
+        if profile["status"] != "draft":
+            raise ValueError(f"{profile_id}: profile is not a draft")
+        client = profile["omp"]
+        if profile["strata"]["tag"] not in (strata_tag, f"v{strata_tag}") or client["tag"] not in (
+                client_tag, f"v{client_tag}"):
+            raise ValueError("profile pins do not match the campaign release tuple")
+        if not client_matches(record["omp_release"], client.get("source_commit"), client.get("artifacts")):
+            raise ValueError("draft's OMP client differs from the campaign's frozen client snapshot")
+        if not manifest_path.is_file():
+            raise ValueError(f"{profile_id}: release manifest is missing")
+        manifest = read_json(manifest_path)
+        if manifest["status"] != "draft":
+            raise ValueError(f"{profile_id}: release manifest is not a draft")
+        if (profile["profile_id"] != profile_id or manifest["candidate_id"] != profile_id
+                or manifest.get("kind") == "client-route"
+                or (manifest_path.parent / manifest["profile"]["path"]).resolve() != profile_path.resolve()
+                or manifest["profile"]["fingerprint"] != sha256_bytes(canonical_json(profile))):
+            raise ValueError("draft manifest/profile identity mismatch")
+        predecessor = _qualified_predecessor(root, record, family)
+        if predecessor is not None:
+            raise ValueError(f"{profile_id} has qualified predecessor {predecessor}; use the normal lane")
+        record["hosts"].append({"profile_id": profile_id, "host": host, "kind": "server", "predecessor": None,
+                                "first_qualification": {"reason": reason, "added_utc": utc_now()}, "status": "pending",
+                                "result_refs": [], "restored_state_ref": None, "disposition_notes": []})
+        persist(campaign_path(root, tag, omp_tag), record)
+        return record
+
+
 def set_host(root, tag, profile_id, status, *, result=None, restored_state=None, note=None, omp_tag=None):
     with campaign_lock(root):
-        # Every stored campaign, read under the lock: misnamed files and aliases of one tuple refuse before any write.
-        records = campaigns(root)
-        campaign_file = campaign_path(root, tag, omp_tag)
-        record = next((prior for prior in records
-                       if campaign_path(root, prior["tag"], prior.get("omp_tag")) == campaign_file), None)
-        if record is None:
-            if omp_tag is not None:
-                refuse_alias(root, records, tag, omp_tag, (version(tag), version(omp_tag)))
-            raise ValueError(f"{campaign_file.name}: no such campaign")
+        record = _edit_record(root, campaigns(root), tag, omp_tag)
         row = next((row for row in record["hosts"] if row["profile_id"] == profile_id), None)
         if row is None:
             raise ValueError("profile is not a member of this campaign")
@@ -435,7 +529,7 @@ def set_host(root, tag, profile_id, status, *, result=None, restored_state=None,
             manifest = read_json(path)
             checked = verify(path, require_ready=True)
             selected = manifest.get("candidate_id")
-            if ((selected != profile_id and not lane_variant(profile_id, selected))
+            if ((selected != profile_id and (row["predecessor"] is None or not lane_variant(profile_id, selected)))
                     or checked["status"] != "qualified" or checked["errors"]):
                 raise ValueError("result is not this profile's ready qualified release manifest")
             if (manifest.get("kind") == "client-route") != (row["kind"] == "client-route"):
@@ -459,7 +553,7 @@ def set_host(root, tag, profile_id, status, *, result=None, restored_state=None,
         if note and note not in row["disposition_notes"]:
             row["disposition_notes"].append(note)
         record["status"] = state(record["hosts"])
-        persist(campaign_file, record)
+        persist(campaign_path(root, tag, omp_tag), record)
         return record
 
 
@@ -474,6 +568,11 @@ def main(argv=None):
     status = commands.add_parser("status")
     status.add_argument("--release")
     status.add_argument("--omp-tag")
+    first = commands.add_parser("add-first", help="lead only: add one draft with no qualified predecessor")
+    first.add_argument("--release", required=True)
+    first.add_argument("--omp-tag", required=True)
+    first.add_argument("--profile", required=True)
+    first.add_argument("--reason", required=True)
     update = commands.add_parser("set-host")
     update.add_argument("--release", required=True)
     update.add_argument("--profile", required=True)
@@ -501,6 +600,8 @@ def main(argv=None):
             if args.omp_tag and not args.release:
                 raise ValueError("--omp-tag requires --release")
             result = read_campaign(campaign_path(ROOT, args.release, args.omp_tag)) if args.release else campaigns(ROOT)
+        elif args.command == "add-first":
+            result = add_first(ROOT, args.release, args.profile, args.reason, omp_tag=args.omp_tag)
         else:
             result = set_host(ROOT, args.release, args.profile, args.status, result=args.result,
                               restored_state=args.restored_state, note=args.note, omp_tag=args.omp_tag)

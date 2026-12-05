@@ -673,6 +673,12 @@ instead of its predecessor's, while each row still records the predecessor's own
 Run edits from one operator checkout and commit the resulting campaign changes; atomic files are not a
 distributed multi-writer store.
 
+For a new server profile family with no qualified predecessor, the lead runs `python3 scripts/campaign.py add-first
+--release <tag> --omp-tag <tag> --profile <id> --reason "<reason>"` against the newest open stable tuple campaign. The
+profile and its manifest must both be drafts of that tuple, and the profile ID must name the public host. The
+command adds one pending row with `predecessor: null` and timestamps the reason in `first_qualification`. It neither
+qualifies the draft nor creates rollback evidence; the same `set-host` transitions and restoration requirements apply.
+
 Opening a newer stable release adds `superseded_by` and a disposition note to **pending** rows of older stable campaigns.
 Queued/running/qualified/failed/blocked rows and their result/restoration references are untouched; complete
 campaigns are immutable. Interrupted coalescing converges when `open` is repeated. A campaign is `pending`
