@@ -1,10 +1,10 @@
 """Stock Strata engine component tarballs (v0.2.1+): inspect them and stage one into the native engine folder.
 
-A component release ships its engine as `strata-engine-<version>-<platform>-<backend>-<variant>.tar.gz`, every file at
-the archive root, plus `engine-component.json` listing each other file's bytes and SHA-256. Stock native setup.py (its
-packaged-Control mode off) still asks for the old single zip, but takes its "ready-made engine already installed" path
-when `engine/` already holds BUILD.json and strata.exe of a sufficient version. omp-strata therefore stages the verified
-files there itself before setup runs; setup downloads and compiles nothing.
+A component release ships its engine as `strata-engine-<version>-<platform>-<backend>-<variant>.tar.gz`, with files at
+the archive root or directly under `licenses/`. `engine-component.json` lists each other file's bytes and SHA-256.
+Stock native setup.py (its packaged-Control mode off) still asks for the old single zip, but takes its "ready-made
+engine already installed" path when `engine/` already holds BUILD.json and strata.exe of a sufficient version.
+omp-strata therefore stages the verified files there itself before setup runs; setup downloads and compiles nothing.
 
 Trust: the archive is pinned by the publisher's SHA-256, the profile pins the raw manifest's SHA-256 and BUILD.json's
 identity, and every member is checked against the manifest. The manifest's ed25519 signature is not verified, and no
@@ -19,6 +19,7 @@ import os
 import re
 import shutil
 import tarfile
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
@@ -28,6 +29,8 @@ from .common import CHUNK, IntegrityError, sha256_file, verify_file
 MANIFEST = "engine-component.json"
 BUILD = "BUILD.json"
 ENTRYPOINT = "strata.exe"
+LICENSE_DIR = "licenses"
+LICENSE_PREFIX = LICENSE_DIR + "/"
 MAX_MEMBERS = 32
 MAX_JSON_BYTES = 1 << 20
 MAX_TOTAL_BYTES = 4 << 30
@@ -44,9 +47,15 @@ class ComponentFormat:
     prefix: str = "strata-engine"
     max_members: int = MAX_MEMBERS
     max_total_bytes: int = MAX_TOTAL_BYTES
+    shape: str | None = None
+    required_files: tuple[str, ...] = ()
 
 
 QWEN_FORMAT = ComponentFormat()
+Q4LITE_FORMAT = ComponentFormat(
+    component_id="strata-q4-lite", prefix="strata-q4-lite", shape="q4_lite",
+    required_files=("strata-q4-lite.exe", "MSVCP140.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll"),
+)
 
 
 def archive_name(version: str, platform: str, backend: str, variant: str, *,
@@ -69,8 +78,24 @@ def _strict_json(data: bytes, what: str) -> dict:
     return value
 
 
+def _has_licenses(paths: Iterable[str]) -> bool:
+    return any(path.startswith(LICENSE_PREFIX) for path in paths)
+
+
+def _add_file_path(name: str, folded: set[str]) -> bool:
+    """Only plain root names or one level under licenses/, without Windows name collisions."""
+    nested = name.startswith(LICENSE_PREFIX)
+    if not PLAIN_NAME.fullmatch(name, len(LICENSE_PREFIX) if nested else 0):
+        return False
+    key = name.casefold()
+    if key in folded or (nested and LICENSE_DIR in folded) or (key == LICENSE_DIR and _has_licenses(folded)):
+        return False
+    folded.add(key)
+    return True
+
+
 def _members(tar: tarfile.TarFile, *, format: ComponentFormat = QWEN_FORMAT) -> dict[str, tarfile.TarInfo]:
-    """Every archive member: regular files at the root only, plain unique names, bounded sizes."""
+    """Only regular files with unique component paths and bounded sizes; no directory members."""
     out: dict[str, tarfile.TarInfo] = {}
     folded: set[str] = set()
     total = 0
@@ -80,13 +105,12 @@ def _members(tar: tarfile.TarFile, *, format: ComponentFormat = QWEN_FORMAT) -> 
         name = info.name
         if not info.isreg() or info.issparse():
             raise IntegrityError(f"engine archive member {name!r} is not a regular file")
-        if not PLAIN_NAME.match(name) or name.casefold() in folded:
-            raise IntegrityError(f"engine archive member name {name!r} is not a unique top-level file name")
+        if not _add_file_path(name, folded):
+            raise IntegrityError(f"engine archive member name {name!r} is not a unique component file path")
         total += info.size
         if total > format.max_total_bytes:
             raise IntegrityError("engine archive unpacks to more than the bounded size")
         out[name] = info
-        folded.add(name.casefold())
     return out
 
 
@@ -117,6 +141,8 @@ def _manifest_files(manifest: dict, *, platform: str, backend: str, variant: str
     """The manifest's identity checks; returns its file table keyed by name."""
     want = {"schema_version": 2, "id": format.component_id, "platform": platform, "backend": backend, "variant": variant,
             "entrypoint": format.entrypoint}
+    if format.shape is not None:
+        want["shape"] = format.shape
     for key, value in want.items():
         if manifest.get(key) != value:
             raise IntegrityError(f"{MANIFEST}: {key} {manifest.get(key)!r} != {value!r}")
@@ -130,14 +156,14 @@ def _manifest_files(manifest: dict, *, platform: str, backend: str, variant: str
     if not isinstance(rows, list) or not rows:
         raise IntegrityError(f"{MANIFEST}: files list required")
     files: dict[str, dict] = {}
+    folded = {MANIFEST.casefold()}
     for row in rows:
         if (not isinstance(row, dict) or set(row) != {"path", "sha256", "bytes"} or not isinstance(row["path"], str)
-                or not PLAIN_NAME.match(row["path"]) or row["path"] in (MANIFEST,) or row["path"] in files
                 or not isinstance(row["sha256"], str) or not SHA256.match(row["sha256"])
-                or type(row["bytes"]) is not int or row["bytes"] < 0):
+                or type(row["bytes"]) is not int or row["bytes"] < 0 or not _add_file_path(row["path"], folded)):
             raise IntegrityError(f"{MANIFEST}: malformed or duplicate file entry {row!r}")
         files[row["path"]] = row
-    for name in (format.entrypoint, BUILD):
+    for name in (format.entrypoint, BUILD, *format.required_files):
         if name not in files:
             raise IntegrityError(f"{MANIFEST}: {name} is not listed")
     return files
@@ -157,7 +183,7 @@ def _build_checks(build: dict, version: str) -> None:
 
 def inspect_archive(archive: Path, artifact: dict, *, platform: str = "windows-x86_64", backend: str = "cuda",
                     variant: str = "cuda13", format: ComponentFormat = QWEN_FORMAT) -> dict:
-    """Verify a component tarball against its artifact pin and its own manifest, without writing anything.
+    """Verify a component tarball against its artifact pin and its manifest without staging its contents.
 
     Returns {"engine_version", "pin" (the profile's strata.engine_component), "build", "archs", "min_driver"}."""
     verify_file(archive, artifact["bytes"], artifact["sha256"], source=artifact.get("sha256_source", "artifact pin"),
@@ -234,10 +260,19 @@ def verify_tree(directory: Path, pin: dict, *, engine_version: str, format: Comp
     files = _manifest_files(_strict_json(raw, MANIFEST), platform=pin["platform"], backend=pin["backend"],
                             variant=pin["variant"], format=format)
     present = {}
+    licenses = _has_licenses(files)
     for entry in directory.iterdir():
-        if entry.is_symlink() or not entry.is_file():
+        if licenses and entry.name == LICENSE_DIR:
+            if entry.is_symlink() or entry.is_junction() or not entry.is_dir():
+                raise IntegrityError(f"{entry} is not a plain directory")
+            for child in entry.iterdir():
+                if child.is_symlink() or not child.is_file():
+                    raise IntegrityError(f"{child} is not a regular file")
+                present[LICENSE_PREFIX + child.name] = child
+        elif entry.is_symlink() or not entry.is_file():
             raise IntegrityError(f"{entry} is not a regular file")
-        present[entry.name] = entry
+        else:
+            present[entry.name] = entry
     if set(present) != set(files) | {MANIFEST}:
         raise IntegrityError(f"{directory} differs from the pinned component: "
                              + ", ".join(sorted(set(present) ^ (set(files) | {MANIFEST}))))
@@ -272,6 +307,8 @@ def stage(archive: Path, directory: Path, artifact: dict, pin: dict, *, engine_v
             members = _members(tar, format=format)
             files = _manifest_files(_strict_json(_read_small(tar, members[MANIFEST]), MANIFEST),
                                     platform=pin["platform"], backend=pin["backend"], variant=pin["variant"], format=format)
+            if _has_licenses(members):
+                (tmp / LICENSE_DIR).mkdir()
             for name, info in members.items():
                 handle = tar.extractfile(info)
                 if handle is None:

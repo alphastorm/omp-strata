@@ -1803,9 +1803,10 @@ START_FALLBACK_LINES_0_1_69 = START_FALLBACK_LINES_0_1_57 | {
     # b28ca95e generate.cpp:9375-9395 saves an otherwise refused start by moving all routed experts to host RAM.
     "zero_slot_expert_cache": "strata generate: 0-slot expert cache mode (k_floor = 0):",
 }
-# The v0.2.23 tag keeps the same start fallback diagnostics.
+# v0.2.23 and the v0.2.27 server / 0.1.73 component retain these diagnostics.
 START_FALLBACK_LINES = {(0, 1, 56): START_FALLBACK_LINES_0_1_56, (0, 1, 57): START_FALLBACK_LINES_0_1_57,
-                        (0, 1, 69): START_FALLBACK_LINES_0_1_69, (0, 1, 70): START_FALLBACK_LINES_0_1_69}
+                        (0, 1, 69): START_FALLBACK_LINES_0_1_69, (0, 1, 70): START_FALLBACK_LINES_0_1_69,
+                        (0, 1, 73): START_FALLBACK_LINES_0_1_69}
 
 
 def start_fallback_lines(engine_version: str) -> dict[str, str]:

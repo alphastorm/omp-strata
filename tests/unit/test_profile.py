@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from omp_strata.common import canonical_json, read_json, sha256_bytes
 from omp_strata.layout import has_terminal_layout
-from omp_strata.profile import (DFLASH2_START_FLAGS, ENGINE_ENV_GROUPS, Profile, engine_env_groups,
+from omp_strata.profile import (DFLASH2_START_FLAGS, ENGINE_ENV_GROUPS, Profile, _check_engine_component, engine_env_groups,
                                 engine_env_group_values, engine_env_preconditions, gpu_requirements, load,
                                 start_path_sources, validate)
 from omp_strata.receipts import schema_errors
@@ -166,6 +166,23 @@ class ComponentEngineProfileTests(unittest.TestCase):
     def test_a_component_engine_is_pinned_apart_from_the_app_tag(self):
         self.assertEqual([], validate(component_data()))
 
+    def test_component_url_must_use_the_exact_reviewed_release_for_app_and_component(self):
+        # Q4 Lite uses the same pin validator as strata-engine, with a separate component id.
+        for app_tag, prefix, version, asset_tag in (
+            ("v0.2.27", "strata-engine", "0.1.73", "v0.2.25"),
+            ("v0.2.27", "strata-q4-lite", "0.1.74", "v0.2.26"),
+            ("v0.2.28", "strata-engine", "0.1.73", "v0.2.28"),
+            ("v0.2.27", "other-engine", "0.1.73", "v0.2.27"),
+        ):
+            file = f"{prefix}-{version}-windows-x86_64-cuda-cuda13.tar.gz"
+            for url_tag in sorted({"v0.2.25", "v0.2.26", "v0.2.27", asset_tag}):
+                with self.subTest(app_tag=app_tag, prefix=prefix, url_tag=url_tag):
+                    url = f"https://github.com/Niko1221/Strata/releases/download/{url_tag}/{file}"
+                    strata = dict(tag=app_tag, engine_version=version, artifacts={"engine_archive": {"file": file, "url": url}})
+                    problems = []
+                    _check_engine_component(problems, COMPONENT_PIN, strata, {"os": "windows"}, prefix=prefix)
+                    self.assertEqual(url_tag == asset_tag, not problems, problems)
+
     def test_terminal_setup_requires_a_staged_component_not_just_an_archive(self):
         data = component_data()
         data["strata"]["tag"] = "v0.2.16"
@@ -277,7 +294,7 @@ class EngineEnvProfileTests(unittest.TestCase):
                 self.assertIn("strata.engine_env: sm86_table requires more than 16 GiB VRAM on every card", validate(data))
                 card["min_gpu_vram_mib"] = original
 
-    def test_0170_admits_the_three_reviewed_env_shapes_but_0171_does_not(self):
+    def test_only_reviewed_engines_admit_the_three_env_shapes(self):
         profiles = Path(__file__).resolve().parents[2] / "profiles"
         lanes = (
             "rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking",
@@ -286,9 +303,11 @@ class EngineEnvProfileTests(unittest.TestCase):
         )
         for lane in lanes:
             predecessor = read_json(profiles / f"win11-{lane}-strata0.2.22-omp19.2.1.json")
-            for tag, version, problems in (
-                ("v0.2.23", "0.1.70", []),
-                ("v0.2.24", "0.1.71", ["strata.engine_env: engine version outside the exact reviewed set"]),
+            for tag, version, asset_tag, reviewed in (
+                ("v0.2.23", "0.1.70", "v0.2.23", True),
+                ("v0.2.24", "0.1.71", "v0.2.24", False),
+                ("v0.2.27", "0.1.73", "v0.2.25", True),
+                ("v0.2.27", "0.1.74", "v0.2.25", False),
             ):
                 with self.subTest(lane=lane, engine=version):
                     data = copy.deepcopy(predecessor)
@@ -297,8 +316,9 @@ class EngineEnvProfileTests(unittest.TestCase):
                     strata.update(tag=tag, engine_version=version)
                     archive = strata["artifacts"]["engine_archive"]
                     archive["file"] = archive["file"].replace("0.1.69", version)
-                    archive["url"] = archive["url"].replace("v0.2.22", tag).replace("0.1.69", version)
-                    self.assertEqual(problems, validate(data))
+                    archive["url"] = archive["url"].replace("v0.2.22", asset_tag).replace("0.1.69", version)
+                    expected = [] if reviewed else ["strata.engine_env: engine version outside the exact reviewed set"]
+                    self.assertEqual(expected, validate(data))
 
     def test_0169_profile_cannot_pin_the_stock_start_minimum_tokens(self):
         data = self.pair_0222_data()

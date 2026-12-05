@@ -1,5 +1,4 @@
-"""Stock engine component tarballs: inspection against the pin and manifest, and staging into the native engine folder.
-Synthetic archives only; no host or network."""
+"""Stock engine component inspection and staging, including published archives when available locally."""
 import hashlib
 import io
 import json
@@ -29,7 +28,8 @@ def manifest_for(files: dict[str, bytes], **override) -> dict:
     return data
 
 
-def write_archive(path: Path, members: dict[str, bytes], *, links: tuple[str, ...] = ()) -> dict:
+def write_archive(path: Path, members: dict[str, bytes], *, links: tuple[str, ...] = (),
+                  directories: tuple[str, ...] = ()) -> dict:
     with tarfile.open(path, "w:gz") as tar:
         for name, data in members.items():
             info = tarfile.TarInfo(name)
@@ -39,6 +39,10 @@ def write_archive(path: Path, members: dict[str, bytes], *, links: tuple[str, ..
             info = tarfile.TarInfo(name)
             info.type = tarfile.SYMTYPE
             info.linkname = "strata.exe"
+            tar.addfile(info)
+        for name in directories:
+            info = tarfile.TarInfo(name)
+            info.type = tarfile.DIRTYPE
             tar.addfile(info)
     raw = path.read_bytes()
     return {"url": f"https://github.com/Niko1221/Strata/releases/download/v0.2.1/{path.name}", "file": path.name,
@@ -103,6 +107,24 @@ class ComponentArchive(ArchiveCase):
             with self.subTest(label), self.assertRaises(IntegrityError):
                 ec.inspect_archive(self.archive, self.build(case["contents"], links=case.get("links", ())))
 
+    def test_license_paths_must_form_a_unique_flat_directory(self):
+        for paths in (("licenses/deep/notice.txt",), ("licenses/../notice.txt",), (r"licenses\notice.txt",),
+                      ("docs/notice.txt",), ("licenses/notice.txt", "licenses/NOTICE.txt"),
+                      ("LICENSES", "licenses/notice.txt")):
+            with self.subTest(paths=paths), self.assertRaises(IntegrityError):
+                contents = members(payload=PAYLOAD | dict.fromkeys(paths, b"license"))
+                ec.inspect_archive(self.archive, self.build(contents))
+        contents = members(payload=PAYLOAD | {"licenses": b"", "licenses/notice.txt": b"license"})
+        del contents["licenses"]
+        with self.assertRaises(IntegrityError):
+            ec.inspect_archive(self.archive, self.build(contents, directories=("licenses",)))
+
+    def test_manifest_refuses_case_collisions_without_relying_on_the_tar_listing(self):
+        manifest = manifest_for(PAYLOAD | {"BUILD.json": b"{}", "licenses/notice.txt": b"a",
+                                           "licenses/NOTICE.txt": b"b"})
+        with self.assertRaises(IntegrityError):
+            ec._manifest_files(manifest, platform="windows-x86_64", backend="cuda", variant="cuda13")
+
     def test_build_and_manifest_identity_outside_the_lane_are_refused(self):
         cases = {"local build": members(build={**BUILD, "source": "local"}),
                  "build version": members(build={**BUILD, "version": "0.1.45"}),
@@ -145,6 +167,30 @@ class Staging(ArchiveCase):
             self.assertFalse(self.engine.exists())
         self.assertEqual(list(self.engine.parent.iterdir()) if self.engine.parent.exists() else [], [])
 
+    def test_staged_licenses_are_hashed_and_matched_by_full_path(self):
+        contents = members(payload=PAYLOAD | {"notice.txt": b"root", "licenses/NOTICE.txt": b"terms"})
+        self.artifact = self.build(contents)
+        self.pin = ec.inspect_archive(self.archive, self.artifact)["pin"]
+        self.assertEqual(BUILD, self.stage())
+        license_file = self.engine / "licenses/NOTICE.txt"
+        self.assertEqual(b"terms", license_file.read_bytes())
+        self.assertEqual(b"root", (self.engine / "notice.txt").read_bytes())
+        self.assertEqual(BUILD, self.stage())
+
+        license_file.write_bytes(b"other")
+        with self.assertRaises(IntegrityError):
+            self.stage()
+        license_file.write_bytes(b"terms")
+        (license_file.parent / "nested").mkdir()
+        with self.assertRaises(IntegrityError):
+            self.stage()
+
+    def test_flat_component_does_not_allow_an_extra_empty_licenses_directory(self):
+        self.stage()
+        (self.engine / "licenses").mkdir()
+        with self.assertRaises(IntegrityError):
+            self.stage()
+
     def test_foreign_or_changed_engine_folder_content_is_refused_not_repaired(self):
         self.stage()
         (self.engine / "strata.exe").write_bytes(b"changed")
@@ -181,6 +227,48 @@ class SeparateComponent(ArchiveCase):
                     ec.ComponentFormat(component_id="other"), ec.ComponentFormat(prefix="other")):
             with self.subTest(fmt=fmt), self.assertRaises(IntegrityError):
                 ec.inspect_archive(self.archive, artifact, format=fmt)
+
+    def test_q4_lite_manifest_requires_the_shape_and_runtime_files(self):
+        version = "0.1.74"
+        fmt = ec.Q4LITE_FORMAT
+        self.archive = self.dir / ec.archive_name(version, "windows-x86_64", "cuda", "cuda13", format=fmt)
+        self.assertEqual("strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda13.tar.gz", self.archive.name)
+        required = ("strata-q4-lite.exe", "MSVCP140.dll", "VCRUNTIME140.dll", "VCRUNTIME140_1.dll")
+        payload = {"strata.exe": b"engine"} | dict.fromkeys(required, b"runtime file")
+        build = dict(BUILD, version=version)
+
+        def inspect(files, shape):
+            artifact = self.build(members(build=build, payload=files, version=version, id="strata-q4-lite", shape=shape))
+            return ec.inspect_archive(self.archive, artifact, format=fmt)
+
+        self.assertEqual(version, inspect(payload, "q4_lite")["engine_version"])
+        with self.assertRaises(IntegrityError):
+            inspect(payload, "qwen4exp")
+        for name in required:
+            with self.subTest(missing=name), self.assertRaises(IntegrityError):
+                inspect({k: data for k, data in payload.items() if k != name}, "q4_lite")
+
+
+class StockComponentArchives(unittest.TestCase):
+    def inspect_stock(self, version, size, digest, commit, format):
+        file = ec.archive_name(version, "windows-x86_64", "cuda", "cuda13", format=format)
+        source = Path.home() / "omp-strata-evals/tuple-0227-1944/planning/engine" / file
+        if not source.is_file():
+            self.skipTest(f"local stock archive not present: {file}")
+        # Inspect the original bytes without copying the archive or leaving a verification marker in the cache.
+        with tempfile.TemporaryDirectory(dir=source.parent) as directory:
+            archive = Path(directory) / file
+            archive.hardlink_to(source)
+            found = ec.inspect_archive(archive, {"file": file, "bytes": size, "sha256": digest}, format=format)
+        self.assertEqual((version, commit), (found["engine_version"], found["pin"]["build_commit"]))
+
+    def test_0173_strata_engine(self):
+        self.inspect_stock("0.1.73", 513439435, "565f9ef08481ea807edc19f9ea6f9b30356758089c0eb2bf6265e84c3379b186",
+                           "5fc48465d8f7", ec.QWEN_FORMAT)
+
+    def test_0174_strata_q4_lite(self):
+        self.inspect_stock("0.1.74", 590268886, "11ed1b77d2142d684bb708d76c8168f39290473fb99845c8091d799025c708dd",
+                           "4b13772d7b0a", ec.Q4LITE_FORMAT)
 
 
 if __name__ == "__main__":

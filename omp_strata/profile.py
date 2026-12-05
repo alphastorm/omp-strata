@@ -26,6 +26,8 @@ TRAINED_CONTEXT = 262144
 KV_FORMATS = ("int8", "q4_0", "k8v4")
 LOOPBACK = ("127.0.0.1", "::1")
 PLATFORMS = ("windows-x64", "darwin-arm64", "linux-x64")
+# Stock v0.2.27's feed uses component assets from these earlier releases.
+ENGINE_RELEASE_TAGS = {"v0.2.27": {"strata-engine": "v0.2.25", "strata-q4-lite": "v0.2.26"}}
 # Capabilities this integration can never claim in v0.1, whatever the evidence.
 NEVER_CLAIMED = ("durable_engine_state", "multi_tenant")
 # Capabilities that stay off until their own optional gate (G22/G23) is designed and passed.
@@ -82,6 +84,13 @@ START_PATH_SOURCES_BY_ENGINE[(0, 1, 70)] = START_PATH_SOURCES_BY_ENGINE[(0, 1, 6
         "strata_control/custom_models.py", "strata_control/own_path_fit.py", "strata_control/vision_reader.py",
     )
 )
+# v0.2.27 imports the new family modules at server load; engine_component -> targets also loads the Ling fit.
+START_PATH_SOURCES_BY_ENGINE[(0, 1, 73)] = tuple(stock_relpath("v0.2.27", rel) for rel in (
+    *(rel.removeprefix("terminal/") for rel in START_PATH_SOURCES_BY_ENGINE[(0, 1, 70)]),
+    "serve/qwen4_kind.py", "serve/qwen4_dialect.py", "serve/ling32_kind.py", "serve/ling32_dialect.py",
+    "serve/hy4_flash_pictures.py", "strata_control/ling32_family.py", "strata_control/ling32_fit.py",
+    "strata_control/engine_component.py",
+))
 # Config args must never choose a start-time drafter; stock's reviewed server owns that decision.
 DFLASH2_START_FLAGS = ("--draft", "--draft-model", "--draft-fallback", "--draft-conf", "--mtp-draft-vocab")
 DRAFTING_REVIEWED = frozenset({"dflash2"})
@@ -95,8 +104,10 @@ DRAFTING_SLOTS_SINCE = (0, 1, 57)
 # 64524fb9 engine/src/core/nv_defaults.cpp:33-45 drops NOWAIT; terminal/data/settings-register.json
 # retires IQ4_W4A8 with the MMQ backend. The other groups retain their stock values and read sites.
 # 0.1.70: the v0.2.23 tag keeps the stock tables and pinned read sites.
+# 0.1.73 (5fc48465d8f7): parallel_stack, gdn_stack, the 0.1.69 sm86_table and select_two_pass retain their
+# Flash-Next values and read sites. The q4-lite build's separate defaults are not admitted.
 ENGINE_ENV_REVIEWED_ENGINES = frozenset({"0.1.55", "0.1.56", "0.1.57", "0.1.58", "0.1.59", "0.1.62",
-                                        "0.1.69", "0.1.70"})
+                                        "0.1.69", "0.1.70", "0.1.73"})
 ENGINE_ENV_GROUPS = {
     "parallel_stack": {"STRATA_CKPT_POOL": "1", "STRATA_CKPT_POOL_READY": "4", "STRATA_SLOT_CKPT_MOVE": "1",
                        "STRATA_SLOT_COPY_DIRECT": "1", "STRATA_SLOT_COPY_BATCHSYNC": "1",
@@ -434,6 +445,12 @@ def _calibration_settings(problems: list[str], cal: Any) -> dict[str, str]:
     return {k: v for k, v in settings.items() if k in CALIBRATION_VALUES}
 
 
+def engine_release_tag(app_tag: str, component_id: str) -> str:
+    """Use the app tag unless its reviewed feed pins the component to another release."""
+    components = ENGINE_RELEASE_TAGS.get(app_tag)
+    return components.get(component_id, app_tag) if components is not None else app_tag
+
+
 def _check_engine_component(problems: list[str], comp: Any, strata: dict, host: dict, *,
                             name: str = "engine_component", artifact_key: str = "engine_archive",
                             prefix: str = "strata-engine") -> None:
@@ -463,8 +480,9 @@ def _check_engine_component(problems: list[str], comp: Any, strata: dict, host: 
         problems.append("strata.engine_version: the component's own numeric version, never the app tag")
     file = f"{prefix}-{version}-{comp['platform']}-{comp['backend']}-{comp['variant']}.tar.gz"
     art = (strata.get("artifacts") or {}).get(artifact_key) or {}
-    if art.get("file") != file or art.get("url") != f"https://github.com/Niko1221/Strata/releases/download/{tag}/{file}":
-        problems.append(f"strata.artifacts.{artifact_key}: must be {file} of release {tag}")
+    asset_tag = engine_release_tag(tag, prefix)
+    if art.get("file") != file or art.get("url") != f"https://github.com/Niko1221/Strata/releases/download/{asset_tag}/{file}":
+        problems.append(f"strata.artifacts.{artifact_key}: must be {file} of release {asset_tag}")
     if host.get("os") != "windows":
         problems.append("host.os: the component engine lane is native Windows only")
 
