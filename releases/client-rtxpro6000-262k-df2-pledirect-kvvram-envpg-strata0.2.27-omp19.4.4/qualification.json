@@ -1,0 +1,19 @@
+{
+  "gates": [
+    {
+      "execution_boundary": "real_host",
+      "id": "G23",
+      "key": "remote_route",
+      "note": "Draft route; G23 has not run. It needs an operator-approved window on the server host.",
+      "pass_condition": "Every route member passes auth, tunnel failure, transcript resume and client/server restart checks; server qualification remains independent.",
+      "receipt_paths": [],
+      "receipts": [],
+      "required": "always",
+      "status": "not_run",
+      "title": "Authenticated remote OMP route"
+    }
+  ],
+  "profile_fingerprint": "cd8276b1b6b3c8060176b5009350e0769e30e62cff59ac934bb07ff903f29652",
+  "profile_id": "client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4",
+  "schema_version": 1
+}

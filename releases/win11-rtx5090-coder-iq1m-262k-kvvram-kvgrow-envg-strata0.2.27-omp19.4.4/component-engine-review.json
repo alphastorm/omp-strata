@@ -1,0 +1,8 @@
+{
+  "archive_sha256": "565f9ef08481ea807edc19f9ea6f9b30356758089c0eb2bf6265e84c3379b186",
+  "build_commit": "5fc48465d8f7",
+  "manifest_sha256": "1ad0f33dbd81979715213d12f189ea67ec01c59887d0d1e73fa2a1c8f50d7f0e",
+  "markers_checked": 19,
+  "note": "Build and v0.2.25 differ only in the reviewed engine files; native startup observations remain required.",
+  "status": "source-diff-reviewed"
+}

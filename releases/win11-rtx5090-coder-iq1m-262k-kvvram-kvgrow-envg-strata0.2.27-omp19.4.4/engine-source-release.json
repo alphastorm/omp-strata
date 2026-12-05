@@ -1,0 +1,440 @@
+{
+  "assets": [
+    {
+      "bytes": 6632,
+      "id": 829197755,
+      "name": "SHA256SUMS.txt",
+      "sha256": "0f05c6aaa62707462b81bc7426acc89a36c9fe68e0143edffc226ad477ebd966",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/SHA256SUMS.txt"
+    },
+    {
+      "bytes": 289151480,
+      "id": 829168265,
+      "name": "Strata-0.2.25-linux-x86_64.AppImage",
+      "sha256": "4fb1c519bb71427909666902c56905a15f4ec70fc57afa3c4b6e647160f5765b",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/Strata-0.2.25-linux-x86_64.AppImage"
+    },
+    {
+      "bytes": 428,
+      "id": 829197095,
+      "name": "Strata-0.2.25-linux-x86_64.AppImage.sig",
+      "sha256": "72db277992969cd905f55ea773ecab12a2facc6974e058086b9726fcd05a48a0",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/Strata-0.2.25-linux-x86_64.AppImage.sig"
+    },
+    {
+      "bytes": 152946194,
+      "id": 829178096,
+      "name": "Strata-0.2.25-macos-arm64.dmg",
+      "sha256": "71481d8336a43edf2054ccb31b5516fe62d39131cf8fb8b95df2c10034ee8506",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/Strata-0.2.25-macos-arm64.dmg"
+    },
+    {
+      "bytes": 102486436,
+      "id": 829183394,
+      "name": "Strata-0.2.25-windows-x64-setup.exe",
+      "sha256": "736a4a1998e6e061bf4fba21f4786345ae1183764b6e6b93f532b0efbe52a0f8",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/Strata-0.2.25-windows-x64-setup.exe"
+    },
+    {
+      "bytes": 428,
+      "id": 829197091,
+      "name": "Strata-0.2.25-windows-x64-setup.exe.sig",
+      "sha256": "8af44e9308330e6495188a3d68a6a844883979224e277ead86fcb7c10444b4e3",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/Strata-0.2.25-windows-x64-setup.exe.sig"
+    },
+    {
+      "bytes": 152770735,
+      "id": 829182511,
+      "name": "Strata.app.tar.gz",
+      "sha256": "aa7dec08007416fff2c5d364d3e39fce93520bf21091c5bae48c02e97c0896e3",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/Strata.app.tar.gz"
+    },
+    {
+      "bytes": 404,
+      "id": 829197114,
+      "name": "Strata.app.tar.gz.sig",
+      "sha256": "d86d784e038e95efff55cffa2fe177f887dbacb443c6df13f2e874c1c512b614",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/Strata.app.tar.gz.sig"
+    },
+    {
+      "bytes": 545,
+      "id": 829197483,
+      "name": "install-manifest.txt",
+      "sha256": "320cf35be9944175920d66c2be2b97e6248642688a4385255a139b74b3defeca",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/install-manifest.txt"
+    },
+    {
+      "bytes": 16236,
+      "id": 829197392,
+      "name": "install.ps1",
+      "sha256": "231b6323ecd99b42ac645056a9c5d162b2e1610ad6d4a8956b24de996c86dde9",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/install.ps1"
+    },
+    {
+      "bytes": 12331,
+      "id": 829197298,
+      "name": "install.sh",
+      "sha256": "d67f9fb21904dad2f19909452e67b79ba7f0fc93454b9447c3a02b91fc0002e4",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/install.sh"
+    },
+    {
+      "bytes": 2134,
+      "id": 829197627,
+      "name": "latest.json",
+      "sha256": "3bb9505993f173126e1dcc77fcdb04a37bceaa10eacd7a5593249b63fb7f84fb",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/latest.json"
+    },
+    {
+      "bytes": 74898170,
+      "id": 829190734,
+      "name": "strata-control-0.1.73-linux-aarch64.tar.gz",
+      "sha256": "b18badd1217517f9ab9d353ca8c7cfec8dfa2d394d8d72130a3e09af8a17e6a9",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-control-0.1.73-linux-aarch64.tar.gz"
+    },
+    {
+      "bytes": 90852019,
+      "id": 829188577,
+      "name": "strata-control-0.1.73-linux-x86_64.tar.gz",
+      "sha256": "abb73b42dabb520b5bf849424fb5e08da004e1df2ed5debada09bf28ce2b3377",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-control-0.1.73-linux-x86_64.tar.gz"
+    },
+    {
+      "bytes": 42882452,
+      "id": 829195470,
+      "name": "strata-control-0.1.73-macos-arm64.tar.gz",
+      "sha256": "a1a0704a1bd9bfa7614c773a62ac486f1c42538eeb289e0070f3556c3ef0afbc",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-control-0.1.73-macos-arm64.tar.gz"
+    },
+    {
+      "bytes": 62804841,
+      "id": 829190843,
+      "name": "strata-control-0.1.73-windows-x86_64.zip",
+      "sha256": "53f5d172b202265d6127663e75084bf1345ef8edebc89fd02cb2e73c1d0303aa",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-control-0.1.73-windows-x86_64.zip"
+    },
+    {
+      "bytes": 584609119,
+      "id": 829134928,
+      "name": "strata-engine-0.1.73-linux-aarch64-cuda-cuda13.tar.gz",
+      "sha256": "a2fb03996e0b85e6b3dcf0f4e237c2308154a5a78faf730b33844385be1ec40d",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-aarch64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 822941039,
+      "id": 829105837,
+      "name": "strata-engine-0.1.73-linux-x86_64-cuda-cuda12.tar.gz",
+      "sha256": "cd273b6d354f6e0cc96fe71fde543b5b18e484b7e407b964c2151d6b76de9676",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-cuda-cuda12.tar.gz"
+    },
+    {
+      "bytes": 612551028,
+      "id": 829130354,
+      "name": "strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz",
+      "sha256": "cb26b74a4e62b0f820e600e3dad0d30d33bb69f8de0f2ad3916f9c882cee41a2",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 271278018,
+      "id": 829169298,
+      "name": "strata-engine-0.1.73-linux-x86_64-hip-halo.tar.gz",
+      "sha256": "0f23bf7e320f691dd4f4ddeaebee827f9d7fa456da57318da94502a2ebb18454",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-hip-halo.tar.gz"
+    },
+    {
+      "bytes": 191964205,
+      "id": 829176357,
+      "name": "strata-engine-0.1.73-linux-x86_64-hip-rx6000.tar.gz",
+      "sha256": "c1f8a2871c185d1dec88277ce48fff89ec87e4d2e2157b3b2a9acf93a73d679e",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-hip-rx6000.tar.gz"
+    },
+    {
+      "bytes": 277724395,
+      "id": 829169244,
+      "name": "strata-engine-0.1.73-linux-x86_64-hip-rx7900.tar.gz",
+      "sha256": "710a34c254cd4e0e27b00650b4e54617ab3787726b68f5ac8f85af8c14e7b7ef",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-hip-rx7900.tar.gz"
+    },
+    {
+      "bytes": 639127054,
+      "id": 829126306,
+      "name": "strata-engine-0.1.73-linux-x86_64-hip-rx9070.tar.gz",
+      "sha256": "845192cb9234cdaec65449daa37a48cb52b50ef92862e47a73f1167d86d9e1b8",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-hip-rx9070.tar.gz"
+    },
+    {
+      "bytes": 189347826,
+      "id": 829176418,
+      "name": "strata-engine-0.1.73-linux-x86_64-sycl.tar.gz",
+      "sha256": "753c8b052b244387c746947045c07a2d773f33614039d4f63ca831910d4da013",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-linux-x86_64-sycl.tar.gz"
+    },
+    {
+      "bytes": 2831227,
+      "id": 829196861,
+      "name": "strata-engine-0.1.73-macos-arm64-metal.tar.gz",
+      "sha256": "16dd2e3ab8881bdfb321d6eb444fbd8904e66ca1043a7b37bd4b8e106d2c4f14",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-macos-arm64-metal.tar.gz"
+    },
+    {
+      "bytes": 754508931,
+      "id": 829105825,
+      "name": "strata-engine-0.1.73-windows-x86_64-cuda-cuda12.tar.gz",
+      "sha256": "0283ac99a37ba8e8bae245d0a7a2934aac5358c604b42ef97fa8825261280944",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-windows-x86_64-cuda-cuda12.tar.gz"
+    },
+    {
+      "bytes": 513439435,
+      "id": 829154108,
+      "name": "strata-engine-0.1.73-windows-x86_64-cuda-cuda13.tar.gz",
+      "sha256": "565f9ef08481ea807edc19f9ea6f9b30356758089c0eb2bf6265e84c3379b186",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-windows-x86_64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 167481121,
+      "id": 829178000,
+      "name": "strata-engine-0.1.73-windows-x86_64-hip-rdna2.tar.gz",
+      "sha256": "f27a226bae58a19f7f16c8d3309cd56d10b7023860b76476935c519a035f84a9",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-windows-x86_64-hip-rdna2.tar.gz"
+    },
+    {
+      "bytes": 220461979,
+      "id": 829169661,
+      "name": "strata-engine-0.1.73-windows-x86_64-hip-rdna3.tar.gz",
+      "sha256": "55bd55a729fa67bde219ad9d8ac291d5169f38830e293ec09b9911983004c245",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-windows-x86_64-hip-rdna3.tar.gz"
+    },
+    {
+      "bytes": 537109701,
+      "id": 829149050,
+      "name": "strata-engine-0.1.73-windows-x86_64-hip-rx9070.tar.gz",
+      "sha256": "9557858bda6703e7b6b6151cedc77afc527adbc4c8450d45ea763964c7ae5618",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-windows-x86_64-hip-rx9070.tar.gz"
+    },
+    {
+      "bytes": 45275439,
+      "id": 829195064,
+      "name": "strata-engine-0.1.73-windows-x86_64-sycl.tar.gz",
+      "sha256": "9a23598a48bb5ded8a05ce300bd2ee2cf2b8707a425eddde62e9671886f15ec5",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-engine-0.1.73-windows-x86_64-sycl.tar.gz"
+    },
+    {
+      "bytes": 5166,
+      "id": 829197994,
+      "name": "strata-feed-linux-aarch64.json",
+      "sha256": "87836e12793eb078e6111e3875aded134bf6f38bc043136751cedc6a7d65251a",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-feed-linux-aarch64.json"
+    },
+    {
+      "bytes": 151,
+      "id": 829197914,
+      "name": "strata-feed-linux-aarch64.json.sig",
+      "sha256": "cb14a5de223bde16adb78ca22eb1f6182d2702da589c6ddc79a7e77e159afca7",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-feed-linux-aarch64.json.sig"
+    },
+    {
+      "bytes": 45544,
+      "id": 829198089,
+      "name": "strata-feed.json",
+      "sha256": "2508c747aa2ca3e04cf969d09e47a2279a5dc569cd924b7033dd93bcf0a61fe6",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-feed.json"
+    },
+    {
+      "bytes": 151,
+      "id": 829197857,
+      "name": "strata-feed.json.sig",
+      "sha256": "be2e271e1e6571d6ea34df148904583db55847d643714a4c91245d61027852de",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-feed.json.sig"
+    },
+    {
+      "bytes": 547256390,
+      "id": 829136382,
+      "name": "strata-inkling-0.1.73-linux-aarch64-cuda-cuda13.tar.gz",
+      "sha256": "2219da3fea2c41d72d721ff148ac1d555a6f1dffd005b6abd071435263b0d23b",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-linux-aarch64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 667986515,
+      "id": 829105831,
+      "name": "strata-inkling-0.1.73-linux-x86_64-cuda-cuda12.tar.gz",
+      "sha256": "3253833b3302480619dea38feefcd236f2cfe2b1bbb3edbae242330b59e1df93",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-linux-x86_64-cuda-cuda12.tar.gz"
+    },
+    {
+      "bytes": 467402705,
+      "id": 829155574,
+      "name": "strata-inkling-0.1.73-linux-x86_64-cuda-cuda13.tar.gz",
+      "sha256": "80ada2c5b61606b2e2d655181b4eabada15b63e38989e840ecd59ba26a1107f4",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-linux-x86_64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 94732247,
+      "id": 829187442,
+      "name": "strata-inkling-0.1.73-linux-x86_64-hip-halo.tar.gz",
+      "sha256": "cb05d5dcb4dafd8051b1a728e3c6e48f44074afec74a39833575897936eb3af8",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-linux-x86_64-hip-halo.tar.gz"
+    },
+    {
+      "bytes": 95284194,
+      "id": 829187420,
+      "name": "strata-inkling-0.1.73-linux-x86_64-hip-rx6000.tar.gz",
+      "sha256": "c1c6e3eea01b65fe9983c04826ccd57da35d89fd00d38dec966a061c33ed0a9c",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-linux-x86_64-hip-rx6000.tar.gz"
+    },
+    {
+      "bytes": 97837134,
+      "id": 829186796,
+      "name": "strata-inkling-0.1.73-linux-x86_64-hip-rx7900.tar.gz",
+      "sha256": "3dce219645e9b55159f010c740456ff2507f77621a064c74c156b25f540a713a",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-linux-x86_64-hip-rx7900.tar.gz"
+    },
+    {
+      "bytes": 96553615,
+      "id": 829187181,
+      "name": "strata-inkling-0.1.73-linux-x86_64-hip-rx9070.tar.gz",
+      "sha256": "4369b2d2a5e66941e70745a9f47148252fde8fce77aafd82bcaec1fb03c2c440",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-linux-x86_64-hip-rx9070.tar.gz"
+    },
+    {
+      "bytes": 103941690,
+      "id": 829183347,
+      "name": "strata-inkling-0.1.73-linux-x86_64-sycl.tar.gz",
+      "sha256": "405665dbee08296b0e85ee2786eab4e98318dc5cb06a3c8c4635622858014de6",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-linux-x86_64-sycl.tar.gz"
+    },
+    {
+      "bytes": 1073824,
+      "id": 829196982,
+      "name": "strata-inkling-0.1.73-macos-arm64-metal.tar.gz",
+      "sha256": "7329a34219d9557ba54ea1342b647e29ae6179691ddd4fde2aeb57aba0ad9cd7",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-macos-arm64-metal.tar.gz"
+    },
+    {
+      "bytes": 640701055,
+      "id": 829105827,
+      "name": "strata-inkling-0.1.73-windows-x86_64-cuda-cuda12.tar.gz",
+      "sha256": "239e74bf821e579799da8c64b2677fec7a8b88d6e2c41873e0e6de6ccfab59c7",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-windows-x86_64-cuda-cuda12.tar.gz"
+    },
+    {
+      "bytes": 445987319,
+      "id": 829155765,
+      "name": "strata-inkling-0.1.73-windows-x86_64-cuda-cuda13.tar.gz",
+      "sha256": "e60431ab33d5bdb13f2380392cd8412097e3ba80a3aca1aaae61acb1e4db9b8e",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-windows-x86_64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 52917388,
+      "id": 829194546,
+      "name": "strata-inkling-0.1.73-windows-x86_64-hip-rdna2.tar.gz",
+      "sha256": "35b2ff9298ebf48abb9c6f5b574cbc98493ebb6cd13486e38d3a99930c034244",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-windows-x86_64-hip-rdna2.tar.gz"
+    },
+    {
+      "bytes": 55417738,
+      "id": 829192072,
+      "name": "strata-inkling-0.1.73-windows-x86_64-hip-rdna3.tar.gz",
+      "sha256": "63aba05804d6673db4f354c74005c1c830d20923fa2f688168c9c1e06604f834",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-windows-x86_64-hip-rdna3.tar.gz"
+    },
+    {
+      "bytes": 54205142,
+      "id": 829192217,
+      "name": "strata-inkling-0.1.73-windows-x86_64-hip-rx9070.tar.gz",
+      "sha256": "bd810d094f62df5ffbcb207dcb6f887bec81114b70d9e0ac4b909f40d15b6d66",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-windows-x86_64-hip-rx9070.tar.gz"
+    },
+    {
+      "bytes": 51066431,
+      "id": 829194885,
+      "name": "strata-inkling-0.1.73-windows-x86_64-hip-strix.tar.gz",
+      "sha256": "fa7482a6dc9f406b74198fe87c3ec656c46c7df33e612e8469fd8fe7f564376b",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-windows-x86_64-hip-strix.tar.gz"
+    },
+    {
+      "bytes": 20142925,
+      "id": 829196669,
+      "name": "strata-inkling-0.1.73-windows-x86_64-sycl.tar.gz",
+      "sha256": "8593040e46a42f8d56cbace7f045cb1061e025ec6dfcb3b0e0ab8248cfcf743c",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-inkling-0.1.73-windows-x86_64-sycl.tar.gz"
+    },
+    {
+      "bytes": 53828884,
+      "id": 829193420,
+      "name": "strata-ling32-0.1.73-linux-aarch64-cuda-cuda13.tar.gz",
+      "sha256": "32d8eee31e47a2c39f9fd2b2bc40a84d6f997ef7f44173f994af6b1d7536a014",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-ling32-0.1.73-linux-aarch64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 89298399,
+      "id": 829190246,
+      "name": "strata-ling32-0.1.73-linux-x86_64-cuda-cuda12.tar.gz",
+      "sha256": "6ae3a614bc9461cf29122ba243ae85b83bf86fcdfe8975e69e24f2ef7cda8883",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-ling32-0.1.73-linux-x86_64-cuda-cuda12.tar.gz"
+    },
+    {
+      "bytes": 53895632,
+      "id": 829192319,
+      "name": "strata-ling32-0.1.73-linux-x86_64-cuda-cuda13.tar.gz",
+      "sha256": "93d58427a23caf3206fa3bfcfed9ef039029ba22e03f15432909fd7402ea9e81",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-ling32-0.1.73-linux-x86_64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 109756354,
+      "id": 829183319,
+      "name": "strata-ling32-0.1.73-linux-x86_64-hip.tar.gz",
+      "sha256": "418a77bce9aae25002b16f21ac190b4f9a619350d91a482bde9c50a7a195a077",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-ling32-0.1.73-linux-x86_64-hip.tar.gz"
+    },
+    {
+      "bytes": 34085809,
+      "id": 829195775,
+      "name": "strata-ling32-0.1.73-linux-x86_64-sycl.tar.gz",
+      "sha256": "294e77e3db13386bf899518d36c2fddb827c976d2f18f35853e38a29065d7c00",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-ling32-0.1.73-linux-x86_64-sycl.tar.gz"
+    },
+    {
+      "bytes": 408907,
+      "id": 829197021,
+      "name": "strata-ling32-0.1.73-macos-arm64-metal.tar.gz",
+      "sha256": "9764884075bce55426fd7741b2556040994a256d9b0d82b44893512464a42f97",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-ling32-0.1.73-macos-arm64-metal.tar.gz"
+    },
+    {
+      "bytes": 89287082,
+      "id": 829190535,
+      "name": "strata-ling32-0.1.73-windows-x86_64-cuda-cuda12.tar.gz",
+      "sha256": "d4da71d1fa13745b2d37b289d422610ab454294c058ba81024032885f9602588",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-ling32-0.1.73-windows-x86_64-cuda-cuda12.tar.gz"
+    },
+    {
+      "bytes": 53715029,
+      "id": 829193993,
+      "name": "strata-ling32-0.1.73-windows-x86_64-cuda-cuda13.tar.gz",
+      "sha256": "4f69e6be41e4fde8099e11c6b949f4dec406b1d995e30419e503b1c8fb8c2111",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-ling32-0.1.73-windows-x86_64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 16609876,
+      "id": 829196688,
+      "name": "strata-ling32-0.1.73-windows-x86_64-hip.tar.gz",
+      "sha256": "462fed99cfeb7d82dbc1719f2a5426475d40dd3abc646cadf04dbc3a3665c11d",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-ling32-0.1.73-windows-x86_64-hip.tar.gz"
+    },
+    {
+      "bytes": 16373669,
+      "id": 829196708,
+      "name": "strata-ling32-0.1.73-windows-x86_64-sycl.tar.gz",
+      "sha256": "1dcae9b42d35adce278717d0ace9373ee81ee4945e74d475dec6085c532e04fa",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.25/strata-ling32-0.1.73-windows-x86_64-sycl.tar.gz"
+    }
+  ],
+  "github_immutable": false,
+  "github_prerelease": false,
+  "peeled_commit": "781d7d55abe30e99eb9394a8601f68536cf99f6c",
+  "prerelease": false,
+  "published_at": "2026-12-03T21:58:57Z",
+  "release_id": 468370047,
+  "repository": "Niko1221/Strata",
+  "tag": "v0.2.25",
+  "tag_object_sha": "14bdd20cea997063123d45f76fa3fe736b5436c0"
+}
