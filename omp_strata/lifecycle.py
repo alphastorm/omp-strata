@@ -669,6 +669,22 @@ def gpu_processes(xml_text: str, *, strict: bool = True) -> list[dict]:
     return out
 
 
+# With nobody signed in, Windows draws the logon screen through these two system binaries, and WDDM can list them as
+# C+G clients on a headless adapter too (RTX 5090 host, driver 621.47, 2026-12-05: 25 MiB, no session). They are not
+# a tenant; any other graphics client on a headless GPU still is, and the VRAM limit still applies.
+LOGON_SCREEN_CLIENTS = frozenset({r"c:\windows\system32\logonui.exe", r"c:\windows\system32\dwm.exe"})
+
+
+def logon_screen_clients(xml_text: str) -> int:
+    """How many of the listed graphics clients are the Windows logon screen's own binaries (full path match)."""
+    try:
+        root = ElementTree.fromstring(xml_text)
+    except ElementTree.ParseError:
+        return 0
+    return sum(1 for p in root.iter("process_info") if (p.findtext("type") or "").strip() == "C+G"
+               and (p.findtext("process_name") or "").strip().casefold() in LOGON_SCREEN_CLIENTS)
+
+
 def gpu_facts(index: int, *, multi_gpu: bool = False) -> dict:
     """Keep scalar probes unchanged; the multi-card lane explicitly requests strict indexed identity facts."""
     exe = shutil.which("nvidia-smi")
@@ -690,7 +706,8 @@ def gpu_facts(index: int, *, multi_gpu: bool = False) -> dict:
         compute = [p for p in processes if p["type"] not in ("G", "C+G")]
         return {"available": True, "name": name, "memory_total_mib": int(float(total)),
                 "memory_used_mib": int(float(used)), "driver": driver, "compute_apps": len(compute),
-                "graphics_apps": len(processes) - len(compute), "processes": processes}
+                "graphics_apps": len(processes) - len(compute), "logon_screen_apps": logon_screen_clients(listing.stdout),
+                "processes": processes}
     fields = ("index", "name", "pci.bus_id", "memory.total", "memory.used", "compute_cap", "driver_version", "display_active")
     try:
         q = subprocess.run([exe, "-i", str(index), "--query-gpu=" + ",".join(fields),
@@ -736,7 +753,8 @@ def gpu_facts(index: int, *, multi_gpu: bool = False) -> dict:
             "memory_used_mib": used, "driver": row["driver_version"], "compute_apps": len(compute),
             "arch": row["compute_cap"].replace(".", ""), "pci_bus_id": bus, "display_active": display,
             "display_attached": attached,
-            "graphics_apps": len(processes) - len(compute), "processes": processes}
+            "graphics_apps": len(processes) - len(compute), "logon_screen_apps": logon_screen_clients(listing.stdout),
+            "processes": processes}
 
 
 def gpu_idle_mib(display_attached: bool) -> int:
@@ -750,7 +768,7 @@ def gpu_busy(gpu: dict, display_attached: bool) -> str | None:
     if not gpu.get("available"):
         return None
     if (gpu["memory_used_mib"] >= gpu_idle_mib(display_attached) or gpu["compute_apps"]
-            or (gpu["graphics_apps"] and not display_attached)):
+            or (gpu["graphics_apps"] - gpu.get("logon_screen_apps", 0) and not display_attached)):
         return (f"{gpu['memory_used_mib']} MiB used, {gpu['compute_apps']} compute process(es), "
                 f"{gpu['graphics_apps']} graphics client(s)")
     return None

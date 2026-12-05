@@ -1553,6 +1553,23 @@ class GpuOccupancyTests(unittest.TestCase):
         self.assertIsNotNone(lifecycle.gpu_busy(self.gpu(used=lifecycle.GPU_IDLE_MIB, graphics=0),
                                                 display_attached=False))
 
+    def test_a_headless_gpu_tolerates_only_the_windows_logon_screen(self):
+        # RTX 5090 host, nobody signed in (2026-12-05, driver 621.47): WDDM listed exactly these two C+G clients.
+        listing = """<nvidia_smi_log><gpu><processes>
+            <process_info><pid>2800</pid><type>C+G</type><process_name>C:\\Windows\\System32\\LogonUI.exe</process_name></process_info>
+            <process_info><pid>2808</pid><type>C+G</type><process_name>C:\\Windows\\System32\\dwm.exe</process_name></process_info>
+            </processes></gpu></nvidia_smi_log>"""
+        self.assertEqual(2, lifecycle.logon_screen_clients(listing))
+        logon = {**self.gpu(used=25, graphics=2), "logon_screen_apps": 2}
+        self.assertIsNone(lifecycle.gpu_busy(logon, display_attached=False))
+        # Another graphics client, a compute process or busy VRAM still means a tenant.
+        self.assertIsNotNone(lifecycle.gpu_busy({**logon, "graphics_apps": 3}, display_attached=False))
+        self.assertIsNotNone(lifecycle.gpu_busy({**logon, "compute_apps": 1}, display_attached=False))
+        self.assertIsNotNone(lifecycle.gpu_busy({**logon, "memory_used_mib": lifecycle.GPU_IDLE_MIB},
+                                                display_attached=False))
+        # Only the system binaries by full path count: a same-named copy elsewhere is a tenant.
+        self.assertEqual(0, lifecycle.logon_screen_clients(listing.replace("C:\\Windows\\System32\\", "D:\\apps\\")))
+
 
 class GpuFactsTests(unittest.TestCase):
     CSV = "1, NVIDIA GeForce RTX 4090, 00000000:02:00.0, 24564, 300, 8.9, 600.01, Disabled\n"
@@ -1595,7 +1612,7 @@ class GpuFactsTests(unittest.TestCase):
             gpu = lifecycle.gpu_facts(0)
         self.assertEqual({"available": True, "name": "NVIDIA GeForce RTX 3090", "memory_total_mib": 24576,
                           "memory_used_mib": 300, "driver": "600.01", "compute_apps": 1, "graphics_apps": 0,
-                          "processes": [{"pid": 42, "type": "C"}]}, gpu)
+                          "logon_screen_apps": 0, "processes": [{"pid": 42, "type": "C"}]}, gpu)
         self.assertEqual(2, query.call_count)
         self.assertIn("--query-gpu=name,memory.total,memory.used,driver_version", query.call_args_list[0].args[0])
         self.assertIsNone(lifecycle.gpu_busy({"available": False}, True))
