@@ -810,9 +810,11 @@ def card_observations(profile, *, owned_pids=None) -> list[dict]:
             problems.append("display active on a non-display card")
         owned = owned_pids if owned_pids is not None else set()
         foreign = [p for p in gpu["processes"] if p["pid"] not in owned]
-        graphics = sum(p["type"] in ("G", "C+G") for p in foreign)
+        displayed = sum(p["type"] in ("G", "C+G") for p in foreign)
+        # The Windows logon screen's own clients are never a tenant (gpu_busy); they are not counted here either.
+        graphics = displayed - gpu.get("logon_screen_apps", 0)
         row.update(owned_count=sum(p["pid"] in owned for p in gpu["processes"]),
-                   foreign_compute_count=len(foreign) - graphics, graphics_client_count=graphics)
+                   foreign_compute_count=len(foreign) - displayed, graphics_client_count=graphics)
         if owned_pids is None:
             busy = gpu_busy(gpu, card["display_attached"])
             if busy:

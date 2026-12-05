@@ -638,6 +638,7 @@ def g10(layout: Layout, key: str, ev: Path, deep: bool) -> dict:
     owned_gpu = [p["type"] for p in gpu_procs if p["pid"] in tree_pids]
     foreign_compute = [p for p in gpu_procs if p["pid"] not in tree_pids and p["type"] not in ("G", "C+G")]
     display_clients = [p for p in gpu_procs if p["pid"] not in tree_pids and p["type"] in ("G", "C+G")]
+    logon_screen = gpu.get("logon_screen_apps", 0)  # never a tenant, also on a headless card (lifecycle.gpu_busy)
     mem = procs.memory()
     t0 = time.monotonic()
     deep_problems = fetch_mod.verify(layout, deep=True, log=lambda _m: None) if deep else None
@@ -653,8 +654,8 @@ def g10(layout: Layout, key: str, ev: Path, deep: bool) -> dict:
         "listener_owned": bool(listeners) and all(pid in tree_pids for _, pid in listeners),
         "gpu": {k: gpu.get(k) for k in ("name", "memory_total_mib", "memory_used_mib", "driver")},
         "gpu_owned_process_types": owned_gpu, "gpu_foreign_compute_processes": len(foreign_compute),
-        "gpu_display_clients": len(display_clients), "display_attached": display,
-        "gpu_exclusive": not foreign_compute and (display or not display_clients),
+        "gpu_display_clients": len(display_clients), "gpu_logon_screen_clients": logon_screen, "display_attached": display,
+        "gpu_exclusive": not foreign_compute and (display or len(display_clients) == logon_screen),
         "ram_total_bytes": mem["total"], "ram_available_bytes": mem["available"],
         "commit_limit_bytes": mem["commit_limit"], "commit_available_bytes": mem["commit_available"],
         "disk_free_bytes": shutil.disk_usage(layout.root).free,
@@ -674,7 +675,7 @@ def g10(layout: Layout, key: str, ev: Path, deep: bool) -> dict:
                                    and (deep_problems is None or deep_problems == []))
     if multi:
         for name in ("gpu", "gpu_owned_process_types", "gpu_foreign_compute_processes", "gpu_display_clients",
-                     "display_attached", "gpu_exclusive"):
+                     "gpu_logon_screen_clients", "display_attached", "gpu_exclusive"):
             result.pop(name)
         result["gpu_qualification"] = qualification
     return result

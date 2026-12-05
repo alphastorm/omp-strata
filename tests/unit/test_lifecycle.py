@@ -1783,6 +1783,14 @@ class MultiGpuLifecycleTests(LifecycleFixture):
         self.assertEqual([1, 1], [r["owned_count"] for r in rows])
         self.assertEqual([[], []], [r["problems"] for r in rows])
         self.assertEqual([0, 2], [r["graphics_client_count"] for r in rows])
+        # Nobody signed in: the logon screen's two clients on the headless card are neither tenant nor compute.
+        logon = [{"pid": 2800, "type": "C+G"}, {"pid": 2808, "type": "C+G"}]
+        def headless(index, **kwargs):
+            processes = [{"pid": 101, "type": "C"}] + (logon if index == 1 else [])
+            return {**self.gpu(index, processes, used=20000), "logon_screen_apps": 2 if index == 1 else 0}
+        with patch.object(lifecycle, "gpu_facts", side_effect=headless):
+            rows = {r["gpu_index"]: r for r in lifecycle.card_observations(self.layout.profile, owned_pids={101})}
+        self.assertEqual((0, 0, []), (rows[1]["graphics_client_count"], rows[1]["foreign_compute_count"], rows[1]["problems"]))
         for kind in ("C", "unknown", "G", "C+G"):
             with patch.object(lifecycle, "gpu_facts", side_effect=lambda i, **kwargs: self.gpu(i, [{"pid": 200, "type": kind}])):
                 rows = lifecycle.card_observations(self.layout.profile)

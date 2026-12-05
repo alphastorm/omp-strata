@@ -870,6 +870,31 @@ class HostObservationTests(unittest.TestCase):
             with self.subTest(changed=changed):
                 self.assertNotEqual(before, tasks(changed))
 
+    def test_g10_headless_card_is_exclusive_with_only_the_windows_logon_screen(self):
+        # RTX 5090 host, 2026-12-05: nobody signed in, the logon screen's LogonUI.exe and dwm.exe were C+G clients of
+        # the headless card and G10 failed on exclusivity while every other gate passed.
+        layout = Layout(self.root, load(self.PROFILES / "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4.json"))
+        layout.state.mkdir()
+        layout.install_record.write_text(json.dumps({"runtime_identity_sha256": "a" * 64}))
+        memory = {key: 1024**3 for key in ("total", "available", "commit_limit", "commit_available")}
+        port = layout.profile.data["server"]["port"]
+        processes = [{"pid": 123, "type": "C"}, {"pid": 2800, "type": "C+G"}, {"pid": 2808, "type": "C+G"}]
+        for extra, logon, exclusive in (([], 2, True), ([{"pid": 77, "type": "C+G"}], 2, False), ([], 0, False)):
+            gpu = {"available": True, "name": "NVIDIA GeForce RTX 5090", "memory_total_mib": 32607,
+                   "memory_used_mib": 30186, "driver": "621.47", "processes": processes + extra,
+                   "logon_screen_apps": logon}
+            with self.subTest(extra=extra, logon=logon), \
+                 patch.object(gates.lifecycle, "doctor", return_value={"ok": True}), \
+                 patch.object(gates.lifecycle, "status", return_value={"state": "healthy"}), \
+                 patch.object(gates.lifecycle, "runtime_checks", return_value={"ready": True, "problems": []}), \
+                 patch.object(gates.lifecycle, "gpu_facts", return_value=gpu), \
+                 patch.object(gates, "server_tree", return_value=[SimpleNamespace(pid=123, exe="strata.exe")]), \
+                 patch.object(gates, "port_listeners", return_value=[(f"127.0.0.1:{port}", 123)]), \
+                 patch.object(gates.procs, "memory", return_value=memory):
+                result = gates.g10(layout, "fixture-key", self.root, False)
+            self.assertEqual((exclusive, exclusive), (result["gpu_exclusive"], result["pass_observed"]))
+            self.assertEqual((2 + len(extra), logon), (result["gpu_display_clients"], result["gpu_logon_screen_clients"]))
+
     def test_g19_requires_the_start_fact_and_does_not_waive_a_server_sized_cache(self):
         profile = load(self.PROFILES / "win11-rtx5090-coder-iq1m-131k-strata0.2.3-omp18.12.6.json")
         profile.data["strata"]["engine_version"] = "0.1.69"
