@@ -108,6 +108,15 @@ class RequalifySelectionTests(unittest.TestCase):
         self.assertIs(publish_run.GATE_STEPS, requalify.GATE_STEPS)
         self.assertIs(publish_run.SAME_RUN_STEPS, requalify.SAME_RUN_STEPS)
 
+    def test_requalification_deadlines_cover_deep_gates_but_do_not_retime_other_steps(self):
+        for context, expected in ((131_072, (3600, 3600)), (262_144, (3600, 3600)),
+                                  (524_288, (3600, 3600)), (1_048_576, (5989, 14490))):
+            with self.subTest(context=context):
+                data = {"strata": {"setup_args": {"context": context}},
+                        "omp": {"version": "19.4.5", "context_window": context}}
+                self.assertEqual(tuple(requalify.step_timeout(step, profile=data) for step in ("g17", "g18l")), expected)
+                self.assertEqual(requalify.step_timeout("g18", profile=data), 3600)
+
 
 if __name__ == "__main__":
     unittest.main()

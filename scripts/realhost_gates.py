@@ -60,6 +60,19 @@ OMP_DEFAULT_RESERVE_TOKENS = 16_384
 # packages/agent/src/compaction/compaction.ts): 1M-class windows compact at 690,000, not at 85% of the window.
 OMP_DEFAULT_THRESHOLD_CEILING_TOKENS = 690_000
 G18L_DOC_TOKENS = 6_400  # lower bound of one g18l read turn's growth (280 filler lines; ~7.8K observed)
+G17_BOUNDARY_TOKENS = 100_000
+G17_HTTP_TIMEOUT_S = 3600
+UNSCALED_PREFILL_LIMIT = 512 * 1024
+COLD_PREFILL_FLOOR_TOKENS_S = 400
+
+
+def cold_prefill_budget(size: int, tokens: int) -> int:
+    """Extra seconds for one cold read at 400 tok/s; leave tested <=512K budgets alone.
+
+    This is a planning floor, not a throughput claim. Qwen4 measured ~1,170 tok/s at
+    100K on an RTX 3090; we have no deeper measurement to extrapolate from.
+    """
+    return math.ceil(tokens / COLD_PREFILL_FLOOR_TOKENS_S) if size > UNSCALED_PREFILL_LIMIT else 0
 
 
 def omp_window(profile: dict) -> int:
@@ -132,9 +145,33 @@ def g17_shortens_over_cap(engine_version: str) -> bool:
     return tuple(int(part) for part in engine_version.split(".")) >= G17_SHORTENS_OVER_CAP_SINCE
 
 
+def g18l_doc_size(threshold: int) -> tuple[int, int]:
+    """Document lines and the lower token bound per read, doubled when 280 lines would take >40 turns."""
+    return (560, 2 * G18L_DOC_TOKENS) if 1.15 * threshold > 40 * G18L_DOC_TOKENS else (280, G18L_DOC_TOKENS)
+
+
 def g18l_doc_count(window: int, *, omp_version: str) -> int:
     """g18l's read turns: enough to pass the compaction threshold with 15% to spare (20 at 130,048, 40 at 261,120)."""
-    return max(20, math.ceil(1.15 * omp_compaction_threshold(window, omp_version=omp_version) / G18L_DOC_TOKENS))
+    threshold = omp_compaction_threshold(window, omp_version=omp_version)
+    _, doc_tokens = g18l_doc_size(threshold)
+    return max(20, math.ceil(1.15 * threshold / doc_tokens))
+
+
+def g17_timeouts(context: int, near_tokens: int) -> tuple[int, int, int]:
+    """Near-limit OMP, boundary HTTP, and whole-step deadlines in seconds."""
+    near = cold_prefill_budget(context, near_tokens)
+    raw = cold_prefill_budget(context, G17_BOUNDARY_TOKENS)
+    # The outer cap adds the near-limit read and all three boundary requests to the existing allowance.
+    return 1800 + near, G17_HTTP_TIMEOUT_S + raw, 3600 + near + 3 * raw
+
+
+def g18l_timeouts(context: int, threshold: int, docs: int) -> tuple[int, int, int]:
+    """Ordinary/compacting turn, final turn, and whole-step deadlines in seconds."""
+    # OMP's summary can reread almost the entire pre-compaction history as a new prompt.
+    cold = cold_prefill_budget(context, threshold)
+    # At >512K also budget two minutes per doc for client startup, live reads and replies,
+    # and allow a second cold read around the transition to the post-compaction turn.
+    return 600 + cold, 900 + cold, 3600 + (120 * docs + 2 * cold if cold else 0)
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -471,10 +508,15 @@ def omp_popen(layout: Layout, key: str, cwd: Path, out: Path, args: list[str], o
         yield proc
 
 
-def filler(n_lines: int, facts: dict[int, str], seed: int) -> str:
+def filler(n_lines: int, facts: dict[int, str], seed: int, *, compact: bool = False) -> str:
     rng = random.Random(seed)
     vocab = ["river", "stone", "lantern", "harbor", "meadow", "copper", "signal", "orchard", "glacier", "cinder",
              "violet", "anchor", "saddle", "thistle", "compass", "ember", "quarry", "falcon", "ledger", "prism"]
+    if compact:
+        # At most 80 ASCII bytes per line (before CRLF conversion). The letter/digit boundary
+        # keeps at least two Qwen tokens per item (stock tools/strata_tokenizer.py's QWEN35_PATTERN),
+        # even without the read tool's own line prefixes.
+        vocab = [f"{word[:4]}{i % 10}" for i, word in enumerate(vocab)]
     lines = []
     for i in range(1, n_lines + 1):
         lines.append(facts[i] if i in facts else f"{i:06d} " + " ".join(rng.choice(vocab) for _ in range(12)) + ".")
@@ -1656,11 +1698,12 @@ def g16(layout: Layout, key: str, ev: Path, tool: list[str]) -> dict:
                                   and appends == 1 and lines == 1 and started.get("state") == "healthy")}
 
 
-def chat_raw(layout: Layout, key: str, content: str | list[dict], max_tokens: int) -> dict:
+def chat_raw(layout: Layout, key: str, content: str | list[dict], max_tokens: int,
+             *, timeout: int = G17_HTTP_TIMEOUT_S) -> dict:
     """One non-streamed chat request: a single user message, or a whole message list."""
     t0 = time.monotonic()
     messages = content if isinstance(content, list) else [{"role": "user", "content": content}]
-    st, body = http("POST", base(layout) + "/v1/chat/completions", key=key, timeout=3600,
+    st, body = http("POST", base(layout) + "/v1/chat/completions", key=key, timeout=timeout,
                     body={"model": "any", "max_tokens": max_tokens, "stream": False, "reasoning_effort": "none",
                           "messages": messages})
     usage = body.get("usage") if isinstance(body, dict) else None
@@ -1674,20 +1717,23 @@ def chat_raw(layout: Layout, key: str, content: str | list[dict], max_tokens: in
 
 
 def g17(layout: Layout, key: str, ev: Path) -> dict:
-    ctx = layout.profile.data["strata"]["setup_args"]["context"]
-    max_out = layout.profile.data["omp"]["max_tokens"]
+    data = layout.profile.data
+    ctx = data["strata"]["setup_args"]["context"]
+    max_out = data["omp"]["max_tokens"]
+    target_first = g17_near_limit_tokens(omp_window(data), omp_version=data["omp"]["version"])
+    near_timeout, raw_timeout, _ = g17_timeouts(ctx, target_first)
     q = "\n\nReply with the single word OK."
     # 1. calibrate with the engine's own tokenizer (usage.prompt_tokens; max_tokens=1)
     c0 = chat_raw(layout, key, q.strip(), 1)
     c1 = chat_raw(layout, key, filler(1000, {}, seed=1701) + q, 1)
     per_line = (c1["prompt_tokens"] - c0["prompt_tokens"]) / 1000
     # 2. exact server boundary on a ~100K-token prompt (fresh seed, so the first request is a cold prefill)
-    n = int((100_000 - c0["prompt_tokens"]) / per_line)
+    n = int((G17_BOUNDARY_TOKENS - c0["prompt_tokens"]) / per_line)
     big = filler(n, {}, seed=1702) + q
-    probe = chat_raw(layout, key, big, 1)
+    probe = chat_raw(layout, key, big, 1, timeout=raw_timeout)
     p = probe["prompt_tokens"]
-    fit = chat_raw(layout, key, big, ctx - CTX_SLACK - p)
-    over = chat_raw(layout, key, big, ctx - CTX_SLACK - p + 1)
+    fit = chat_raw(layout, key, big, ctx - CTX_SLACK - p, timeout=raw_timeout)
+    over = chat_raw(layout, key, big, ctx - CTX_SLACK - p + 1, timeout=raw_timeout)
     shortens = g17_shortens_over_cap(layout.profile.data["strata"]["engine_version"])
     boundary = {"prompt_tokens": p, "cold_prefill_ms": probe["wall_ms"],
                 "fit": {"max_tokens": ctx - CTX_SLACK - p, "status": fit["status"], "cached": fit["cached_tokens"]},
@@ -1704,8 +1750,6 @@ def g17(layout: Layout, key: str, ev: Path) -> dict:
     # max_tokens to the room it estimates is left, so the wire cap is sampled from /status, not assumed.
     version = ompcfg.omp_version(layout.profile)
     overhead = G17_OVERHEAD[max(key for key in G17_OVERHEAD if key <= version)]
-    target_first = g17_near_limit_tokens(omp_window(layout.profile.data),
-                                        omp_version=layout.profile.data["omp"]["version"])
     lines = int((target_first - overhead) / per_line)
     fa, fb = "ALPHA-" + secrets.token_hex(4).upper(), "OMEGA-" + secrets.token_hex(4).upper()
     corpus = filler(lines, {40: f"The first access code is {fa}.", lines - 12: f"The last access code is {fb}."},
@@ -1730,7 +1774,7 @@ def g17(layout: Layout, key: str, ev: Path) -> dict:
     near = hostrun.run_omp(layout, "Using only the attached file, find the first access code and the last access "
                            "code. Then create answer.txt containing exactly those two codes on two lines, using your "
                            "write tool, and reply DONE.", cwd=ws, out_dir=ev, name="g17-near", extra=["@corpus.txt"],
-                           max_time_s=1800, key=key)
+                           max_time_s=near_timeout, key=key)
     stop_sampling.set()
     sampler.join(timeout=10)
     near_reqs = engine_requests(layout, key, since)
@@ -1827,11 +1871,17 @@ def g18l(layout: Layout, key: str, ev: Path) -> dict:
     """Long-session compaction with the production configuration (the profile claims long sessions): a session
     grows through ordinary read-tool turns past stock OMP's default threshold, compacts, and must still finish
     a typed tool turn that needs a fact from before the compaction."""
-    turn_timeout = dsv41.INVOCATION_TIMEOUT_S if dsv41.is_pinned(layout.profile.data) else 600
-    final_timeout = dsv41.INVOCATION_TIMEOUT_S if dsv41.is_pinned(layout.profile.data) else 900
+    data = layout.profile.data
+    window, version = omp_window(data), data["omp"]["version"]
+    threshold = omp_compaction_threshold(window, omp_version=version)
+    n_docs = g18l_doc_count(window, omp_version=version)
+    lines, _ = g18l_doc_size(threshold)
+    turn_timeout, final_timeout, _ = g18l_timeouts(data["omp"]["context_window"], threshold, n_docs)
+    if dsv41.is_pinned(data):
+        turn_timeout = final_timeout = dsv41.INVOCATION_TIMEOUT_S
     fact = "KEEP-" + secrets.token_hex(4).upper()
-    n_docs = g18l_doc_count(omp_window(layout.profile.data), omp_version=layout.profile.data["omp"]["version"])
-    files = {f"doc{i:02d}.txt": filler(280, {5: f"Document {i} marker."}, seed=1800 + i) for i in range(1, n_docs + 1)}
+    files = {f"doc{i:02d}.txt": filler(lines, {5: f"Document {i} marker."}, seed=1800 + i, compact=lines == 560)
+             for i in range(1, n_docs + 1)}
     files["calc.py"] = "def add(a, b):\n    return a - b\n"
     ws = hostrun.git_fixture(layout.work / f"g18l-{secrets.token_hex(3)}", files)
     since = time.time()
@@ -1905,21 +1955,22 @@ def start_cache(layout: Layout, run: dict) -> dict | None:
 
 
 def conversation_claim(layout: Layout, key: str) -> tuple[bool, dict | None]:
-    """Whether this start keeps conversations: pinned (batch slots or stock's parking tip), or engine 0.1.48's own
-    cache, sized from the RAM free after load (Strata #3493). Only the engine's explicit report that it left the cache
-    off withdraws the claim; a missing report keeps it, so the reuse probe still runs."""
+    """Whether this start keeps conversations: the profile's claim, or the stock Qwen3.8 automatic cache claim.
+
+    For an automatically sized engine cache, only explicit evidence that it was left off withdraws the claim.
+    Qwen4 slots do not claim to keep A across sequential A/B/A: a lone request always uses slot 0.
+    """
     profile = layout.profile
-    if dsv41.is_pinned(profile.data) or qwen4.is_pinned(profile.data):
-        return False, None  # One live sequence; neither arm claims parked conversations.
-    if release_version(profile.data["strata"]["engine_version"]) >= (0, 1, 69):
+    if profile.stock_start_defaults:
         cache = start_cache(layout, json.loads(layout.run_record.read_text()))
         if cache["source"] != "engine" or ompcfg.inflight_limit(profile) > 1:
             return bool(cache["mib"] or ompcfg.inflight_limit(profile) > 1), cache
         _, metrics = http("GET", base(layout) + "/metrics", key=key, timeout=10)
         enabled = (metrics.get("conversation_cache") or {}).get("enabled") if isinstance(metrics, dict) else None
         return enabled is not False, {**cache, "enabled": enabled}
-    if profile.keeps_conversations or not profile.parks_automatically:
-        return profile.keeps_conversations, None
+    keeps = profile.keeps_conversations
+    if keeps or not profile.parks_automatically:
+        return keeps, None
     _, metrics = http("GET", base(layout) + "/metrics", key=key, timeout=10)
     cache = metrics.get("conversation_cache") if isinstance(metrics, dict) else None
     return not (isinstance(cache, dict) and cache.get("enabled") is False), cache

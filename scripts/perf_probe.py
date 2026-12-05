@@ -6,6 +6,8 @@
       --depths 0,8K,32K,64K,100K --warm-depth 32K --max-tokens 512 --timeout 600
   python scripts/perf_probe.py --profile profiles/<id>.json --root <integration-root> \
       --capacity-ladder --warm-depth 32K --max-tokens 512 --timeout 3600
+  python scripts/perf_probe.py --profile profiles/<id>.json --root <integration-root> \
+      --concurrency 1,2,4 --concurrency-depths 8K,32K --slot-probe
 
 K means 1024 tokens. Depth is the target total rendered input (0 means the minimal
 instruction). The authenticated count_tokens endpoint counts the same single-user,
@@ -17,6 +19,14 @@ restart restoration. Even unique inputs share the unavoidable chat-template toke
 --capacity-ladder adds 200K/400K/800K where they fit and the loaded profile's full
 input budget. It measures capacity with the requested output reserve; it does not
 replace G17/G18L's OMP compaction and full-output-budget acceptance.
+Only capacity-ladder inputs above 512K can use a --timeout above 3600 seconds;
+each such input adds its own 400 tok/s cold-read budget to that cap.
+
+--concurrency adds one simultaneous unique-prefix batch per depth and level.
+Its aggregate rate uses the window from first dispatch to last valid SSE end.
+--slot-probe uses the server's slots to measure an A turn, slot pressure, an A
+follow-up alone, another A turn with a peer, and a final A turn alone. Its
+cached-token counts are observations, not a requirement that a prefix survived.
 
 TTFT is dispatch to first content OR reasoning delta, excluding comments/empty deltas.
 Client delta gaps are reported as inter-output-event p50/p95; they are NOT token
@@ -47,6 +57,7 @@ import socket
 import sys
 import threading
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -55,12 +66,31 @@ from omp_strata import dsv41, lifecycle, qwen4
 from omp_strata.common import atomic_write_json, utc_now
 from omp_strata.layout import Layout
 from omp_strata.profile import load
+from scripts.realhost_gates import cold_prefill_budget
 
 INSTRUCTION = "Write a complete Python thread-safe LRU cache with TTL, statistics and unit tests. Output code only."
+REQUEST_CAP_S = 3600
+SLOT_PROBE_DEPTH = 32 * 1024
 
 
 class ProtocolError(RuntimeError):
     pass
+
+
+class SlotLimitError(ValueError):
+    def __init__(self, mode, requested, slots):
+        super().__init__(f"{mode} needs {requested} simultaneous requests; /props total_slots is {slots}")
+
+
+class OverlapError(ProtocolError):
+    pass
+
+
+@dataclass
+class StreamObservation:
+    sent_at: float = 0
+    ended_at: float = 0
+    text: list[str] | None = None  # held only while building the next conversation turn, never emitted
 
 
 def metric(name, value, unit, boundary, method):
@@ -91,7 +121,7 @@ class Client:
         self.key, self.model, self.timeout = key, model, timeout
         self.effort = "none"
 
-    def request(self, path, body=None, stream=False):
+    def request(self, path, body=None, stream=False, *, observe=None):
         """A timer interrupts even trickling responses: timeout is total, not inactivity."""
         connection = http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
         expired = threading.Event()
@@ -110,8 +140,10 @@ class Client:
         started = time.monotonic()
         timer.start()
         try:
-            connection.request("POST" if body is not None else "GET", path,
-                               json.dumps(body).encode() if body is not None else None,
+            payload = json.dumps(body).encode() if body is not None else None
+            if observe is not None:
+                started = observe.sent_at = time.monotonic()
+            connection.request("POST" if body is not None else "GET", path, payload,
                                {"Authorization": "Bearer " + self.key, "Content-Type": "application/json"})
             active_socket = connection.sock
             response = connection.getresponse()
@@ -120,7 +152,7 @@ class Client:
             if stream:
                 if response.getheader("Content-Type", "").split(";")[0] != "text/event-stream":
                     raise ProtocolError("chat response is not SSE")
-                result = self.consume(response, started)
+                result = self.consume(response, started, observe=observe)
             else:
                 raw = response.read(8 * 1024 * 1024 + 1)
                 if len(raw) > 8 * 1024 * 1024:
@@ -139,7 +171,7 @@ class Client:
             timer.cancel()
             connection.close()
 
-    def consume(self, response, started):
+    def consume(self, response, started, *, observe=None):
         times, first_event, first_reasoning, first_text = [], None, None, None
         usage, timings, finish, data = None, {}, None, []
         while True:
@@ -155,10 +187,13 @@ class Client:
             if line or not data:
                 continue
             payload, data = "\n".join(data), []
-            now = (time.monotonic() - started) * 1000
+            clock = time.monotonic()
+            now = (clock - started) * 1000
             if payload == "[DONE]":
                 if finish not in ("stop", "length") or usage is None or not times:
                     raise ProtocolError("missing content, finish reason or usage")
+                if observe is not None:
+                    observe.ended_at = clock
                 break
             event = json.loads(payload)
             if not isinstance(event, dict) or "error" in event:
@@ -179,8 +214,11 @@ class Client:
                     raise ProtocolError("unexpected tool call")
                 if delta.get("content") or delta.get("reasoning_content"):
                     times.append(now)
-                if delta.get("content") and first_text is None:
-                    first_text = now
+                if delta.get("content"):
+                    if first_text is None:
+                        first_text = now
+                    if observe is not None and observe.text is not None:
+                        observe.text.append(delta["content"])
                 if delta.get("reasoning_content") and first_reasoning is None:
                     first_reasoning = now
                 if choice.get("finish_reason") is not None:
@@ -225,6 +263,11 @@ class Client:
         for name, value in (("prompt_tokens", usage["prompt_tokens"]), ("completion_tokens", usage["completion_tokens"]),
                             ("cached_tokens", cached)):
             metrics.append(metric(name, value, "tokens", "server response usage", "server_reported"))
+        if observe is not None:
+            n = usage["completion_tokens"]
+            metrics.append(metric("tpot_ms", (now - times[0]) / (n - 1) if n > 1 else None, "ms/token",
+                                  "(final SSE response - first output delta) / (completion tokens - 1); client mean",
+                                  "calculated"))
         return {"finish_reason": finish, "complete": True, "metrics": metrics}
 
     def count(self, text):
@@ -235,21 +278,22 @@ class Client:
             raise ProtocolError("invalid token count")
         return count
 
-    def chat(self, text, max_tokens):
+    def chat(self, text, max_tokens, *, observe=None):
+        messages = [{"role": "user", "content": text}] if isinstance(text, str) else text
         return self.request("/v1/chat/completions", {"model": self.model, "stream": True,
                             "stream_options": {"include_usage": True}, "temperature": 0,
                             "reasoning_effort": self.effort, "max_tokens": max_tokens,
-                            "messages": [{"role": "user", "content": text}]}, stream=True)
+                            "messages": messages}, stream=True, observe=observe)
 
 
 def value(row, name):
     return next(m["value"] for m in row["metrics"] if m["name"] == name)
 
 
-def prompt_for(client, depth, budget):
+def prompt_for(client, depth, budget, *, instruction=INSTRUCTION):
     # Nonce is the first user bytes, before any shared instruction or filler.
     head = secrets.token_hex(16) + "\n"
-    tail = "\n" + INSTRUCTION
+    tail = "\n" + instruction
     base = client.count(head + tail)
     if base > budget:
         raise ProtocolError("output allowance leaves no room for the minimal prompt")
@@ -268,14 +312,21 @@ def prompt_for(client, depth, budget):
     return best, tokens, target
 
 
-def acceptance(before, after, expected, *, mtp=True):
+def request_total_delta(before, after, expected):
     old, new = before.get("totals"), after.get("totals")
     if not isinstance(old, dict) or not isinstance(new, dict):
         raise ProtocolError("missing metrics totals")
-    if not number(old.get("requests")) or not number(new.get("requests")) or new["requests"] - old["requests"] != expected:
+    a, b = old.get("requests"), new.get("requests")
+    if not number(a) or not number(b) or b - a != expected:
         raise ProtocolError("metrics request delta mismatch; use an exclusive idle server")
+    return b - a
+
+
+def acceptance(before, after, expected, *, mtp=True):
+    request_total_delta(before, after, expected)
     if not mtp:
         return []
+    old, new = before["totals"], after["totals"]
     counts = []
     for key in ("drafts_offered", "drafts_accepted"):
         a, b = old.get(key), new.get(key)
@@ -332,13 +383,136 @@ def queue_pair(client, first, second, max_tokens, *, mtp=True):
             "metrics": acceptance(before, client.request("/metrics"), 2, mtp=mtp)}
 
 
-def run(layout, depths, warm_depth, max_tokens, timeout):
+def live_parallel(metrics, total_slots):
+    live = metrics.get("live")
+    if not isinstance(live, dict):
+        raise ProtocolError("missing /metrics live state")
+    active_requests = live.get("running")
+    if total_slots == 1 and active_requests is None:
+        # Stock's single-request server exposes live.state but does not add the batch-only live.running field.
+        state = live.get("state")
+        if state in ("idle", "reading", "generating"):
+            return int(state != "idle"), 0, "live.state"
+    if type(active_requests) is not int or active_requests < 0:
+        raise ProtocolError("invalid /metrics live.running")
+    active = sum(slot.get("state") in ("reading", "decoding") for slot in live.get("slots", ()))
+    return active_requests, active, "live.running"
+
+
+def measure_batch(client, jobs, total_slots, *, first_observation=None):
+    """Start together, using only the requests' actual send/DONE boundaries for the aggregate."""
+    level = len(jobs)
+    before = client.request("/metrics")
+    observations = [first_observation or StreamObservation(), *(StreamObservation() for _ in range(level - 1))]
+    barrier = threading.Barrier(level + 1, timeout=client.timeout)
+
+    def fire(job, capture):
+        barrier.wait()
+        return client.chat(*job, observe=capture)
+
+    running_samples, overlap_samples, peak_active_slots = {}, 0, 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=level) as pool:
+        futures = [pool.submit(fire, job, obs) for job, obs in zip(jobs, observations)]
+        pending = set(futures)
+        try:
+            barrier.wait()
+        except threading.BrokenBarrierError:
+            raise TimeoutError("workers did not reach the dispatch barrier") from None
+        while pending:
+            active_requests, active_slots, source = live_parallel(client.request("/metrics"), total_slots)
+            if active_requests > level:
+                raise ProtocolError("nonexclusive /metrics live state")
+            key = str(active_requests)
+            running_samples[key] = running_samples.get(key, 0) + 1
+            peak_active_slots = max(peak_active_slots, active_slots)
+            # A concurrent request can be waiting outside a slot; do not infer overlap from running alone.
+            if active_requests == level and (level == 1 or active_slots == level):
+                overlap_samples += 1
+            _, pending = concurrent.futures.wait(pending, timeout=.025)
+        rows = [f.result() for f in futures]
+
+    requests_delta = request_total_delta(before, client.request("/metrics"), level)
+    if overlap_samples == 0:
+        raise OverlapError(f"did not observe {level} simultaneous requests in /metrics; increase output allowance")
+    earliest = min(obs.sent_at for obs in observations)
+    wall_ms = (max(obs.ended_at for obs in observations) - earliest) * 1000
+    output_tokens = sum(value(row, "completion_tokens") for row in rows)
+    for obs, row in zip(observations, rows):
+        row["dispatch_offset_ms"] = (obs.sent_at - earliest) * 1000
+    return {"level": level, "requests": rows, "aggregate_wall_ms": wall_ms,
+            "aggregate_output_tokens": output_tokens, "aggregate_output_tokens_s": output_tokens * 1000 / wall_ms,
+            "request_total_delta": requests_delta, "running_source": source, "running_samples": running_samples,
+            "peak_active_slots": peak_active_slots, "overlap_samples": overlap_samples}
+
+
+def concurrency_probe(client, levels, depths, budget, max_tokens, total_slots):
+    samples = []
+    for depth in depths:
+        for level in levels:
+            prompts = [prompt_for(client, depth, budget) for _ in range(level)]
+            sample = measure_batch(client, [(text, max_tokens) for text, _, _ in prompts], total_slots)
+            sample["requested_depth"] = depth
+            for row, (_, actual, target) in zip(sample["requests"], prompts):
+                if value(row, "prompt_tokens") != actual or actual > budget:
+                    raise ProtocolError("count_tokens and completion usage disagree")
+                row["capped_target"] = target
+            samples.append(sample)
+    return {"total_slots": total_slots, "samples": samples}
+
+
+def slot_cache_probe(client, total_slots, budget, max_tokens):
+    # The seed leaves room for three continuation messages and their preceding assistant responses.
+    # Use a shorter cap for A only; the independent peers keep the requested output length.
+    a_cap = min(max_tokens, 128)
+    a_text, a_count, a_target = prompt_for(client, SLOT_PROBE_DEPTH, budget + max_tokens - 4 * a_cap - 128,
+                                          instruction="Reply with the single word READY.")
+    pressure_jobs = [(prompt_for(client, SLOT_PROBE_DEPTH, budget)[0], max_tokens) for _ in range(total_slots - 1)]
+    peer = prompt_for(client, SLOT_PROBE_DEPTH, budget)[0]
+    history = [{"role": "user", "content": a_text}]
+
+    def continue_a(observation, prompt):
+        if not observation.text:
+            raise ProtocolError("slot probe needs a visible reply to continue conversation A")
+        history.extend(({"role": "assistant", "content": "".join(observation.text)},
+                        {"role": "user", "content": prompt}))
+
+    def a_alone(*, followed_by=None):
+        before = client.request("/metrics")
+        observation = StreamObservation(text=[] if followed_by else None)
+        row = client.chat(history, a_cap, observe=observation)
+        row["request_total_delta"] = request_total_delta(before, client.request("/metrics"), 1)
+        if followed_by:
+            continue_a(observation, followed_by)
+        return row
+
+    initial = a_alone(followed_by="Reply with the single word AGAIN.")
+    if value(initial, "prompt_tokens") != a_count:
+        raise ProtocolError("count_tokens and completion usage disagree")
+    pressure = measure_batch(client, pressure_jobs, total_slots)
+    alone = a_alone(followed_by="Explain cache design in detail, in at least five paragraphs.")
+    observation = StreamObservation(text=[])
+    overlap = measure_batch(client, [(history, a_cap), (peer, max_tokens)], total_slots,
+                            first_observation=observation)
+    continue_a(observation, "Reply with the single word DONE.")
+    final = a_alone()
+    return {"total_slots": total_slots, "requested_depth": SLOT_PROBE_DEPTH, "capped_target": a_target,
+            "initial": initial, "slot_pressure": pressure, "follow_up_alone": alone,
+            "follow_up_with_peer": overlap, "next_follow_up_alone": final}
+
+
+def capacity_request_cap(depth):
+    return REQUEST_CAP_S + cold_prefill_budget(depth, depth)
+
+
+def run(layout, depths, warm_depth, max_tokens, timeout, *, capacity_ladder=False,
+        concurrency=(), concurrency_depths=(8192, 32768), slot_probe=False):
     profile = layout.profile
     standalone = qwen4.is_pinned(profile.data)
     mtp_counters = not (standalone or dsv41.is_pinned(profile.data))
     window = profile.data["strata"]["setup_args"]["context"]
     budget = window - max_tokens - 8
-    client = Client(lifecycle.base_url(layout), lifecycle.read_key(layout), profile.data["strata"]["model_name"], timeout)
+    url, key = lifecycle.base_url(layout), lifecycle.read_key(layout)
+    client = Client(url, key, profile.data["strata"]["model_name"], min(timeout, REQUEST_CAP_S))
     family_evidence = {}
     if standalone:
         client.effort = "off"
@@ -355,12 +529,26 @@ def run(layout, depths, warm_depth, max_tokens, timeout):
     status = client.request("/status")
     if status.get("busy") is not False or status.get("queued") != 0:
         raise ProtocolError("server must be idle and exclusive")
+    if concurrency or slot_probe:
+        total_slots = client.request("/props").get("total_slots")
+        if type(total_slots) is not int or total_slots < 1:
+            raise ProtocolError("missing or invalid /props total_slots")
+        if concurrency and max(concurrency) > total_slots:
+            raise SlotLimitError("--concurrency", max(concurrency), total_slots)
+        if slot_probe and total_slots < 2:
+            raise SlotLimitError("--slot-probe", 2, total_slots)
     rows = []
     for depth in dict.fromkeys([*depths, warm_depth]):
-        text, actual, target = prompt_for(client, depth, budget)
+        sample_client = client
+        if capacity_ladder and depth in depths:
+            depth_timeout = min(timeout, capacity_request_cap(min(depth, budget)))
+            if depth_timeout != client.timeout:
+                sample_client = Client(url, key, client.model, depth_timeout)
+                sample_client.effort = client.effort
+        text, actual, target = prompt_for(sample_client, depth, budget)
         for label in (["unique_prefix", "warm_repeat"] if depth == warm_depth else ["unique_prefix"]):
             before = client.request("/metrics")
-            row = client.chat(text, max_tokens)
+            row = sample_client.chat(text, max_tokens)
             if value(row, "prompt_tokens") != actual or actual > budget:
                 raise ProtocolError("count_tokens and completion usage disagree")
             row.update(scenario=label, requested_depth=depth, capped_target=target)
@@ -376,8 +564,14 @@ def run(layout, depths, warm_depth, max_tokens, timeout):
         second, _, _ = prompt_for(client, 0, budget)
         queue = (queue_pair(client, first, second, max_tokens, mtp=False) if not mtp_counters
                  else queue_pair(client, first, second, max_tokens))
-    return {"samples": rows, "queue": queue, "context_window": window, "max_tokens": max_tokens,
-            **family_evidence}
+    result = {"samples": rows, "queue": queue, "context_window": window, "max_tokens": max_tokens,
+              **family_evidence}
+    if concurrency:
+        result["concurrency"] = concurrency_probe(client, concurrency, concurrency_depths, budget, max_tokens,
+                                                  total_slots)
+    if slot_probe:
+        result["slot_probe"] = slot_cache_probe(client, total_slots, budget, max_tokens)
+    return result
 
 
 def depth_arg(text):
@@ -398,6 +592,16 @@ def capacity_depths(window, max_tokens):
     return sorted({0, *(k * 1024 for k in (8, 32, 64, 100, 200, 400, 800) if k * 1024 < budget), budget})
 
 
+def concurrency_levels(text):
+    try:
+        levels = [int(part) for part in text.split(",")]
+        if min(levels) < 1 or len(levels) != len(set(levels)):
+            raise ValueError
+        return levels
+    except ValueError:
+        raise argparse.ArgumentTypeError("concurrency must be a comma list of distinct positive levels") from None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--profile", required=True, type=Path)
@@ -409,13 +613,20 @@ def main(argv=None):
     parser.add_argument("--warm-depth", type=depth_arg, default=32768)
     parser.add_argument("--max-tokens", type=int, default=512)
     parser.add_argument("--timeout", type=float, default=600)
+    parser.add_argument("--concurrency", type=concurrency_levels, metavar="LEVELS")
+    parser.add_argument("--concurrency-depths", default="8K,32K")
+    parser.add_argument("--slot-probe", action="store_true")
     args = parser.parse_args(argv)
     try:
         depths = [depth_arg(d) for d in args.depths.split(",")]
+        parallel_depths = [depth_arg(d) for d in args.concurrency_depths.split(",")] if args.concurrency else ()
     except argparse.ArgumentTypeError as exc:
         parser.error(str(exc))
-    if not 1 <= len(depths) <= 32 or not 0 < args.timeout <= 3600 or args.max_tokens <= 0:
-        parser.error("use 1..32 depths, positive output allowance and timeout in (0, 3600]")
+    if (not 1 <= len(depths) <= 32 or len(parallel_depths) > 32 or args.max_tokens <= 0
+            or not math.isfinite(args.timeout) or args.timeout <= 0):
+        parser.error("use 1..32 depths, positive output allowance and a positive finite timeout")
+    if args.timeout > REQUEST_CAP_S and not args.capacity_ladder:
+        parser.error("timeout above 3600 requires --capacity-ladder and input deeper than 512K")
     record = dict(schema_version=1, run_id="perf-" + secrets.token_hex(8), timestamp_utc=utc_now(),
                   purpose="variant-selection measurement; not a qualification receipt", status="error")
     try:
@@ -427,11 +638,21 @@ def main(argv=None):
         window = profile.data["strata"]["setup_args"]["context"]
         if args.capacity_ladder:
             depths = capacity_depths(window, args.max_tokens)
+            cap = capacity_request_cap(depths[-1])
+            if args.timeout > cap:
+                parser.error(f"timeout exceeds this capacity ladder's {cap} s request cap")
         record["depth_plan"] = {"kind": "capacity_ladder" if args.capacity_ladder else "explicit_depths",
                                 "depths": depths, "warm_depth": args.warm_depth,
                                 "input_budget": window - args.max_tokens - 8}
-        record.update(run(layout, depths, args.warm_depth, args.max_tokens, args.timeout), status="complete")
+        result = run(layout, depths, args.warm_depth, args.max_tokens, args.timeout,
+                     capacity_ladder=args.capacity_ladder, concurrency=args.concurrency,
+                     concurrency_depths=parallel_depths, slot_probe=args.slot_probe)
+        record.update(result, status="complete")
         rc = 0
+    except (SlotLimitError, OverlapError) as exc:
+        record["error"] = str(exc)
+        print(record["error"], file=sys.stderr)
+        rc = 2 if isinstance(exc, SlotLimitError) else 1
     except TimeoutError:
         record["error"] = "request deadline exceeded"
         rc = 124

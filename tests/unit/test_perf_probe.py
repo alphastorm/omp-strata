@@ -5,9 +5,11 @@ import contextlib
 import io
 import json
 import tempfile
+import threading
 import time
 import unittest
 from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
@@ -17,6 +19,99 @@ from scripts import perf_probe as probe, requalify
 from tests.candidate import PROFILE
 from tests.mock.scripted_server import ResponseSpec, ScriptedServer
 from tests.unit.test_profile import unpipelined_data
+
+
+class SlottedServer:
+    """Loopback SSE fixture: hold measured groups until /metrics observes them together."""
+
+    def __init__(self, slots, groups, *, context=65_536, active_limit=None):
+        self.context = context
+        self.chats = []
+        plan = [(group, width) for group, width in enumerate(groups) for _ in range(max(1, width))]
+        lock = threading.Condition()
+        active, observed = {}, set()
+        completed = 19  # the probe must use a counter delta, not a lifetime total
+        owner = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+
+            def json_response(self, value):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps(value).encode())
+
+            def do_GET(self):
+                if self.path == "/health":
+                    self.json_response({"status": "ok", "model": "fixture", "max_context": context, "api_key": True})
+                elif self.path == "/props":
+                    self.json_response({"total_slots": slots})
+                elif self.path == "/status":
+                    self.json_response({"busy": False, "queued": 0})
+                elif self.path == "/metrics":
+                    with lock:
+                        running = len(active)
+                        decoding = running if active_limit is None else min(running, active_limit)
+                        for group, width in active.values():
+                            if width == running:
+                                observed.add(group)
+                        lock.notify_all()
+                        live = {"parallel": slots, "running": running, "queued": 0, "outside_slots": running - decoding,
+                                "waiting": running - decoding, "admitting": 0, "state": "generating" if running else "idle",
+                                "slots": [{"slot": n, "state": "decoding", "prompt_tokens": 8192, "prompt_read": None,
+                                           "generated": 5, "elapsed_s": .1, "tok_s": 50} if n < decoding
+                                          else {"slot": n, "state": "idle", "held_tokens": 0} for n in range(slots)]}
+                        reply = {"live": live, "totals": {"requests": completed}}
+                    self.json_response(reply)
+                else:
+                    self.send_error(404)
+
+            def do_POST(self):
+                nonlocal completed
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                messages = body["messages"]
+                prompt_tokens = 16 + sum(len(m["content"].split()) for m in messages)
+                if self.path == "/v1/messages/count_tokens":
+                    self.json_response({"input_tokens": prompt_tokens})
+                    return
+                if self.path != "/v1/chat/completions":
+                    self.send_error(404)
+                    return
+                with lock:
+                    index = len(owner.chats)
+                    owner.chats.append(body)
+                    if index >= len(plan) or len(active) >= slots:
+                        self.send_error(503)
+                        return
+                    group, width = plan[index]
+                    active[index] = (group, width)
+                    if width and not lock.wait_for(lambda: group in observed, timeout=2):
+                        del active[index]
+                        self.send_error(503)
+                        return
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                for delta in ({"reasoning_content": "fixture thought"}, {"content": f"fixture answer {index}"}):
+                    self.wfile.write(("data: " + json.dumps({"choices": [{"delta": delta}]}) + "\n\n").encode())
+                usage = {"prompt_tokens": prompt_tokens, "completion_tokens": min(body["max_tokens"], 19 + index % 7),
+                         "prompt_tokens_details": {"cached_tokens": {3: 31_720, 5: 512}.get(len(messages), 0)}}
+                with lock:
+                    completed += 1
+                    del active[index]
+                event = {"choices": [{"delta": {}, "finish_reason": "stop"}], "usage": usage}
+                self.wfile.write(("data: " + json.dumps(event) + "\n\ndata: [DONE]\n\n").encode())
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.thread = threading.Thread(target=self.httpd.serve_forever, kwargs={"poll_interval": .05}, daemon=True)
+        self.thread.start()
+
+    def close(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.thread.join(timeout=2)
 
 
 class PerfProbeTests(unittest.TestCase):
@@ -145,6 +240,89 @@ class PerfProbeTests(unittest.TestCase):
         with self.assertRaises(probe.ProtocolError):
             probe.Client("http://example.com:8000", "secret", "fixture", 1)
 
+    def slotted_run(self, server, *flags):
+        self.addCleanup(server.close)
+        with tempfile.TemporaryDirectory() as root:
+            layout = self.layout(server, root, context=server.context, parallel=4)
+            out, err = io.StringIO(), io.StringIO()
+            with patch.object(probe, "load", return_value=layout.profile), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = probe.main(["--profile", str(PROFILE), "--root", root, "--depths", "0", "--warm-depth", "0",
+                                 "--max-tokens", "128", "--timeout", "3", *flags])
+            record = json.loads(out.getvalue())
+            self.assertEqual(json.loads((Path(root) / "evidence" / record["run_id"] / "result.json").read_text()), record)
+        return rc, record, err.getvalue()
+
+    def test_concurrency_has_unique_inputs_and_uses_one_aggregate_wall_window(self):
+        server = SlottedServer(4, (0, 0, 1, 2, 4, 1, 2, 4))
+        rc, result, diagnostic = self.slotted_run(server, "--concurrency", "1,2,4")
+        self.assertEqual(rc, 0, diagnostic + str(result.get("error")))
+        self.assertNotIn("slot_probe", result)
+        batches = result["concurrency"]["samples"]
+        self.assertEqual([(r["requested_depth"], r["level"]) for r in batches],
+                         [(depth, n) for depth in (8192, 32768) for n in (1, 2, 4)])
+        measured = server.chats[2:]
+        prefixes = [req["messages"][0]["content"].partition("\n")[0] for req in measured]
+        self.assertEqual(len(set(prefixes)), 14)
+        self.assertTrue(all(req["stream"] and req["max_tokens"] == 128 for req in measured))
+        for batch in batches:
+            rows, n = batch["requests"], batch["level"]
+            self.assertEqual((len(rows), batch["request_total_delta"]), (n, n))
+            self.assertGreater(batch["running_samples"].get(str(n), 0), 0)
+            self.assertGreater(batch["overlap_samples"], 0)
+            output = sum(probe.value(row, "completion_tokens") for row in rows)
+            wall = max(row["dispatch_offset_ms"] + probe.value(row, "request_wall_ms") for row in rows)
+            self.assertEqual(min(row["dispatch_offset_ms"] for row in rows), 0)
+            self.assertEqual(batch["aggregate_output_tokens"], output)
+            self.assertAlmostEqual(batch["aggregate_wall_ms"], wall)
+            self.assertAlmostEqual(batch["aggregate_output_tokens_s"], output * 1000 / wall)
+            for row in rows:
+                ttft = probe.value(row, "ttft_ms")
+                self.assertGreaterEqual(probe.value(row, "first_visible_text_ms"), ttft)
+                self.assertEqual(probe.value(row, "prompt_tokens"), batch["requested_depth"])
+                self.assertAlmostEqual(probe.value(row, "tpot_ms"), (probe.value(row, "request_wall_ms") - ttft)
+                                       / (probe.value(row, "completion_tokens") - 1))
+
+    def test_modes_refuse_above_the_reported_slots_before_sending_chat(self):
+        for slots, flags, needed in ((2, ("--concurrency", "1,4"), 4), (1, ("--slot-probe",), 2)):
+            with self.subTest(flags=flags):
+                server = SlottedServer(slots, ())
+                rc, record, diagnostic = self.slotted_run(server, *flags)
+                self.assertEqual(rc, 2)
+                self.assertIn(f"needs {needed} simultaneous requests; /props total_slots is {slots}", diagnostic)
+                self.assertIn(f"/props total_slots is {slots}", record["error"])
+                self.assertEqual(server.chats, [])
+
+    def test_a_request_waiting_outside_the_slots_is_not_simultaneous_work(self):
+        server = SlottedServer(4, (0, 0, 2), active_limit=1)
+        rc, record, _ = self.slotted_run(server, "--concurrency", "2", "--concurrency-depths", "4K")
+        self.assertEqual(rc, 1)
+        self.assertIn("did not observe 2 simultaneous requests", record["error"])
+        self.assertEqual([16 + len(r["messages"][0]["content"].split()) for r in server.chats[2:]], [4096, 4096])
+
+    def test_slot_probe_keeps_a_history_and_records_the_actual_cached_tokens(self):
+        server = SlottedServer(4, (0, 0, 0, 3, 0, 2, 0))
+        rc, result, diagnostic = self.slotted_run(server, "--slot-probe")
+        self.assertEqual(rc, 0, diagnostic + str(result.get("error")))
+        record = result["slot_probe"]
+        self.assertNotIn("concurrency", result)
+        self.assertEqual(probe.value(record["initial"], "prompt_tokens"), 32768)
+        self.assertEqual(probe.value(record["follow_up_alone"], "cached_tokens"), 31_720)
+        self.assertEqual(probe.value(record["follow_up_with_peer"]["requests"][0], "cached_tokens"), 512)
+        self.assertEqual(probe.value(record["next_follow_up_alone"], "cached_tokens"), 0)
+        self.assertEqual((record["slot_pressure"]["level"], record["follow_up_with_peer"]["level"]), (3, 2))
+        chats = [req["messages"] for req in server.chats[2:]]
+        turns = [msgs for msgs in chats if msgs[0] == chats[0][0]]
+        self.assertEqual([len(turn) for turn in turns], [1, 3, 5, 7])
+        for first, follow_up in zip(turns, turns[1:]):
+            self.assertEqual(follow_up[:-2], first)
+            assistant = follow_up[-2]
+            self.assertEqual(assistant["role"], "assistant")
+            self.assertTrue(assistant["content"].startswith("fixture answer "))
+        peers = [m[0]["content"].partition("\n")[0] for m in chats if m[0] != chats[0][0]]
+        self.assertEqual(len(set(peers)), 4)
+        self.assertNotIn("fixture answer", json.dumps(record))
+
 
 class CapacityLadderTests(unittest.TestCase):
     def test_ladder_reaches_each_profiles_budget_without_claiming_larger_context(self):
@@ -177,6 +355,27 @@ class CapacityLadderTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
             probe.main(["--profile", str(profile.path), "--root", root, "--capacity-ladder", "--depths", "1M"])
         self.assertEqual(exc.exception.code, 2)
+
+    def test_only_deep_capacity_inputs_allow_a_larger_request_cap(self):
+        self.assertEqual(probe.capacity_request_cap(524_288), 3600)
+        self.assertEqual(probe.capacity_request_cap(819_200), 5648)
+        self.assertEqual(probe.capacity_request_cap(1_048_056), 6221)
+        data = unpipelined_data()
+        profile = Profile(PROFILE, data)
+        with tempfile.TemporaryDirectory() as root, patch.object(probe, "load", return_value=profile), \
+                patch.object(probe, "run", return_value={}) as run, \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            common = ["--profile", str(PROFILE), "--root", root, "--timeout", "3800"]
+            data["strata"]["setup_args"]["context"] = 524_288
+            with self.assertRaises(SystemExit) as exc:
+                probe.main([*common, "--capacity-ladder"])
+            self.assertEqual(exc.exception.code, 2)
+            data["strata"]["setup_args"]["context"] = 1_048_576
+            with self.assertRaises(SystemExit) as exc:
+                probe.main([*common, "--depths", "800K"])
+            self.assertEqual(exc.exception.code, 2)
+            self.assertEqual(probe.main([*common, "--capacity-ladder"]), 0)
+            self.assertEqual(run.call_count, 1)
 
 
 class RequalifyPerfTests(unittest.TestCase):

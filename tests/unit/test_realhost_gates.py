@@ -2,6 +2,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import struct
@@ -9,7 +10,7 @@ import tempfile
 import threading
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 from urllib.parse import urlsplit
 
 from omp_strata.layout import Layout
@@ -37,8 +38,10 @@ class ContextScaledFixtures(unittest.TestCase):
     def test_g18l_session_passes_the_threshold(self):
         for profile_window, threshold in THRESHOLDS.items():
             docs = gates.g18l_doc_count(window(profile_window), omp_version="18.8.6")
-            self.assertGreater(docs * gates.G18L_DOC_TOKENS, threshold, profile_window)
-        self.assertEqual(gates.g18l_doc_count(window(131_072), omp_version="18.8.6"), 20)
+            self.assertGreaterEqual(docs * gates.g18l_doc_size(threshold)[1], 1.15 * threshold, profile_window)
+        for profile_window, docs in ((131_072, 20), (262_144, 40)):
+            self.assertEqual(gates.g18l_doc_count(window(profile_window), omp_version="18.8.6"), docs)
+            self.assertEqual(gates.g18l_doc_size(THRESHOLDS[profile_window]), (280, 6_400))
 
     def test_g17_near_limit_prompt_stays_just_under_the_threshold(self):
         for profile_window, threshold in THRESHOLDS.items():
@@ -57,7 +60,45 @@ class ContextScaledFixtures(unittest.TestCase):
         self.assertEqual(gates.omp_compaction_threshold(window(524_288), omp_version="19.4.5"), 444_775)
         self.assertLess(gates.g17_near_limit_tokens(one_million, omp_version="19.4.5"), 690_000)
         self.assertGreater(gates.g17_near_limit_tokens(one_million, omp_version="19.4.5"), 0.9 * 690_000)
-        self.assertGreater(gates.g18l_doc_count(one_million, omp_version="19.4.5") * gates.G18L_DOC_TOKENS, 690_000)
+        self.assertGreaterEqual(gates.g18l_doc_count(one_million, omp_version="19.4.5")
+                                * gates.g18l_doc_size(690_000)[1], 1.15 * 690_000)
+
+    def test_1m_corpus_can_compact_without_truncating_a_read(self):
+        profile = multi_profile()
+        profile.data["omp"].update(version="19.4.5", context_window=1_048_576)
+        layout = Layout(Path("fixture"), profile)
+        with patch.object(gates.hostrun, "git_fixture", side_effect=RuntimeError("fixture captured")) as fixture:
+            with self.assertRaisesRegex(RuntimeError, "fixture captured"):
+                gates.g18l(layout, "fixture", layout.root)
+        docs = [text for name, text in fixture.call_args.args[1].items() if name.startswith("doc")]
+        self.assertEqual(len(docs), 62)  # 124 at the original 6,400-token read size
+        token_floor = 0
+        for text in docs:
+            lines = text.count("\n")
+            self.assertLessEqual(lines, 3000)
+            self.assertEqual(lines, 560)
+            self.assertLessEqual(len(text.replace("\n", "\r\n").encode("utf-8")), 45 * 1024)
+            # Count only independent letter/digit pieces: each consumes at least two Qwen tokens.
+            # This excludes the line number, newline, marker and tool wrapper.
+            floor = 2 * len(re.findall(r"\b[a-z]{4}[0-9](?=[ .])", text))
+            self.assertGreaterEqual(floor, 12_800)
+            token_floor += floor
+        self.assertGreaterEqual(token_floor, 1.15 * 690_000)
+
+    def test_gate_deadlines_leave_shorter_windows_unchanged(self):
+        for context, expected_g17, expected_g18l in (
+            (131_072, (1800, 3600, 3600), (600, 900, 3600)),
+            (262_144, (1800, 3600, 3600), (600, 900, 3600)),
+            (524_288, (1800, 3600, 3600), (600, 900, 3600)),
+            (1_048_576, (3439, 3850, 5989), (2325, 2625, 14490)),
+        ):
+            with self.subTest(context=context):
+                opts = {"omp_version": "19.4.5"}
+                threshold = gates.omp_compaction_threshold(window(context), **opts)
+                near = gates.g17_near_limit_tokens(window(context), **opts)
+                docs = gates.g18l_doc_count(window(context), **opts)
+                self.assertEqual(gates.g17_timeouts(context, near), expected_g17)
+                self.assertEqual(gates.g18l_timeouts(context, threshold, docs), expected_g18l)
 
 
 class G17OverCapContract(unittest.TestCase):
@@ -255,8 +296,8 @@ class StockCompactionCases(unittest.TestCase):
         for size in THRESHOLDS:
             threshold = gates.omp_compaction_threshold(window(size), omp_version="18.8.9")
             self.assertLess(gates.g17_near_limit_tokens(window(size), omp_version="18.8.9"), threshold)
-            self.assertGreater(gates.g18l_doc_count(window(size), omp_version="18.8.9") * gates.G18L_DOC_TOKENS,
-                               threshold)
+            self.assertGreaterEqual(gates.g18l_doc_count(window(size), omp_version="18.8.9")
+                                    * gates.g18l_doc_size(threshold)[1], 1.15 * threshold)
         with self.assertRaises(ValueError):
             gates.omp_compaction_threshold(130048, omp_version="latest")
         with self.assertRaises(ValueError):
@@ -855,6 +896,61 @@ class HostObservationTests(unittest.TestCase):
         layout = Layout(self.root, load(self.PROFILES / f"{profile_id}.json"))
         with patch.object(gates, "http", return_value=(200, metrics)) as http:
             return (*gates.conversation_claim(layout, "fixture-key"), http.call_count)
+
+    def slotted_qwen4(self):
+        profile = load(self.PROFILES / "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json")
+        profile.data["strata"].update(tag="v0.2.28", engine_version="0.1.75.1")
+        profile.data["strata"]["setup_args"].update(parallel=4, context=1_048_576)
+        profile.data["omp"].update(version="19.4.5", context_window=1_048_576)
+        return Layout(self.root, profile)
+
+    def test_g14_counts_q4_lite_decoding_slots_and_an_outside_waiter(self):
+        # Stock v0.2.28 server.py's INFO batch_slots -> self.batch -> metrics live/slots_view.
+        layout = self.slotted_qwen4()
+        slots = [{"slot": n, "state": "decoding", "prompt_tokens": 8192, "prompt_read": None,
+                  "generated": 40 + n, "elapsed_s": 2.0, "tok_s": 20.0} for n in range(4)]
+        live = {"state": "generating", "parallel": 4, "running": 5, "queued": 0, "slots": slots,
+                "outside_slots": 1, "waiting": 1, "admitting": 0, "prompt_tokens": 32, "max_tokens": 32,
+                "generated": 0}
+        metrics = {"engine": {"engine": "strata-q4-lite-serve-0", "batch_slots": 4}, "live": live}
+        with patch.object(gates.lifecycle, "read_key", return_value="fixture-key"), \
+                patch.object(gates, "http", return_value=(200, metrics)):
+            observation = gates.status_json(layout)
+        self.assertEqual(observation, {"busy": True, "generated": 166, "decoding": 4, "running": 5, "queued": 1,
+                                       "prompt_tokens": 32, "max_tokens": 32})
+
+    def test_g19_slotted_qwen4_checks_session_isolation_not_parking(self):
+        layout = self.slotted_qwen4()
+        original = self.root / "original.jsonl"
+        original.write_text("CW-AABBCCDD", encoding="utf-8")
+
+        def nonce_fixture(_layout, tag):
+            work = self.root / tag
+            work.mkdir()
+            return work, f"nonce-{tag}"
+
+        def omp_turn(_layout, _prompt, *, cwd, **_kwargs):
+            return SimpleNamespace(exit_code=0, final_text=lambda: f"NONCE: nonce-{cwd.name}")
+
+        with patch.object(Profile, "keeps_conversations", new_callable=PropertyMock, return_value=False), \
+                patch.object(gates, "nonce_fixture", nonce_fixture), \
+                patch.object(gates, "kept_conversation", side_effect=AssertionError("unclaimed parking probe")), \
+                patch.object(gates, "session_for", return_value=original), \
+                patch.object(gates, "assistant_usages", return_value=[]), \
+                patch.object(gates, "close_rpc_client"), \
+                patch.object(gates.secrets, "token_hex", return_value="aabbccdd"), \
+                patch.object(gates.hostrun, "run_omp", side_effect=omp_turn), \
+                patch("omp_strata.rpc.RpcOmp") as rpc:
+            rpc.return_value.state.side_effect = [{"session_file": str(original)}, {"session_file": "branch.jsonl"}]
+            rpc.return_value.prompt.side_effect = [{"answer": "nonce-g19c"}, {"stop": "stop"},
+                                                  {"answer": "NONCE: nonce-g19c; CODEWORD: NONE"}]
+            rpc.return_value.branch_points.return_value = [{"text": "CW-AABBCCDD", "entryId": "entry"}]
+            rpc.return_value.branch.return_value = {"cancelled": False}
+            self.assertEqual(gates.conversation_claim(layout, "fixture-key"), (False, None))
+            result = gates.g19(layout, "fixture-key", self.root)
+        self.assertTrue(result["interleave"]["first_turns_concurrent"])
+        self.assertTrue(result["pass_observed"])
+        self.assertIsNone(result["kept_conversation"])
 
     def test_g19_claims_pinned_keeping_or_engine_0148s_reported_cache(self):
         # Strata #3493: 0.1.48 sizes its cache from the RAM free after load; a 262K RTX 5090 start left it off.

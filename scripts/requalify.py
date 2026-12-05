@@ -26,6 +26,7 @@ from omp_strata import dsv41  # noqa: E402
 from omp_strata.common import read_json  # noqa: E402
 from omp_strata.layout import Layout  # noqa: E402
 from omp_strata.profile import Profile  # noqa: E402
+from scripts import realhost_gates as gates  # noqa: E402
 
 STEPS = ("install", "keygen", "start", "g10", "tracer", "g12", "g13", "g14", "g14q", "g15", "g16",
          "g17", "g18", "g18l", "g19", "g20", "pilot", "eval", "quickstart", "g21", "stop")
@@ -44,9 +45,20 @@ GATE_STEPS = {
 SAME_RUN_STEPS = {**GATE_STEPS, "G24": ("eval",), "G26": (*GATE_STEPS["G26"], "install", "start")}
 
 
-def step_timeout(step, *, deepseek=False):
+def step_timeout(step, *, deepseek=False, profile=None):
     default = 7200 if step == "install" else 10800 if step in ("pilot", "eval") else 3600
-    return dsv41.STEP_TIMEOUTS.get(step, default) if deepseek else default
+    if deepseek:
+        return dsv41.STEP_TIMEOUTS.get(step, default)
+    if profile and step in ("g17", "g18l"):
+        context = profile["strata"]["setup_args"]["context"]
+        if context > gates.UNSCALED_PREFILL_LIMIT:
+            window, version = gates.omp_window(profile), profile["omp"]["version"]
+            if step == "g17":
+                return gates.g17_timeouts(context, gates.g17_near_limit_tokens(window, omp_version=version))[2]
+            threshold = gates.omp_compaction_threshold(window, omp_version=version)
+            docs = gates.g18l_doc_count(window, omp_version=version)
+            return gates.g18l_timeouts(context, threshold, docs)[2]
+    return default
 
 
 def utc_now() -> str:
@@ -105,7 +117,8 @@ def main() -> int:
     for detail in partial:
         print(detail + "; will not publish", file=sys.stderr, flush=True)
     root, profile = Path(args.root).resolve(), Path(args.profile).resolve()
-    deepseek = profile.is_file() and dsv41.is_pinned(read_json(profile))
+    data = read_json(profile) if profile.is_file() else {}
+    deepseek = dsv41.is_pinned(data)
     began = datetime.now(timezone.utc)
     stamp = began.strftime("%Y%m%dT%H%M%S%fZ")
     evidence = root / "evidence" / ("requalify-" + stamp)
@@ -165,7 +178,7 @@ def main() -> int:
                "run_id": None, "pass_observed": None, "cwd": str(cwd)}
         if "--out" in argv:
             row["out"] = argv[argv.index("--out") + 1]
-        timeout = step_timeout(step, deepseek=deepseek)
+        timeout = step_timeout(step, deepseek=deepseek, profile=data)
         started, interrupted = time.monotonic(), False
         with prefix.with_suffix(".out").open("wb") as out, prefix.with_suffix(".err").open("wb") as err:
             try:
@@ -190,7 +203,6 @@ def main() -> int:
         return row, result
 
     save()
-    data = read_json(profile) if profile.is_file() else {}
     layout = Layout(root, Profile(profile, data))
     failed = False
     try:
