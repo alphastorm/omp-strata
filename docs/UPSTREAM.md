@@ -196,6 +196,79 @@ references them any more, so a later install of an existing profile may fail onc
 the rewritten commits. The same notes number the hotfix `v0.1.40.1` with four parts, which `upstream_watch`
 now reads (stock setup reads it as 0.1.40).
 
+## Stock Strata v0.2.27
+
+Source and draft admission only, not hardware qualification. [Stock v0.2.27](https://github.com/Niko1221/Strata/releases/tag/v0.2.27)
+peels to `117c554a849ee34b46be7055de552d32fb1aa2b1`. The stock feed directs native Windows CUDA 13 Qwen3.8
+installs to [`strata-engine` 0.1.73 on v0.2.25](https://github.com/Niko1221/Strata/releases/tag/v0.2.25).
+The v0.2.27 Control assets, including the 0.1.74.4 update, do not supply that engine. Drafts freeze the app and
+engine release inventories separately; the engine artifact's URL and digest provenance name v0.2.25.
+
+### Setup and offline inputs
+
+The four plans (four-slot IQ3_S, 262K and 131K Coder IQ1_M, split-24 IQ3_S) are byte-identical to v0.2.23.
+Stock setup still takes explicit family and model, `--prebuilt`, local GGUF and MTP inputs, and `--yes --no-start`,
+with no `--custom-label` or `--drafter`. Only the AST of stock setup's projected path is evaluated; stock `main`
+and the write and fetch helpers are never executed by the planner.
+
+The changed setup SHA-256 AST pins recomputed at `117c554a` under Python 3.13 are:
+
+| Boundary | SHA-256 | Review |
+| --- | --- | --- |
+| `SETUP_MAIN_0_2_27` | `57684ad67c62949222a5b99e3a9cb3ac90ee0858b2aca848b39e107e98c52ca7` | New family menus, flags and dispatch do not apply here. The refactored `fetch_gguf_shards` is behind `not a.gguf_dir`. Migration and local-input branches are unchanged. |
+| `SETUP_SUPPORT_0_2_27` | `743edbe28aa21aef484c23713b63df16d1398e186934f30a7d0036dad9cf0733` | `gguf_py_env` is removed; `llama_override` and `get_llama_cpp` return `None`. The terminal uses its bundled GGUF reader. The support set still binds the official shard and custom-field choices. |
+| `REVIEWED_HELPERS_0_2_27` `engine_exe` | `65a9a1adb38ace478cc5ba6f35bf7d67d3764a5f8a27533d18b0130739b3d6f8` | The alternate component program requires `SHAPE_ENGINE`, which is empty. The local `strata.exe` path remains. |
+| `MAIN_GUARDS_0_2_27` pre-scan | `b4e692c9d4def88cfb8a51dc6fbdf47399178c5e36fab4506631d6b87c976666` | New family catalogs cannot affect membership of the explicit Qwen/Coder families. The projection substitutes empty tables and refuses if the guard ever evaluates `sizes_of_family`. |
+| `FRESH_WRITE_0_2_27` `write_setup_config` | `7aefabc3e09a22f40c05b1089068d1e14987b29ff2f3d4d81a62a268e30abd19` | The new `shape_title` condition short-circuits on empty `SHAPE_ENGINE`; argument capture, stamping and the write caller are unchanged. |
+
+The other main guards, configuration module/preamble/imports/main seam, planning helpers, work-budget call,
+default recommendation, fresh-write carry/explicit pins and runtime package call match their existing digests.
+IQ3_S, Coder shard 1, the pinned MTP tensors, DFlash2 packs and draft vocabulary keep their existing bytes.
+The [Windows wheel lock](../locks/strata-python-cp313-win_amd64-strata0.2.27.txt) adds only `zstandard==0.25.0`
+for stock's new requirement: CPython 3.13 has no additional dependency, and the Windows AMD64 wheel's SHA-256
+is pinned. A draft selects that lock with `--python-lock`; rollback roots keep their old lock.
+
+### Server and drafting review
+
+The four configs select the same server start argv and child env as v0.2.23. The official Qwen3.8 tokenizer
+templates do not have the Qwen4 `<function={function-name}>` signature. Cache sizing, readiness, authenticated
+routes, and the stock fallbacks and parsed start lines stay the same. The following pins bind the changed sources:
+
+| Boundary | Review at `117c554a` |
+| --- | --- |
+| `engine_args`, `mtp_retry_args`, `nodraft_retry_args`, `pre26_metal_defaults` | The other-family argv arms and the Metal defaults are not selected for native Windows Qwen3.8. |
+| `loop_think_id_args`, `effort_end_args` (additional review roots) | No Loop flags/key are present and effort position stays at the top. Both return before probing or reading the engine. Their same-module callees join the checked closure. |
+| `drafting.py`, `drafting_fetch.py` | Named-pack, DFly and Intel branches are not selected. The fetch module can prune the intermediate pack after verifying selq4 in stock setup/launch; this integration calls neither `drafting_fetch.ensure` nor `convert_selector`. The stock offline packer, pack/vocab pins and effective per-slot drafting are unchanged. |
+| `user_args.py` | Only opt-in Loop flags were added to the kept/multi-value tables. Fresh capture and stamping for the reviewed flags are unchanged. |
+| `speed_switches.py`, `serve/server_parts/engines.py` | Additional family switches and Inkling disk/slot reporting do not change the Qwen engine env defaults or conversation-cache reporting. |
+| `inkling_kind.py`, `inkling_dialect.py`, `qwen4_kind.py`, `ling32_kind.py` | Other-family selectors remain false for the Qwen/Coder configs. Neither new engine probe runs. |
+| `qwen4_dialect.py`, `ling32_dialect.py`, `hy4_flash_pictures.py` | Imported on startup; the alternate parser and picture helpers are not selected. |
+| `engine_component.py`, `targets.py`, `ling32_family.py`, `ling32_fit.py` | New program-reference handling has no effect on the local executable path. The import path into Ling's fit rules only extends the SYCL target matrix, not CUDA. |
+| `runtime.py`, `retired.py`, `custom_models.py`, `tools/strata_tokenizer.py`, `toolformat.py` | The log rotation change stays within the runtime's own logs; other-family lookup, template hooks and token handling do not change well-formed Qwen3.8 calls. |
+| `frontend.py`, `server_parts/core.py`, `server_parts/http_api.py` | Family detection and malformed JSON tool-markup handling change; well-formed tool calls and their reasoning, finish reason and usage stay unchanged. Non-finite sampling values now refuse. |
+| Server import slice | Binds the new argv selectors and the top-level component import. Unchanged closure, module, blob and constant pins were recomputed. |
+
+### Windows CUDA 13 engine 0.1.73
+
+The archive and `engine-component.json` SHA-256 pins are `565f9ef08481ea807edc19f9ea6f9b30356758089c0eb2bf6265e84c3379b186`
+and `1ad0f33dbd81979715213d12f189ea67ec01c59887d0d1e73fa2a1c8f50d7f0e`. The build `5fc48465d8f7+cuda13.0`
+resolves to an ancestor of v0.2.25 (`781d7d55abe30e99eb9394a8601f68536cf99f6c`). Their `engine/` diff is only
+`engine/src/ling32/ling32_main.cpp`: a Ling-specific Windows pin-cap replan and HIP MTP safety branch. The
+v0.2.27 app tag contains later engine work, so it is not the build diff base. This is source and archive
+identification, not a source-to-binary attestation. Native start observations are still required.
+
+In the archived `strata.exe`, the full engine `INFO` line ends in `engine=0.1.73` once. Raw byte counts retain
+the cache flags (9/2), DFlash2 serve and batch markers (1/4), layer split (11), elastic K/V (1), zero-slot cache
+(1) and sync debug (2). The deterministic and peer notices occur once each, and `hy_v4_flash` occurs 39 times.
+The post-build draft tap, I8 Pascal grid, RDNA read check, later version and Loop adapter/thinking-id markers
+are absent.
+
+The v0.2.27 `nv_default_env` source adds a single q4_lite-only conditional insertion; its normalized token
+body hashes to `7fdec8bb65d690bba139ecfee71f26761c806e9bfdc8899bc89519dfa1ca586b`. The Flash-Next projection
+requires and removes only that insertion before applying the 0.1.69 tail and header checks. The resulting
+18-value sm_86 group still requires more than 16 GiB and `STRATA_VERIFY_DEVICE_HITS=1`. The existing parallel,
+GDN and exact two-pass groups retain their stock values and read sites on 0.1.73.
+
 ## Stock Strata v0.2.23
 
 This section records the source and draft admission before hardware qualification; on 2026-11-29 the PRO's four-slot
