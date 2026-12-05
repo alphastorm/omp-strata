@@ -1343,15 +1343,19 @@ class RawStream:
         self.sock.close()
 
 
+FOLLOW_UP_WORDS = ("APPLE", "BRIDGE", "CANDLE", "DESERT", "ENGINE")
+
+
 def fill_slots(layout: Layout, key: str, max_tokens: int) -> tuple[list[RawStream], bool]:
-    """One long counting stream per batch slot (one without slots), each decoding before the next starts; the next
-    request then waits behind them. Returns the streams and whether all of them were seen decoding."""
+    """One long stream per batch slot (one without slots), each decoding before the next starts; the next request then
+    waits behind them. Returns the streams and whether all of them were seen decoding."""
     streams, ok = [], True
     for i in range(ompcfg.inflight_limit(layout.profile)):
         # The stream label leads: a trailing "(3)" was read as "count to 3" on the PRO (2026-11-03, v0.2.10 G14), so
-        # that slot stopped after 6 tokens and the next request never queued.
-        streams.append(RawStream(layout, key, f"Stream {i + 1}. Count from 1 to 3000, one number per line, "
-                                 "nothing else.", max_tokens))
+        # that slot stopped after 6 tokens and the next request never queued. A counting task is not used: Qwen4
+        # declined "count from 1 to 3000" as pointless and stopped after 140-324 tokens (RTX PRO 6000, 2026-12-05).
+        streams.append(RawStream(layout, key, f"Stream {i + 1}. Without using any tools, write a very long essay "
+                                 "(at least 3000 words) about the history of bridges, in many sections.", max_tokens))
         _, seen = wait_status(layout, lambda s, n=i + 1: (s.get("decoding") or 0) >= n
                               and (s.get("generated") or 0) > 20, 180)
         ok = ok and seen
@@ -1443,14 +1447,15 @@ def _g14(layout: Layout, key: str, ev: Path, watch) -> dict:
     _, drained = wait_status(layout, idle, 180)
     drain_ms = round((time.monotonic() - t_drop) * 1000)
     follow_ups = []
-    for i in range(5):
+    # Distinct words, not READY<n>: Qwen4 answers "Reply with the single word READY1." with "READY" on every try.
+    for word in FOLLOW_UP_WORDS:
         st, resp = http("POST", base(layout) + "/v1/chat/completions", key=key, timeout=300,
                         body={"model": "any", "max_tokens": 16, "reasoning_effort": "none", "stream": False,
-                              "messages": [{"role": "user", "content": f"Reply with the single word READY{i}."}]})
+                              "messages": [{"role": "user", "content": f"Reply with the single word {word}."}]})
         text = ((resp.get("choices") or [{}])[0].get("message") or {}).get("content", "") \
             if isinstance(resp, dict) and st == 200 else ""
         err = public_engine_error(resp["error"].get("message", ""))[:160] if isinstance(resp, dict) and resp.get("error") else None
-        follow_ups.append({"status": st, "correct": f"READY{i}" in (text or "").upper(), "error": err})
+        follow_ups.append({"status": st, "correct": word in (text or "").upper(), "error": err})
     engine_after = engine_proc(layout)
     reqs = engine_requests(layout, key, since)
     out["queued_client_cancelled"] = {
