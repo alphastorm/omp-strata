@@ -485,13 +485,19 @@ class PublishRunTests(unittest.TestCase):
         row = fixture.row("g10")
         path = fixture.pulled / "evidence" / row["run_id"] / "result.json"
         result = read_json(path)
+        python = "C:\\Users\\<user>\\AppData\\Local\\Programs\\Python\\Python313"
+        frame = python + "\\Lib\\concurrent\\futures\\_base.py"
         result["publication_scrub_probe"] = [ROOT_PATH, ROOT_PATH[0].lower() + ROOT_PATH[1:], ROOT_PATH.replace("\\", "/"),
-                                             json.dumps(ROOT_PATH)[1:-1], "PRIVATE-FIXTURE-LABEL"]
+                                             json.dumps(ROOT_PATH)[1:-1], "PRIVATE-FIXTURE-LABEL",
+                                             f'File "{frame}", line 453', json.dumps(frame)[1:-1], frame.replace("\\", "/")]
         atomic_write_json(path, result)
         source = path.read_bytes()
-        plan = fixture.plan(private=["private-fixture-label"])
+        plan = fixture.plan(private=["private-fixture-label", python])
         published = json.loads(plan["evidence"]["evidence/" + row["run_id"] + ".json"])
-        self.assertEqual(["<root>"] * 4 + ["<redacted>"], published["publication_scrub_probe"])
+        tail = "<redacted>\\Lib\\concurrent\\futures\\_base.py"
+        self.assertEqual(["<root>"] * 4 + ["<redacted>", f'File "{tail}", line 453', json.dumps(tail)[1:-1],
+                                           "<redacted>/Lib/concurrent/futures/_base.py"],
+                         published["publication_scrub_probe"])
         self.assertEqual(source, path.read_bytes())
 
     def test_hygiene_refusal_is_all_or_nothing_and_never_echoes_private_inputs(self):

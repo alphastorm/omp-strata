@@ -65,15 +65,21 @@ def private_denylist() -> list[str]:
             if line.strip() and not line.lstrip().startswith("#")]
 
 
+def separator_pattern(term: str) -> str:
+    """A path in any spelling: a path may be in JSON inside a JSON string. Matching separator runs covers raw,
+    escaped, forward-slash and mixed Windows spellings; a term without separators matches literally."""
+    return r"[\\/]+".join(re.escape(part) for part in re.sub(r"[\\/]+", "/", term).rstrip("/").split("/"))
+
+
 class Scrubber:
     def __init__(self, root_path: str, private=(), denylist=()):
         if not root_path.strip() or any(not term.strip() for term in private):
             raise PublicationError("root path and private terms must be nonblank")
-        slash = re.sub(r"\\+", "/", root_path).rstrip("/")
-        # A path may be in JSON inside a JSON string. Matching separator runs
-        # covers raw, escaped, forward-slash and mixed Windows spellings.
-        self.root_pattern = re.compile(r"[\\/]+".join(re.escape(part) for part in slash.split("/")), re.I)
+        self.root_pattern = re.compile(separator_pattern(root_path), re.I)
         self.private = tuple(private)
+        # Private host paths outside the root (e.g. the host Python in a traceback) need the root's spellings too.
+        self.private_patterns = tuple(re.compile(separator_pattern(term), re.I)
+                                      for term in sorted(self.private, key=len, reverse=True))
         self.denylist = tuple(denylist) + self.private
 
     def check(self, data: bytes, *, is_json=True) -> None:
@@ -87,8 +93,8 @@ class Scrubber:
     def scrub(self, data: bytes) -> bytes:
         text = data.decode("utf-8-sig")
         text = self.root_pattern.sub("<root>", text)
-        for term in sorted(self.private, key=len, reverse=True):
-            text = re.sub(re.escape(term), "<redacted>", text, flags=re.IGNORECASE)
+        for pattern in self.private_patterns:
+            text = pattern.sub("<redacted>", text)
         result = text.encode("utf-8")
         # Checking decoded strings also catches escaped private terms and addresses.
         self.check(result)
