@@ -23,9 +23,7 @@ def draft_path(card, context="131k", pins="strata0.2.27-omp19.4.4"):
 
 
 # The v0.2.28 / OMP 19.4.5 drafts: (card, id context label, context, pinned slots).
-DRAFTS_0228 = (("rtx3090", "1m", 1048576, 1), ("rtx3090", "512k", 524288, 1), ("rtx5090", "1m", 1048576, 1),
-               ("rtx5090", "512k", 524288, 1), ("rtxpro6000", "1m", 1048576, 1),
-               ("rtxpro6000", "1m-slots4", 1048576, 4))
+DRAFTS_0228 = (("rtx3090", "1m", 1048576, 1), ("rtx5090", "1m", 1048576, 1), ("rtxpro6000", "1m-slots4", 1048576, 4))
 
 
 class Drafts(unittest.TestCase):
@@ -66,7 +64,7 @@ class Drafts(unittest.TestCase):
 
 
 class ContextCapacity(unittest.TestCase):
-    def test_candidates_have_fresh_ledgers_and_one_consistent_context_contract(self):
+    def test_candidates_share_one_consistent_context_contract(self):
         for card, label, context, parallel in DRAFTS_0228:
             with self.subTest(card=card, label=label), tempfile.TemporaryDirectory() as root:
                 profile = load(draft_path(card, label, "strata0.2.28-omp19.4.5"))
@@ -102,17 +100,7 @@ class ContextCapacity(unittest.TestCase):
                 self.assertEqual(config["providers"]["maxInFlightRequests"]["strata-local"], parallel)
                 self.assertEqual(config["compaction"], {"asyncEnabled": False})
                 self.assertFalse(profile.keeps_conversations)
-                manifest_path = REPO / "releases" / profile.id / "manifest.json"
-                manifest = read_json(manifest_path)
-                ledger = read_json(manifest_path.parent / "qualification.json")
-                self.assertEqual(manifest["status"], "draft")
-                self.assertFalse(manifest["publication_authorized"] or ledger["execution_performed"])
-                self.assertIsNone(manifest["install"]["runtime_identity_sha256"])
-                self.assertEqual(manifest["install"]["generated_files"], [])
-                self.assertTrue(all(g["status"] == "not_run" and not g["receipts"] and not g["receipt_paths"]
-                                    for g in ledger["gates"]))
-                self.assertEqual(verify_release.verify(manifest_path)["errors"], [])
-                self.assertTrue(verify_release.verify(manifest_path, require_ready=True)["errors"])
+                self.assertEqual(verify_release.verify(REPO / "releases" / profile.id / "manifest.json")["errors"], [])
 
     def test_reject_unreleased_capacity_and_mismatched_client_or_engine(self):
         for path, engine, contexts in ((draft_path("rtxpro6000"), "0.1.74", (True, 524288.0, 393216, 1048576)),

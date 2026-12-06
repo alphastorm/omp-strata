@@ -22,11 +22,8 @@ tokens and one request at a time. The candidates pin:
 | Host | Build | Profile | Context | Slots | Role |
 |---|---|---|---|---|---|
 | RTX PRO 6000, 96 GB | Ultra | [1M, four slots](../profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json) | 1,048,576 | 4 | candidate; Studio route [client route](../routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json) |
-| RTX PRO 6000, 96 GB | Ultra | [1M, one slot](../profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5.json) | 1,048,576 | 1 | comparison for the four-slot candidate |
 | RTX 5090, 32 GB | Ultra | [1M](../profiles/win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5.json) | 1,048,576 | 1 | candidate |
-| RTX 5090, 32 GB | Ultra | [512K](../profiles/win11-rtx5090-qwen4-ultra-pleq8-mtp-512k-strata0.2.28-omp19.4.5.json) | 524,288 | 1 | fallback if 1M does not start |
 | RTX 3090, 24 GB | Balanced | [1M](../profiles/win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5.json) | 1,048,576 | 1 | candidate |
-| RTX 3090, 24 GB | Balanced | [512K](../profiles/win11-rtx3090-qwen4-balanced-pleq8-mtp-512k-strata0.2.28-omp19.4.5.json) | 524,288 | 1 | fallback if 1M does not start |
 
 Slots are pinned only where stock prints no warning about the count. Stock's own default at 1M is 6 slots on the
 RTX PRO 6000 and 1 on the RTX 5090 and RTX 3090; more on those cards moves experts to RAM, and stock says so at start.
@@ -47,8 +44,8 @@ RTX PRO 6000 and 1 on the RTX 5090 and RTX 3090; more on those cards moves exper
   slots it may cut the prefill chunk (for example 1024 to 256 tokens). Starts record these notes, the slot count, where
   the PLE table lives (locked in RAM or read from the drive) and the expert usage profile the engine keeps between
   starts. That file lives under the integration root (`STRATA_HOME`), never in the user's home directory.
-- **Risk.** A 1M start with the drafter on a 32 GB card is unproven (upstream
-  [#8171](https://github.com/Niko1221/Strata/issues/8171)); the 512K profiles exist for that case.
+- **Risk.** A 1M start with the drafter on a 32 GB card is unproven upstream
+  ([#8171](https://github.com/Niko1221/Strata/issues/8171)).
 - **OMP.** OMP is given the window minus 1,024 tokens (1,047,552 at 1M) and, like stock OMP 19.3.0 and newer, compacts a
   default session at 690,000 tokens on a 1M window. Output stays capped at 32,768 tokens per request.
 

@@ -357,16 +357,16 @@ class CapacityLadderTests(unittest.TestCase):
     def test_cli_selects_loaded_profile_capacity_and_preserves_warm_and_queue_run(self):
         from omp_strata.profile import load
         from tests.unit.test_qwen4 import draft_path
-        profile = load(draft_path("rtx5090", "512k", "strata0.2.28-omp19.4.5"))
+        profile = load(draft_path("rtx5090", "1m", "strata0.2.28-omp19.4.5"))
         with tempfile.TemporaryDirectory() as root, patch.object(probe, "run", return_value={}) as run, \
                 contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(probe.main(["--profile", str(profile.path), "--root", root, "--capacity-ladder",
                                          "--warm-depth", "32K", "--max-tokens", "512", "--timeout", "3600"]), 0)
             _, depths, warm, output, timeout = run.call_args.args
-            self.assertEqual(depths, [0, 8192, 32768, 65536, 102400, 204800, 409600, 523768])
+            self.assertEqual(depths, [0, 8192, 32768, 65536, 102400, 204800, 409600, 819200, 1048056])
             self.assertEqual((warm, output, timeout), (32768, 512, 3600))
             record = json.loads(out.getvalue())
-            self.assertEqual(record["depth_plan"]["input_budget"], 523768)
+            self.assertEqual(record["depth_plan"]["input_budget"], 1048056)
             self.assertEqual(record["depth_plan"]["kind"], "capacity_ladder")
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
             probe.main(["--profile", str(profile.path), "--root", root, "--capacity-ladder", "--depths", "1M"])
