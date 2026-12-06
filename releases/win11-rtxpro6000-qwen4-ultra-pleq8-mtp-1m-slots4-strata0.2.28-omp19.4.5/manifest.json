@@ -1,7 +1,5 @@
 {
-  "blockers": [
-    "Draft: no gate has run on this tuple yet."
-  ],
+  "blockers": [],
   "candidate_id": "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5",
   "capabilities": {
     "durable_engine_state": false,
@@ -369,5 +367,5 @@
     "ledger_sha256": "6d9e740a4677f74b728d8a8c1f9a6084790f68aa4e15f01f729dc1dbebe846bd"
   },
   "schema_version": 1,
-  "status": "draft"
+  "status": "qualified"
 }
