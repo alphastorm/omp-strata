@@ -1,8 +1,8 @@
 {
   "blockers": [
-    "Draft: 262,144-token capacity has not run on this GPU. All gates and depth-dependent memory/performance measurements are pending."
+    "Draft: no gate has run on this tuple yet."
   ],
-  "candidate_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-262k-strata0.2.27-omp19.4.4",
+  "candidate_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-512k-strata0.2.28-omp19.4.5",
   "capabilities": {
     "durable_engine_state": false,
     "live_prefix_reuse": true,
@@ -23,13 +23,13 @@
     "runtime_identity_sha256": null
   },
   "profile": {
-    "fingerprint": "b9d73217ce2847b7007584e493ec47a716250c06f0d04b0cf204ad706002acfb",
-    "path": "../../profiles/win11-rtx5090-qwen4-ultra-pleq8-mtp-262k-strata0.2.27-omp19.4.4.json"
+    "fingerprint": "30178d4b3ec1638d27347bb7c627c7cf230c8aec49c508092b8704a8f7cb4c4d",
+    "path": "../../profiles/win11-rtx5090-qwen4-ultra-pleq8-mtp-512k-strata0.2.28-omp19.4.5.json"
   },
   "publication_authorized": false,
   "qualification": {
     "ledger": "qualification.json",
-    "ledger_sha256": "a2db7877c6ced106b15acc9925b9343edc27d9b2a392c030efd2a5893b64978d"
+    "ledger_sha256": "b3fe843b270886df8255bed051ce1876daa105c365e1c26e3eb7194fb84d4f05"
   },
   "schema_version": 1,
   "status": "draft"

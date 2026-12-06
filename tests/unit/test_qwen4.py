@@ -18,8 +18,14 @@ from scripts import realhost_gates as gates, perf_probe, verify_release
 from tests.candidate import REPO
 
 
-def draft_path(card, context="131k"):
-    return next((REPO / "profiles").glob(f"win11-{card}-qwen4-*-{context}-strata0.2.27-omp19.4.4.json"))
+def draft_path(card, context="131k", pins="strata0.2.27-omp19.4.4"):
+    return next((REPO / "profiles").glob(f"win11-{card}-qwen4-*-{context}-{pins}.json"))
+
+
+# The v0.2.28 / OMP 19.4.5 drafts: (card, id context label, context, pinned slots).
+DRAFTS_0228 = (("rtx3090", "1m", 1048576, 1), ("rtx3090", "512k", 524288, 1), ("rtx5090", "1m", 1048576, 1),
+               ("rtx5090", "512k", 524288, 1), ("rtxpro6000", "1m", 1048576, 1),
+               ("rtxpro6000", "1m-slots4", 1048576, 4))
 
 
 class Drafts(unittest.TestCase):
@@ -61,61 +67,69 @@ class Drafts(unittest.TestCase):
 
 class ContextCapacity(unittest.TestCase):
     def test_candidates_have_fresh_ledgers_and_one_consistent_context_contract(self):
-        for card in ("rtx3090", "rtx5090", "rtxpro6000"):
-            for label, context in (("262k", 262144), ("512k", 524288)):
-                with self.subTest(card=card, context=context), tempfile.TemporaryDirectory() as root:
-                    profile = load(draft_path(card, label))
-                    layout = Layout(Path(root), profile)
-                    self.assertEqual(profile.data["omp"]["context_window"], context)
-                    self.assertEqual(profile.data["strata"]["setup_args"]["context"], context)
-                    self.assertEqual(profile.data["strata"]["expected_engine_flags"],
-                                     ["--max-ctx", str(context), "--kv", "int8"])
-                    setup = install.setup_argv(layout)
-                    self.assertEqual(setup[setup.index("--context") + 1], str(context))
-                    cfg = generated_config(layout)
-                    self.assertEqual(qwen4.config_args(layout), cfg["args"])
-                    qwen4.tokenizer_dir(layout).mkdir(parents=True)
-                    for name in qwen4.TOKENIZER_OUTPUTS:
-                        (qwen4.tokenizer_dir(layout) / name).touch()
-                    self.assertEqual(qwen4.verify_generated(layout, cfg), [])
-                    # A stock setup that silently clamps the requested capacity must fail admission.
-                    cfg["args"][cfg["args"].index("--max-ctx") + 1] = "131072"
-                    self.assertTrue(qwen4.verify_generated(layout, cfg))
-                    qwen4.start_evidence(layout, "", "\n".join(stock_lines(layout)))
-                    with self.assertRaises(ValueError):
-                        qwen4.start_evidence(layout, "", "\n".join(stock_lines(layout)).replace(
-                            f"--max-ctx {context}", "--max-ctx 131072"))
-                    models = json.loads(ompcfg.render_models_yml(profile, base_url="http://127.0.0.1:18090/v1"))
-                    model = models["providers"]["strata-local"]["models"][0]
-                    self.assertEqual(model["contextWindow"], context - 1024)
-                    self.assertEqual(model["maxTokens"], 32768)
-                    config = json.loads(ompcfg.render_config_yml(profile))
-                    self.assertEqual(config["providers"]["maxInFlightRequests"]["strata-local"], 1)
-                    self.assertEqual(config["compaction"], {"asyncEnabled": False})
-                    self.assertGreater(gates.omp_compaction_threshold(gates.omp_window(profile.data),
-                                       omp_version=profile.data["omp"]["version"]), 131072)
-                    manifest_path = REPO / "releases" / profile.id / "manifest.json"
-                    manifest = read_json(manifest_path)
-                    ledger = read_json(manifest_path.parent / "qualification.json")
-                    self.assertEqual(manifest["status"], "draft")
-                    self.assertFalse(manifest["publication_authorized"] or ledger["execution_performed"])
-                    self.assertIsNone(manifest["install"]["runtime_identity_sha256"])
-                    self.assertEqual(manifest["install"]["generated_files"], [])
-                    self.assertTrue(all(g["status"] == "not_run" and not g["receipts"] and not g["receipt_paths"]
-                                        for g in ledger["gates"]))
-                    self.assertEqual(verify_release.verify(manifest_path)["errors"], [])
-                    self.assertTrue(verify_release.verify(manifest_path, require_ready=True)["errors"])
+        for card, label, context, parallel in DRAFTS_0228:
+            with self.subTest(card=card, label=label), tempfile.TemporaryDirectory() as root:
+                profile = load(draft_path(card, label, "strata0.2.28-omp19.4.5"))
+                layout = Layout(Path(root), profile)
+                self.assertEqual(profile.data["omp"]["context_window"], context)
+                self.assertEqual(profile.data["strata"]["setup_args"]["context"], context)
+                self.assertEqual(profile.data["strata"]["setup_args"]["parallel"], parallel)
+                self.assertEqual(profile.data["strata"]["expected_engine_flags"],
+                                 ["--max-ctx", str(context), "--kv", "int8"])
+                setup = install.setup_argv(layout)
+                self.assertEqual(setup[setup.index("--context") + 1], str(context))
+                self.assertNotIn("--parallel", setup)  # stock's Qwen4 setup ignores it; install pins the config
+                cfg = generated_config(layout) | {"parallel": parallel, "state_epoch": 1}
+                self.assertEqual(qwen4.config_args(layout), cfg["args"])
+                qwen4.tokenizer_dir(layout).mkdir(parents=True)
+                for name in qwen4.TOKENIZER_OUTPUTS:
+                    (qwen4.tokenizer_dir(layout) / name).touch()
+                self.assertEqual(qwen4.verify_generated(layout, cfg), [])
+                # A stock setup or start that silently clamps the requested capacity must fail admission.
+                clamped = "524288" if context > 524288 else "262144"
+                cfg["args"][cfg["args"].index("--max-ctx") + 1] = clamped
+                self.assertTrue(qwen4.verify_generated(layout, cfg))
+                lines = stock_lines(layout)
+                if parallel > 1:
+                    lines[0] += f" --parallel {parallel}"
+                lines.append(f"q4lite: mixers state arena 1719.4 MiB for {parallel} slot(s)")
+                self.assertEqual(qwen4.start_evidence(layout, "", "\n".join(lines))["parallel"], parallel)
+                with self.assertRaises(ValueError):
+                    qwen4.start_evidence(layout, "", "\n".join(lines).replace(f"--max-ctx {context}",
+                                                                              f"--max-ctx {clamped}"))
+                models = json.loads(ompcfg.render_models_yml(profile, base_url="http://127.0.0.1:18090/v1"))
+                model = models["providers"]["strata-local"]["models"][0]
+                self.assertEqual(model["contextWindow"], context - 1024)
+                self.assertEqual(model["maxTokens"], 32768)
+                config = json.loads(ompcfg.render_config_yml(profile))
+                self.assertEqual(config["providers"]["maxInFlightRequests"]["strata-local"], parallel)
+                self.assertEqual(config["compaction"], {"asyncEnabled": False})
+                self.assertFalse(profile.keeps_conversations)
+                manifest_path = REPO / "releases" / profile.id / "manifest.json"
+                manifest = read_json(manifest_path)
+                ledger = read_json(manifest_path.parent / "qualification.json")
+                self.assertEqual(manifest["status"], "draft")
+                self.assertFalse(manifest["publication_authorized"] or ledger["execution_performed"])
+                self.assertIsNone(manifest["install"]["runtime_identity_sha256"])
+                self.assertEqual(manifest["install"]["generated_files"], [])
+                self.assertTrue(all(g["status"] == "not_run" and not g["receipts"] and not g["receipt_paths"]
+                                    for g in ledger["gates"]))
+                self.assertEqual(verify_release.verify(manifest_path)["errors"], [])
+                self.assertTrue(verify_release.verify(manifest_path, require_ready=True)["errors"])
 
     def test_reject_unreleased_capacity_and_mismatched_client_or_engine(self):
-        for context in (True, 524288.0, 393216, 1048576):
-            data = read_json(draft_path("rtxpro6000", "512k"))
-            data["strata"]["setup_args"]["context"] = context
-            data["omp"]["context_window"] = context
-            data["strata"]["expected_engine_flags"][1] = str(context)
-            with self.subTest(context=context):
-                self.assertTrue(any("context: Qwen4 engine 0.1.74" in p for p in validate(data)))
+        for path, engine, contexts in ((draft_path("rtxpro6000"), "0.1.74", (True, 524288.0, 393216, 1048576)),
+                                       (draft_path("rtxpro6000", "1m-slots4", "strata0.2.28-omp19.4.5"), "0.1.75.1",
+                                        (True, 1048576.0, 393216, 2097152))):
+            for context in contexts:
+                data = read_json(path)
+                data["strata"]["setup_args"]["context"] = context
+                data["omp"]["context_window"] = context
+                data["strata"]["expected_engine_flags"][1] = str(context)
+                with self.subTest(engine=engine, context=context):
+                    self.assertTrue(any(f"context: Qwen4 engine {engine}" in p for p in validate(data)))
         for section in ("omp", "strata"):
-            data = read_json(draft_path("rtxpro6000", "512k"))
+            data = read_json(draft_path("rtxpro6000", "1m-slots4", "strata0.2.28-omp19.4.5"))
             if section == "omp":
                 data["omp"]["context_window"] = 131072
             else:

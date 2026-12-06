@@ -301,8 +301,8 @@
     "quality_superiority_not_required_for_integration_qualification": true
   },
   "prepared_date": "2026-12-05",
-  "profile_fingerprint": "b9d73217ce2847b7007584e493ec47a716250c06f0d04b0cf204ad706002acfb",
-  "profile_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-262k-strata0.2.27-omp19.4.4",
+  "profile_fingerprint": "d8cb30e3375e50847565e3bae837cda1ffe9b8a204f2e35eca6f442eac99dfad",
+  "profile_id": "win11-rtx3090-qwen4-balanced-pleq8-mtp-512k-strata0.2.28-omp19.4.5",
   "schema_version": 1,
   "status_values": [
     "not_run",

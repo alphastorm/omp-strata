@@ -357,7 +357,7 @@ class CapacityLadderTests(unittest.TestCase):
     def test_cli_selects_loaded_profile_capacity_and_preserves_warm_and_queue_run(self):
         from omp_strata.profile import load
         from tests.unit.test_qwen4 import draft_path
-        profile = load(draft_path("rtxpro6000", "512k"))
+        profile = load(draft_path("rtx5090", "512k", "strata0.2.28-omp19.4.5"))
         with tempfile.TemporaryDirectory() as root, patch.object(probe, "run", return_value={}) as run, \
                 contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(probe.main(["--profile", str(profile.path), "--root", root, "--capacity-ladder",

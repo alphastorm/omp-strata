@@ -1,8 +1,8 @@
 {
   "blockers": [
-    "Draft: 262,144-token capacity has not run on this GPU. All gates and depth-dependent memory/performance measurements are pending."
+    "Draft: no gate has run on this tuple yet."
   ],
-  "candidate_id": "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-262k-strata0.2.27-omp19.4.4",
+  "candidate_id": "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5",
   "capabilities": {
     "durable_engine_state": false,
     "live_prefix_reuse": true,
@@ -23,13 +23,13 @@
     "runtime_identity_sha256": null
   },
   "profile": {
-    "fingerprint": "918ffcdf5c2997f6ad02edd1895cb646791794dd49d9adb73896c1ff88e716b8",
-    "path": "../../profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-262k-strata0.2.27-omp19.4.4.json"
+    "fingerprint": "f7dc9b38bfa1f477d08bc2f7ac85b81c57f064512c30bdb3c8b338d05fc40801",
+    "path": "../../profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json"
   },
   "publication_authorized": false,
   "qualification": {
     "ledger": "qualification.json",
-    "ledger_sha256": "a1511d5c24566e54d08ea36024378f2ede290f662962a7216179922ce4374d61"
+    "ledger_sha256": "01a713a4e803e46382fc3d33e9246c9d3fad5a87d5e14cffb81ce55ec3f3b231"
   },
   "schema_version": 1,
   "status": "draft"

@@ -10,7 +10,7 @@
     "typed_tools": true,
     "vision": false
   },
-  "description": "Stock Qwen4-35B-A3B Balanced on NVIDIA GeForce RTX 3090, native Windows, one text sequence, PLE Q8_0, int8 KV and stock MTP Auto. 524,288-token context capacity candidate; stock elastic expert placement must be measured at depth. No inherited hardware qualification.",
+  "description": "Stock Qwen4-35B-A3B Balanced on NVIDIA GeForce RTX 3090, native Windows, 1,048,576-token context, 1 request slot, PLE Q8_0, int8 KV and stock MTP Auto. No inherited hardware qualification.",
   "host": {
     "display_attached": false,
     "gpu_index": 1,
@@ -77,37 +77,37 @@
   "omp": {
     "artifacts": {
       "darwin-arm64": {
-        "bytes": 292505904,
+        "bytes": 292868400,
         "file": "omp-darwin-arm64",
-        "sha256": "6a1e00c7cfc55019e4dd064ce34e13743f3425d16dba672d035441e683571e5b",
-        "sha256_source": "GitHub release asset digest for can1357/oh-my-pi v19.4.4",
-        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-darwin-arm64"
+        "sha256": "4b3d1e655a218a5463fcb8f3edefb4a68b3373caac4882bae3798fce4503ac6d",
+        "sha256_source": "GitHub release SHA-256 for can1357/oh-my-pi v19.4.5",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-darwin-arm64"
       },
       "linux-x64": {
-        "bytes": 316377264,
+        "bytes": 316803248,
         "file": "omp-linux-x64",
-        "sha256": "4dd0a99606debdb0cc3bf374583ef687216cf977837d06c6d3cc998ce550f9f6",
-        "sha256_source": "GitHub release asset digest for can1357/oh-my-pi v19.4.4",
-        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-linux-x64"
+        "sha256": "2c43c6c31b363462bd03127f29a9ae6a855d9ebb678680f076b34dfd253bb7f0",
+        "sha256_source": "GitHub release SHA-256 for can1357/oh-my-pi v19.4.5",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-linux-x64"
       },
       "windows-x64": {
-        "bytes": 321485568,
+        "bytes": 321810176,
         "file": "omp-windows-x64.exe",
-        "sha256": "1d45dcd283fb75bff3582f1d7b0bfc3a9ceaa8da67a8ca3c8999342e3a1dfd78",
-        "sha256_source": "GitHub release asset digest for can1357/oh-my-pi v19.4.4",
-        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.4/omp-windows-x64.exe"
+        "sha256": "e9f3ffe032e6c22234c207c7b840ba8502aec94ad81625f130dd6dad30d9700a",
+        "sha256_source": "GitHub release SHA-256 for can1357/oh-my-pi v19.4.5",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-windows-x64.exe"
       }
     },
-    "context_window": 524288,
+    "context_window": 1048576,
     "max_tokens": 32768,
     "profile_name": "omp-strata",
     "provider_id": "strata-local",
     "repository": "can1357/oh-my-pi",
-    "source_commit": "a9fcb2a51bc7fc9f35796d872ade47c9298e114e",
-    "tag": "v19.4.4",
-    "version": "19.4.4"
+    "source_commit": "0c829830874b67f7e2a7759126e42890ca4d44c3",
+    "tag": "v19.4.5",
+    "version": "19.4.5"
   },
-  "profile_id": "win11-rtx3090-qwen4-balanced-pleq8-mtp-512k-strata0.2.27-omp19.4.4",
+  "profile_id": "win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5",
   "schema_version": 1,
   "server": {
     "api_key_env": "STRATA_API_KEY",
@@ -121,42 +121,42 @@
   "strata": {
     "artifacts": {
       "engine_archive": {
-        "bytes": 590268886,
-        "file": "strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda13.tar.gz",
-        "sha256": "11ed1b77d2142d684bb708d76c8168f39290473fb99845c8091d799025c708dd",
-        "sha256_source": "Strata v0.2.26 release SHA256SUMS",
-        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.26/strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda13.tar.gz"
+        "bytes": 613451733,
+        "file": "strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz",
+        "sha256": "09c07620d847c1baa2b82956fbd83fad15fd3d1831e06f42c0945c7934c5ab10",
+        "sha256_source": "Strata v0.2.28 release SHA256SUMS",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz"
       },
       "feed": {
-        "bytes": 58080,
+        "bytes": 57920,
         "file": "strata-feed.json",
-        "sha256": "6e3e21da0cbf69b7087ecf35910ca8aad78819c7306054e213eb06167751427d",
-        "sha256_source": "Strata v0.2.27 release SHA256SUMS",
-        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.27/strata-feed.json"
+        "sha256": "faf45cef2e30c58305066096976109a3376e6dc5317f13f417eaabfce4ccdae6",
+        "sha256_source": "Strata v0.2.28 release SHA256SUMS",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-feed.json"
       },
       "feed_sig": {
         "bytes": 151,
         "file": "strata-feed.json.sig",
-        "sha256": "aba670c7f7a6f48994c3fab8c1a03eb4b930ea407dbc3697d83e51c97f09f2a7",
-        "sha256_source": "Strata v0.2.27 release SHA256SUMS",
-        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.27/strata-feed.json.sig"
+        "sha256": "154131f3bfc6dca69b423c027931f8a5a74d237ad859731834386c740c53ac50",
+        "sha256_source": "Strata v0.2.28 release SHA256SUMS",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-feed.json.sig"
       }
     },
-    "commit": "117c554a849ee34b46be7055de552d32fb1aa2b1",
+    "commit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
     "engine_component": {
       "backend": "cuda",
-      "build_commit": "4b13772d7b0a",
-      "build_id": "4b13772d7b0a+cuda13.0",
+      "build_commit": "ecd2427a19c2",
+      "build_id": "ecd2427a19c2+cuda13.0",
       "build_source": "packaging/build_cuda_windows.py",
       "format": "tar.gz",
-      "manifest_sha256": "1ab1d4cbf27461095b14be2b67c2f92e7f17ca3905c09524f70d04bba4fc19b4",
+      "manifest_sha256": "88c1672f600cb39c937aad4e8f1650341429a460cfb89294616ceb8b5e03a68b",
       "platform": "windows-x86_64",
       "variant": "cuda13"
     },
-    "engine_version": "0.1.74",
+    "engine_version": "0.1.75.1",
     "expected_engine_flags": [
       "--max-ctx",
-      "524288",
+      "1048576",
       "--kv",
       "int8"
     ],
@@ -168,7 +168,7 @@
     },
     "repository": "https://github.com/Niko1221/Strata.git",
     "setup_args": {
-      "context": 524288,
+      "context": 1048576,
       "effort": "high",
       "family": "qwen4-35b-a3b",
       "gpu": 1,
@@ -176,10 +176,11 @@
       "loop": "off",
       "model": "Balanced",
       "mtp": "auto",
+      "parallel": 1,
       "ple": "q8",
       "vision": "no"
     },
-    "tag": "v0.2.27",
+    "tag": "v0.2.28",
     "undeclared_tool_calls": "call"
   }
 }
