@@ -1,5 +1,5 @@
 {
-  "execution_performed": false,
+  "execution_performed": true,
   "gates": [
     {
       "execution_boundary": "source",
@@ -7,10 +7,17 @@
       "key": "baseline",
       "note": null,
       "pass_condition": "Actual branch/state/instructions and source decisions recorded; existing work preserved.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g00-baseline-20261206.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g00-baseline-20261206.json",
+          "sha256": "1485866fe0b4a7977451ca12aed30983d12211a9df9f9704ae8fdf1d29c62975"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Repository and source audit"
     },
     {
@@ -19,10 +26,17 @@
       "key": "pins_schema",
       "note": null,
       "pass_condition": "Reject missing identities, placeholders, invalid budgets, hash drift and ready-without-evidence.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g01-suite-20261206-780dddb.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g01-suite-20261206-780dddb.json",
+          "sha256": "51bc3bbc1f8f6ef4b51975b7151d7066e365a419b3e0b78be6a237ddb8a3a5b2"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Pins and manifest validation"
     },
     {
@@ -31,10 +45,17 @@
       "key": "profile_isolation",
       "note": null,
       "pass_condition": "Exact local provider and roles; secret failures; external/project discovery tested rather than assumed.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g02-suite-20261206-780dddb.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g02-suite-20261206-780dddb.json",
+          "sha256": "f46a922a7125367a7f1dabb1b3268eac9a828c9332372335bd927245f59739e4"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Client configuration isolation"
     },
     {
@@ -43,10 +64,17 @@
       "key": "stock_client_mock",
       "note": null,
       "pass_condition": "Typed streamed tool round trip, fragments, UTF-8 and finish semantics through the actual client.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g03-suite-20261206-780dddb.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g03-suite-20261206-780dddb.json",
+          "sha256": "25e24ea7533111f150044dde07853b8b7f5a6dbfa05e8df18d367f5c0e0e6027"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Real OMP with scripted HTTP/SSE"
     },
     {
@@ -55,10 +83,17 @@
       "key": "faults",
       "note": null,
       "pass_condition": "HTTP failures, truncated SSE, disconnects and queue/cancel faults cannot falsely succeed or repeat completed side effects.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g04-suite-20261206-780dddb.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g04-suite-20261206-780dddb.json",
+          "sha256": "ff1435d006c1e53963309f1086ae139fdd7db07d47a1f5bb2c750d002b84a00c"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Failure and cancellation semantics"
     },
     {
@@ -67,10 +102,17 @@
       "key": "lifecycle_tests",
       "note": null,
       "pass_condition": "Idempotency, occupied port, stale PID, download/hash/space/config failures and safe cleanup.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g05-suite-20261206-780dddb.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g05-suite-20261206-780dddb.json",
+          "sha256": "73c2fe262c7b74f013608dc7263ca44a244f701e5b03d1bb3a3a9f806cd680bd"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Lifecycle ownership and edge cases"
     },
     {
@@ -79,10 +121,17 @@
       "key": "ci_security",
       "note": null,
       "pass_condition": "Hosted least-privilege host-free CI; no untrusted PR access to GPU runners or secrets.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g06-ci-audit-20261206.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g06-ci-audit-20261206.json",
+          "sha256": "1640d592014ca3b5ad00107d2bfe7427cbe276e315b0ff6c015dfd17bcc86f1f"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Public CI boundary"
     },
     {
@@ -91,10 +140,17 @@
       "key": "hardware_identity",
       "note": null,
       "pass_condition": "Authorized exclusive GPU, measured headroom, pinned real components and loopback listener.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g10-20261206T033111Z-8331de.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g10-20261206T033111Z-8331de.json",
+          "sha256": "20bf7b3f3382769a73cc26b97d3e305dc2f4d9c287341558bb7f08314f40fd70"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Actual host and complete identity"
     },
     {
@@ -103,10 +159,17 @@
       "key": "real_tool_loop",
       "note": null,
       "pass_condition": "Three independent typed tool-cycle runs; verifier-confirmed successful fixes; preserve protocol and task-quality failures separately.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g11-tracer1-20261206T033141Z-60eb6a.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g11-tracer1-20261206T033141Z-60eb6a.json",
+          "sha256": "e09efbe9f44099dac2483d854640e699d0f59353843685cb4d7f761b0e2e55c5"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Real stock OMP and Strata tool turns"
     },
     {
@@ -115,10 +178,17 @@
       "key": "live_cache",
       "note": null,
       "pass_condition": "At least three controlled same-session continuations with nonzero engine-observed reuse and correct results.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g12-20261206T033159Z-b4f66d.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g12-20261206T033159Z-b4f66d.json",
+          "sha256": "9bf75edc8aeedc1813b83cd241591286dd84e573442f9a7098a267e7e5896bf9"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Observed live prefix reuse"
     },
     {
@@ -127,10 +197,17 @@
       "key": "local_only",
       "note": null,
       "pass_condition": "Wrong/missing key refused on generation routes; dead endpoint fails; auxiliary routing and test egress controls evidenced.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g13-20261206T033200Z-0cbbb6.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g13-20261206T033200Z-0cbbb6.json",
+          "sha256": "fa5735ae48f7752ebf424511a6d68212e795a3d4c165b491552b03eff59686dc"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Authentication and no-cloud behavior"
     },
     {
@@ -139,10 +216,17 @@
       "key": "real_cancel",
       "note": null,
       "pass_condition": "Generate/queue cancellation and transport loss; next turn valid; no false completion or duplicate side effects.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g14-20261206T033256Z-f38f4c.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g14-20261206T033256Z-f38f4c.json",
+          "sha256": "66d123506442fdc17eb85a4fe38177eb4cfed39b9d6af65df7ef207b0c709fde"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Real fault recovery"
     },
     {
@@ -151,10 +235,17 @@
       "key": "engine_restart",
       "note": null,
       "pass_condition": "Transcript-based continuation retains required facts/tool results; replay allowed; no state-restore claim.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g15-20261206T033335Z-c4d158.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g15-20261206T033335Z-c4d158.json",
+          "sha256": "e9dbbe3f199bed4eb8d16b6d1c3199dceb46c3fed8ac8bbe9198072c34c75d99"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Engine restart with surviving client"
     },
     {
@@ -163,10 +254,17 @@
       "key": "client_resume",
       "note": null,
       "pass_condition": "Actual intended transcript resumes without re-executing completed tools to reconstruct history.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g16-20261206T033455Z-c3e6d7.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g16-20261206T033455Z-c3e6d7.json",
+          "sha256": "92ee962563fedaf519e081bc425674faddaf008a0d1cb7a9531939b82a57934c"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Client and combined restart"
     },
     {
@@ -175,10 +273,17 @@
       "key": "context",
       "note": null,
       "pass_condition": "Tokenized prompt plus reserved output within actual limit; near-limit tool follow-up; explicit overflow error.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g17-20261206T033547Z-145f18.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g17-20261206T033547Z-145f18.json",
+          "sha256": "92b7382437637f65b2a6e9c563a5543f76d2f745b46eca948773046e7a0feacd"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Declared capacity and overflow"
     },
     {
@@ -187,10 +292,17 @@
       "key": "compaction",
       "note": null,
       "pass_condition": "Reduced-threshold actual compaction plus realistic long-session compaction when long-session claims are enabled; facts/tools/routing valid.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g18l-20261206T034326Z-583275.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g18l-20261206T034326Z-583275.json",
+          "sha256": "a4310d48eb147d416887a3121d9c3cbbff4c6ebf0376099c6295bdc8fa3efdde"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "OMP compaction continuation"
     },
     {
@@ -199,10 +311,17 @@
       "key": "interleaving",
       "note": null,
       "pass_condition": "A-B-A and branch/resume canaries correct; re-prefill allowed; no claim of hostile-tenant isolation.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g19-20261206T035714Z-d3abf8.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g19-20261206T035714Z-d3abf8.json",
+          "sha256": "2c0b8d92839bf48444afb9cd622cf290c53193628f9ec3bf05962506aa186851"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Session/branch correctness"
     },
     {
@@ -211,70 +330,112 @@
       "key": "real_lifecycle",
       "note": null,
       "pass_condition": "Controlled start/stop/restart/cleanup; unrelated state unchanged or explicitly restored; no orphan workers.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g20-20261206T035736Z-2eadd8.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g20-20261206T035736Z-2eadd8.json",
+          "sha256": "3b1d2ad1190a7d30c6f6fcff0c0b145ff03db196ae0f756ee5276674caec8321"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Real lifecycle and preservation"
     },
     {
       "execution_boundary": "real_host",
       "id": "G21",
       "key": "resources",
-      "note": null,
+      "note": "Measurement-only probe: pass requires recorded resource peaks, startup and engine-failure counts, not pass_observed.",
       "pass_condition": "Measured peak RAM/VRAM/disk, startup and failures; conservative reproducible fit.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g21-20261206T042418Z-358b09.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g21-20261206T042418Z-358b09.json",
+          "sha256": "c6f4354a1f4e56c51ef8c8521f3501d8afd8d9ae54afc3aef4171d7214eca60a"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Resource and stability record"
     },
     {
       "execution_boundary": "real_host",
       "id": "G22",
       "key": "vision",
-      "note": null,
+      "note": "Vision is disabled (capabilities.vision false); only text input is offered to OMP.",
       "pass_condition": "Actual vision artifacts, images/tools/format conversion/context and compaction tested; otherwise capability disabled.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g22-not-applicable-20261206.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g22-not-applicable-20261206.json",
+          "sha256": "5bd8cdcbfe918d9c67891908a448d7911340d45eca3396d24b024f07f35c760d"
+        }
+      ],
       "required": "when:vision",
-      "status": "not_run",
+      "status": "not_applicable",
       "title": "Optional images"
     },
     {
       "execution_boundary": "real_host",
       "id": "G23",
       "key": "remote_route",
-      "note": null,
+      "note": "The remote client route is disabled (capabilities.remote_client false); this profile supports local loopback only.",
       "pass_condition": "Explicit loopback authenticated tunnel, failure and resume tests; separate from local route.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g23-not-applicable-20261206.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g23-not-applicable-20261206.json",
+          "sha256": "df0ef1a7a2efd90845f67edff29bb3bca104f2b214e96f9b8d8f4abd5022bc65"
+        }
+      ],
       "required": "when:remote_client",
-      "status": "not_run",
+      "status": "not_applicable",
       "title": "Optional remote OMP route"
     },
     {
       "execution_boundary": "evaluation",
       "id": "G24",
       "key": "quality",
-      "note": null,
+      "note": "Complete independently verified reporting is the gate; failed tasks remain in the scored denominator.",
       "pass_condition": "Six fixed tasks times three scored attempts; independent immutable verifier; all failures/timeouts included.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g24-scored-20261206T042406Z.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g24-scored-20261206T042406Z.json",
+          "sha256": "193f306c44ecaae8f6d550003e263e607bd4bb5ab0e24a70dd167d9336f9d0e7"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Bounded task evaluation"
     },
     {
       "execution_boundary": "evaluation",
       "id": "G25",
       "key": "comparison",
-      "note": null,
+      "note": "No comparative claim (claims.comparative_claims false); NInfer was not rerun and no NInfer measurements are borrowed.",
       "pass_condition": "Same-boundary rerun with declared engine/model/hardware differences; no borrowed headline measurements.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g25-not-applicable-20261206.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g25-not-applicable-20261206.json",
+          "sha256": "d8302591513a8d69bdacc582fcb0a401734257cc37d1cf4919fa1df5657369ab"
+        }
+      ],
       "required": "when:comparative_claims",
-      "status": "not_run",
+      "status": "not_applicable",
       "title": "Controlled NInfer comparison"
     },
     {
@@ -283,10 +444,17 @@
       "key": "clean_install",
       "note": null,
       "pass_condition": "Fresh-root quickstart and applicable gate/identity review; clean OS not implied; claims no broader than evidence.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g26-second-root-20261206T042428Z.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g26-second-root-20261206T042428Z.json",
+          "sha256": "e5a7251dd9dd294e5d494bb7127c5e8c55a46e1e45737a7083a60e2470bc552d"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Documented clean install and claims"
     }
   ],

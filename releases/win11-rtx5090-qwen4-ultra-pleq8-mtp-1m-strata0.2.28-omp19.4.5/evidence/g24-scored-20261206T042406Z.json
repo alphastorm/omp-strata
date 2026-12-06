@@ -1,0 +1,1674 @@
+{
+  "between_phases_hook": true,
+  "implementation_commit": "10f556e2c1ad0f1c97775798228b7baa2773d32f",
+  "pilot_non_scored": {
+    "attempts": [
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 825327,
+            "events": "<root>\\eval\\20261206T032959269834Z-pilot\\bugfix-a-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-pilot\\bugfix-a-1\\phase-1.stderr.txt",
+            "wall_ms": 31804.737
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 5126,
+        "task": "bugfix-a",
+        "task_wall_ms": 32061.811,
+        "timeout": false,
+        "tool_calls": 8,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-pilot\\bugfix-a-1\\sessions\\2026-12-06T03-58-35-509Z_01a24980-ebf5-7076-970c-9efbcfe71dd0.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-pilot\\bugfix-a-1\\sessions\\2026-12-06T03-58-35-509Z_01a24980-ebf5-7076-970c-9efbcfe71dd0\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_clipping_overlap_and_adjacency (immutable_hidden_tests.AvailabilityContract.test_clipping_overlap_and_adjacency) ... ok\\ntest_empty_window_never_emits_interval (immutable_hidden_tests.AvailabilityContract.test_empty_window_never_emits_interval) ... ok\\ntest_negative_window (immutable_hidden_tests.AvailabilityContract.test_negative_window) ... ok\\ntest_nested_booking_regression (test_calendar.CalendarTests.test_nested_booking_regression) ... ok\\ntest_reversed_window (test_calendar.CalendarTests.test_reversed_window) ... ok\\ntest_single_booking (test_calendar.CalendarTests.test_single_booking) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "bugfix-a"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-pilot\\bugfix-a-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 2230908,
+            "events": "<root>\\eval\\20261206T032959269834Z-pilot\\bugfix-b-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-pilot\\bugfix-b-1\\phase-1.stderr.txt",
+            "wall_ms": 74556.587
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 14469,
+        "task": "bugfix-b",
+        "task_wall_ms": 74808.018,
+        "timeout": false,
+        "tool_calls": 10,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-pilot\\bugfix-b-1\\sessions\\2026-12-06T03-59-07-513Z_01a24981-68f9-7235-acf1-01eb03d75c3e.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-pilot\\bugfix-b-1\\sessions\\2026-12-06T03-59-07-513Z_01a24981-68f9-7235-acf1-01eb03d75c3e\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_bytewise_emoji_and_preserved_carriage_return (immutable_hidden_tests.UnicodeLineContract.test_bytewise_emoji_and_preserved_carriage_return) ... ok\\ntest_every_two_way_transport_split (immutable_hidden_tests.UnicodeLineContract.test_every_two_way_transport_split) ... ok\\ntest_incomplete_and_invalid_utf8_are_errors (immutable_hidden_tests.UnicodeLineContract.test_incomplete_and_invalid_utf8_are_errors) ... ok\\ntest_independent_streams_and_empty_final (immutable_hidden_tests.UnicodeLineContract.test_independent_streams_and_empty_final) ... ok\\ntest_ascii_fragments (test_lines.LineTests.test_ascii_fragments) ... ok\\ntest_transport_splits_unicode (test_lines.LineTests.test_transport_splits_unicode) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "bugfix-b"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-pilot\\bugfix-b-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1641269,
+            "events": "<root>\\eval\\20261206T032959269834Z-pilot\\multifile-regression-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-pilot\\multifile-regression-1\\phase-1.stderr.txt",
+            "wall_ms": 37660.167
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 6713,
+        "task": "multifile-regression",
+        "task_wall_ms": 37918.284,
+        "timeout": false,
+        "tool_calls": 16,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-pilot\\multifile-regression-1\\sessions\\2026-12-06T04-00-22-343Z_01a24982-8d47-7756-93ae-0745c17a95a2.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-pilot\\multifile-regression-1\\sessions\\2026-12-06T04-00-22-343Z_01a24982-8d47-7756-93ae-0745c17a95a2\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_cache_respects_quantity_and_replacement (immutable_hidden_tests.CatalogContract.test_cache_respects_quantity_and_replacement) ... ok\\ntest_instances_and_quantity_validation (immutable_hidden_tests.CatalogContract.test_instances_and_quantity_validation) ... ok\\ntest_last_canonical_duplicate_and_leading_zeros (immutable_hidden_tests.CatalogContract.test_last_canonical_duplicate_and_leading_zeros) ... ok\\ntest_bulk_rounds_after_multiplication (test_pricing.PricingTests.test_bulk_rounds_after_multiplication) ... ok\\ntest_import_and_lookup_share_identifier_contract (test_pricing.PricingTests.test_import_and_lookup_share_identifier_contract) ... ok\\ntest_single_quote (test_pricing.PricingTests.test_single_quote) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "multifile-regression"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-pilot\\multifile-regression-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 2137556,
+            "events": "<root>\\eval\\20261206T032959269834Z-pilot\\tool-loop-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-pilot\\tool-loop-1\\phase-1.stderr.txt",
+            "wall_ms": 66130.076
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 12318,
+        "task": "tool-loop",
+        "task_wall_ms": 66493.855,
+        "timeout": false,
+        "tool_calls": 18,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-pilot\\tool-loop-1\\sessions\\2026-12-06T04-01-00-282Z_01a24983-217a-76ba-8d45-63927109400a.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-pilot\\tool-loop-1\\sessions\\2026-12-06T04-01-00-282Z_01a24983-217a-76ba-8d45-63927109400a\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 0, \"errors\": 0, \"output\": \"test_cross_account_dedup_voids_and_exact_signed_money (immutable_hidden_tests.SettlementContract.test_cross_account_dedup_voids_and_exact_signed_money) ... ok\\ntest_void_before_charge_and_boundary (immutable_hidden_tests.SettlementContract.test_void_before_charge_and_boundary) ... ok\\ntest_negative_charge_is_a_refund (test_report.ReportTests.test_negative_charge_is_a_refund) ... ok\\ntest_ordinary_charge (test_report.ReportTests.test_ordinary_charge) ... ok\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.057s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "tool-loop"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-pilot\\tool-loop-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1104874,
+            "events": "<root>\\eval\\20261206T032959269834Z-pilot\\long-context-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-pilot\\long-context-1\\phase-1.stderr.txt",
+            "wall_ms": 27489.795
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 4707,
+        "task": "long-context",
+        "task_wall_ms": 29571.083,
+        "timeout": false,
+        "tool_calls": 13,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-pilot\\long-context-1\\sessions\\2026-12-06T04-02-08-398Z_01a24984-2b8e-7631-a657-f3a8ef9b10ae.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-pilot\\long-context-1\\sessions\\2026-12-06T04-02-08-398Z_01a24984-2b8e-7631-a657-f3a8ef9b10ae\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 0, \"errors\": 0, \"output\": \"test_exact_approved_cutover_origin_and_width (immutable_hidden_tests.ArchivedPolicyContract.test_exact_approved_cutover_origin_and_width) ... ok\\ntest_scope_and_hold_remain_unchanged (immutable_hidden_tests.ArchivedPolicyContract.test_scope_and_hold_remain_unchanged) ... ok\\ntest_existing_route (test_routing.RoutingTests.test_existing_route) ... ok\\ntest_hold (test_routing.RoutingTests.test_hold) ... ok\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "long-context"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-pilot\\long-context-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": 0,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 157829,
+            "events": "<root>\\eval\\20261206T032959269834Z-pilot\\continuation-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-pilot\\continuation-1\\phase-1.stderr.txt",
+            "wall_ms": 6354.68
+          },
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 586882,
+            "events": "<root>\\eval\\20261206T032959269834Z-pilot\\continuation-1\\phase-2.events.jsonl",
+            "exit_code": 0,
+            "phase": 2,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-pilot\\continuation-1\\phase-2.stderr.txt",
+            "wall_ms": 22413.297
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 4606,
+        "task": "continuation",
+        "task_wall_ms": 70117.752,
+        "timeout": false,
+        "tool_calls": 8,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-pilot\\continuation-1\\sessions\\2026-12-06T04-02-36-351Z_01a24984-98bf-7430-9528-bad7c6b02b83.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-pilot\\continuation-1\\sessions\\2026-12-06T04-02-36-351Z_01a24984-98bf-7430-9528-bad7c6b02b83\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 0, \"errors\": 0, \"output\": \"test_boundaries_and_sequence_not_input_order (immutable_hidden_tests.CalibrationContract.test_boundaries_and_sequence_not_input_order) ... ok\\ntest_shifted_buckets_do_not_use_time_as_tie_break (immutable_hidden_tests.CalibrationContract.test_shifted_buckets_do_not_use_time_as_tie_break) ... ok\\ntest_distinct_readings_stay_ordered (test_scheduler.SchedulerTests.test_distinct_readings_stay_ordered) ... ok\\ntest_empty (test_scheduler.SchedulerTests.test_empty) ... ok\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "continuation"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-pilot\\continuation-1\\workspace"
+      }
+    ],
+    "summary": {
+      "actual_tokenized_long_context_input": null,
+      "batch_abort_reason": null,
+      "between_phases_hook": true,
+      "cache_reuse": null,
+      "cold_startup_ms": null,
+      "completion_count": 6,
+      "completion_rate": 1.0,
+      "denominator": 6,
+      "failed_attempt_wall_ms": 0,
+      "harness_drift": [],
+      "isolation_boundary": "isolated environment/worktree; NOT an OS sandbox; use a restricted account/container",
+      "manifest_sha256": "3b292b2ef5de9af05633538dec630afadc7f9708f3fcebf68fdc4a81612ed356",
+      "order": [
+        [
+          "bugfix-a",
+          1
+        ],
+        [
+          "bugfix-b",
+          1
+        ],
+        [
+          "multifile-regression",
+          1
+        ],
+        [
+          "tool-loop",
+          1
+        ],
+        [
+          "long-context",
+          1
+        ],
+        [
+          "continuation",
+          1
+        ]
+      ],
+      "peak_ram_bytes": null,
+      "peak_vram_bytes": null,
+      "pilot": true,
+      "profile": "win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5",
+      "profile_sha256": "9f57a1c9ec6f7fc16d6f1e8a49db6656f8da38a8dd2219a8097f2e4117d253d9",
+      "scheduled_attempts": 6,
+      "scored": false,
+      "success_only_wall_ms": [
+        32061.811,
+        74808.018,
+        37918.284,
+        66493.855,
+        29571.083,
+        70117.752
+      ],
+      "total_wall_ms": 311066.082
+    }
+  },
+  "scored_batch": {
+    "attempts": [
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 671760,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-1\\phase-1.stderr.txt",
+            "wall_ms": 26596.321
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 4321,
+        "task": "bugfix-a",
+        "task_wall_ms": 26973.007,
+        "timeout": false,
+        "tool_calls": 6,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-1\\sessions\\2026-12-06T04-03-49-447Z_01a24985-b647-74c2-bd16-4fbb98562285.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-1\\sessions\\2026-12-06T04-03-49-447Z_01a24985-b647-74c2-bd16-4fbb98562285\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_clipping_overlap_and_adjacency (immutable_hidden_tests.AvailabilityContract.test_clipping_overlap_and_adjacency) ... ok\\ntest_empty_window_never_emits_interval (immutable_hidden_tests.AvailabilityContract.test_empty_window_never_emits_interval) ... ok\\ntest_negative_window (immutable_hidden_tests.AvailabilityContract.test_negative_window) ... ok\\ntest_nested_booking_regression (test_calendar.CalendarTests.test_nested_booking_regression) ... ok\\ntest_reversed_window (test_calendar.CalendarTests.test_reversed_window) ... ok\\ntest_single_booking (test_calendar.CalendarTests.test_single_booking) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "bugfix-a"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\bugfix-a-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1932808,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-1\\phase-1.stderr.txt",
+            "wall_ms": 65985.976
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 12504,
+        "task": "bugfix-b",
+        "task_wall_ms": 66238.197,
+        "timeout": false,
+        "tool_calls": 9,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-1\\sessions\\2026-12-06T04-04-16-276Z_01a24986-1f14-767d-b6fb-9ff9f7fd77f0.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-1\\sessions\\2026-12-06T04-04-16-276Z_01a24986-1f14-767d-b6fb-9ff9f7fd77f0\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_bytewise_emoji_and_preserved_carriage_return (immutable_hidden_tests.UnicodeLineContract.test_bytewise_emoji_and_preserved_carriage_return) ... ok\\ntest_every_two_way_transport_split (immutable_hidden_tests.UnicodeLineContract.test_every_two_way_transport_split) ... ok\\ntest_incomplete_and_invalid_utf8_are_errors (immutable_hidden_tests.UnicodeLineContract.test_incomplete_and_invalid_utf8_are_errors) ... ok\\ntest_independent_streams_and_empty_final (immutable_hidden_tests.UnicodeLineContract.test_independent_streams_and_empty_final) ... ok\\ntest_ascii_fragments (test_lines.LineTests.test_ascii_fragments) ... ok\\ntest_transport_splits_unicode (test_lines.LineTests.test_transport_splits_unicode) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "bugfix-b"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\bugfix-b-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 2554329,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-1\\phase-1.stderr.txt",
+            "wall_ms": 101032.184
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 19152,
+        "task": "multifile-regression",
+        "task_wall_ms": 101287.482,
+        "timeout": false,
+        "tool_calls": 9,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-1\\sessions\\2026-12-06T04-05-22-537Z_01a24987-21e9-75dc-9233-d81498d86a2b.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-1\\sessions\\2026-12-06T04-05-22-537Z_01a24987-21e9-75dc-9233-d81498d86a2b\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_cache_respects_quantity_and_replacement (immutable_hidden_tests.CatalogContract.test_cache_respects_quantity_and_replacement) ... ok\\ntest_instances_and_quantity_validation (immutable_hidden_tests.CatalogContract.test_instances_and_quantity_validation) ... ok\\ntest_last_canonical_duplicate_and_leading_zeros (immutable_hidden_tests.CatalogContract.test_last_canonical_duplicate_and_leading_zeros) ... ok\\ntest_bulk_rounds_after_multiplication (test_pricing.PricingTests.test_bulk_rounds_after_multiplication) ... ok\\ntest_import_and_lookup_share_identifier_contract (test_pricing.PricingTests.test_import_and_lookup_share_identifier_contract) ... ok\\ntest_single_quote (test_pricing.PricingTests.test_single_quote) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.001s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "multifile-regression"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\multifile-regression-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1776253,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-1\\phase-1.stderr.txt",
+            "wall_ms": 58649.743
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 10896,
+        "task": "tool-loop",
+        "task_wall_ms": 58973.295,
+        "timeout": false,
+        "tool_calls": 19,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-1\\sessions\\2026-12-06T04-07-03-842Z_01a24988-ada2-7137-806e-141ef6a92856.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-1\\sessions\\2026-12-06T04-07-03-842Z_01a24988-ada2-7137-806e-141ef6a92856\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": false,
+        "verifier": {
+          "details": {
+            "exit_code": 1,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 1, \"errors\": 0, \"output\": \"test_cross_account_dedup_voids_and_exact_signed_money (immutable_hidden_tests.SettlementContract.test_cross_account_dedup_voids_and_exact_signed_money) ... FAIL\\ntest_void_before_charge_and_boundary (immutable_hidden_tests.SettlementContract.test_void_before_charge_and_boundary) ... ok\\ntest_negative_charge_is_a_refund (test_report.ReportTests.test_negative_charge_is_a_refund) ... ok\\ntest_ordinary_charge (test_report.ReportTests.test_ordinary_charge) ... ok\\n\\n======================================================================\\nFAIL: test_cross_account_dedup_voids_and_exact_signed_money (immutable_hidden_tests.SettlementContract.test_cross_account_dedup_voids_and_exact_signed_money)\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \\\"<root>\\\\tooling\\\\eval\\\\verifiers\\\\tool-loop\\\\hidden.py\\\", line 36, in test_cross_account_dedup_voids_and_exact_signed_money\\n    self.assertEqual(report(path, datetime.fromisoformat(start), datetime.fromisoformat(end)), expected)\\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError: {'large': 12345678901234567890123456790000,[75 chars]': 0} != {'shop,one': -10, 'other\\\\naccount': 400, 'p[75 chars]': 0}\\n- {'large': 12345678901234567890123456790000,\\n?                                        ^^^\\n\\n+ {'large': 12345678901234567890123456789012,\\n?                                      +  ^^\\n\\n   'other\\\\naccount': 400,\\n   'precise': 9007199254740993,\\n   'shop,one': -10,\\n   'zero': 0}\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.006s\\n\\nFAILED (failures=1)\\n\"}",
+            "timeout": false
+          },
+          "passed": false,
+          "task": "tool-loop"
+        },
+        "verifier_exit_code": 1,
+        "verifier_pass": false,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\tool-loop-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1589706,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\long-context-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\long-context-1\\phase-1.stderr.txt",
+            "wall_ms": 38987.185
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 7172,
+        "task": "long-context",
+        "task_wall_ms": 41044.39,
+        "timeout": false,
+        "tool_calls": 14,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\long-context-1\\sessions\\2026-12-06T04-08-04-404Z_01a24989-9a34-7338-9dd8-97a0bbd9e059.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\long-context-1\\sessions\\2026-12-06T04-08-04-404Z_01a24989-9a34-7338-9dd8-97a0bbd9e059\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 0, \"errors\": 0, \"output\": \"test_exact_approved_cutover_origin_and_width (immutable_hidden_tests.ArchivedPolicyContract.test_exact_approved_cutover_origin_and_width) ... ok\\ntest_scope_and_hold_remain_unchanged (immutable_hidden_tests.ArchivedPolicyContract.test_scope_and_hold_remain_unchanged) ... ok\\ntest_existing_route (test_routing.RoutingTests.test_existing_route) ... ok\\ntest_hold (test_routing.RoutingTests.test_hold) ... ok\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "long-context"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\long-context-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 1,
+        "between_phases_exit_code": 0,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 304666,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-1\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-1\\phase-1.stderr.txt",
+            "wall_ms": 10324.221
+          },
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 582389,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-1\\phase-2.events.jsonl",
+            "exit_code": 0,
+            "phase": 2,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-1\\phase-2.stderr.txt",
+            "wall_ms": 22248.049
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 5480,
+        "task": "continuation",
+        "task_wall_ms": 73118.078,
+        "timeout": false,
+        "tool_calls": 10,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\continuation-1\\sessions\\2026-12-06T04-08-43-867Z_01a2498a-345b-76c8-a68c-927df40c1096.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\continuation-1\\sessions\\2026-12-06T04-08-43-867Z_01a2498a-345b-76c8-a68c-927df40c1096\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 0, \"errors\": 0, \"output\": \"test_boundaries_and_sequence_not_input_order (immutable_hidden_tests.CalibrationContract.test_boundaries_and_sequence_not_input_order) ... ok\\ntest_shifted_buckets_do_not_use_time_as_tie_break (immutable_hidden_tests.CalibrationContract.test_shifted_buckets_do_not_use_time_as_tie_break) ... ok\\ntest_distinct_readings_stay_ordered (test_scheduler.SchedulerTests.test_distinct_readings_stay_ordered) ... ok\\ntest_empty (test_scheduler.SchedulerTests.test_empty) ... ok\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "continuation"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\continuation-1\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 2,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1441238,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-2\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-2\\phase-1.stderr.txt",
+            "wall_ms": 42669.307
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 7217,
+        "task": "bugfix-a",
+        "task_wall_ms": 43046.398,
+        "timeout": false,
+        "tool_calls": 9,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-2\\sessions\\2026-12-06T04-09-57-209Z_01a2498b-52d9-726a-9a37-1b62154bb3b2.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-2\\sessions\\2026-12-06T04-09-57-209Z_01a2498b-52d9-726a-9a37-1b62154bb3b2\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_clipping_overlap_and_adjacency (immutable_hidden_tests.AvailabilityContract.test_clipping_overlap_and_adjacency) ... ok\\ntest_empty_window_never_emits_interval (immutable_hidden_tests.AvailabilityContract.test_empty_window_never_emits_interval) ... ok\\ntest_negative_window (immutable_hidden_tests.AvailabilityContract.test_negative_window) ... ok\\ntest_nested_booking_regression (test_calendar.CalendarTests.test_nested_booking_regression) ... ok\\ntest_reversed_window (test_calendar.CalendarTests.test_reversed_window) ... ok\\ntest_single_booking (test_calendar.CalendarTests.test_single_booking) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "bugfix-a"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\bugfix-a-2\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 2,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 972657,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-2\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-2\\phase-1.stderr.txt",
+            "wall_ms": 27970.181
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 5200,
+        "task": "bugfix-b",
+        "task_wall_ms": 28223.014,
+        "timeout": false,
+        "tool_calls": 9,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-2\\sessions\\2026-12-06T04-10-40-070Z_01a2498b-fa46-74e4-a22c-9f328e54fe12.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-2\\sessions\\2026-12-06T04-10-40-070Z_01a2498b-fa46-74e4-a22c-9f328e54fe12\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_bytewise_emoji_and_preserved_carriage_return (immutable_hidden_tests.UnicodeLineContract.test_bytewise_emoji_and_preserved_carriage_return) ... ok\\ntest_every_two_way_transport_split (immutable_hidden_tests.UnicodeLineContract.test_every_two_way_transport_split) ... ok\\ntest_incomplete_and_invalid_utf8_are_errors (immutable_hidden_tests.UnicodeLineContract.test_incomplete_and_invalid_utf8_are_errors) ... ok\\ntest_independent_streams_and_empty_final (immutable_hidden_tests.UnicodeLineContract.test_independent_streams_and_empty_final) ... ok\\ntest_ascii_fragments (test_lines.LineTests.test_ascii_fragments) ... ok\\ntest_transport_splits_unicode (test_lines.LineTests.test_transport_splits_unicode) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "bugfix-b"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\bugfix-b-2\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 2,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 809449,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-2\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-2\\phase-1.stderr.txt",
+            "wall_ms": 28318.168
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 5054,
+        "task": "multifile-regression",
+        "task_wall_ms": 28575.314,
+        "timeout": false,
+        "tool_calls": 12,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-2\\sessions\\2026-12-06T04-11-08-315Z_01a2498c-689b-7204-a854-c62ed454dadf.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-2\\sessions\\2026-12-06T04-11-08-315Z_01a2498c-689b-7204-a854-c62ed454dadf\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_cache_respects_quantity_and_replacement (immutable_hidden_tests.CatalogContract.test_cache_respects_quantity_and_replacement) ... ok\\ntest_instances_and_quantity_validation (immutable_hidden_tests.CatalogContract.test_instances_and_quantity_validation) ... ok\\ntest_last_canonical_duplicate_and_leading_zeros (immutable_hidden_tests.CatalogContract.test_last_canonical_duplicate_and_leading_zeros) ... ok\\ntest_bulk_rounds_after_multiplication (test_pricing.PricingTests.test_bulk_rounds_after_multiplication) ... ok\\ntest_import_and_lookup_share_identifier_contract (test_pricing.PricingTests.test_import_and_lookup_share_identifier_contract) ... ok\\ntest_single_quote (test_pricing.PricingTests.test_single_quote) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "multifile-regression"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\multifile-regression-2\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 2,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1496346,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-2\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-2\\phase-1.stderr.txt",
+            "wall_ms": 43831.505
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 8077,
+        "task": "tool-loop",
+        "task_wall_ms": 44138.406,
+        "timeout": false,
+        "tool_calls": 14,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-2\\sessions\\2026-12-06T04-11-36-904Z_01a2498c-d848-7384-8922-2853e0957928.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-2\\sessions\\2026-12-06T04-11-36-904Z_01a2498c-d848-7384-8922-2853e0957928\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": false,
+        "verifier": {
+          "details": {
+            "exit_code": 1,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 1, \"errors\": 0, \"output\": \"test_cross_account_dedup_voids_and_exact_signed_money (immutable_hidden_tests.SettlementContract.test_cross_account_dedup_voids_and_exact_signed_money) ... FAIL\\ntest_void_before_charge_and_boundary (immutable_hidden_tests.SettlementContract.test_void_before_charge_and_boundary) ... ok\\ntest_negative_charge_is_a_refund (test_report.ReportTests.test_negative_charge_is_a_refund) ... ok\\ntest_ordinary_charge (test_report.ReportTests.test_ordinary_charge) ... ok\\n\\n======================================================================\\nFAIL: test_cross_account_dedup_voids_and_exact_signed_money (immutable_hidden_tests.SettlementContract.test_cross_account_dedup_voids_and_exact_signed_money)\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \\\"<root>\\\\tooling\\\\eval\\\\verifiers\\\\tool-loop\\\\hidden.py\\\", line 36, in test_cross_account_dedup_voids_and_exact_signed_money\\n    self.assertEqual(report(path, datetime.fromisoformat(start), datetime.fromisoformat(end)), expected)\\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError: {'large': 12345678901234567890123456790000,[75 chars]': 0} != {'shop,one': -10, 'other\\\\naccount': 400, 'p[75 chars]': 0}\\n- {'large': 12345678901234567890123456790000,\\n?                                        ^^^\\n\\n+ {'large': 12345678901234567890123456789012,\\n?                                      +  ^^\\n\\n   'other\\\\naccount': 400,\\n   'precise': 9007199254740993,\\n   'shop,one': -10,\\n   'zero': 0}\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.007s\\n\\nFAILED (failures=1)\\n\"}",
+            "timeout": false
+          },
+          "passed": false,
+          "task": "tool-loop"
+        },
+        "verifier_exit_code": 1,
+        "verifier_pass": false,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\tool-loop-2\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 2,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1846207,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\long-context-2\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\long-context-2\\phase-1.stderr.txt",
+            "wall_ms": 30396.667
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 4921,
+        "task": "long-context",
+        "task_wall_ms": 32531.919,
+        "timeout": false,
+        "tool_calls": 14,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\long-context-2\\sessions\\2026-12-06T04-12-22-718Z_01a2498d-8b3e-70c2-95de-2dc21aca9536.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\long-context-2\\sessions\\2026-12-06T04-12-22-718Z_01a2498d-8b3e-70c2-95de-2dc21aca9536\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 0, \"errors\": 0, \"output\": \"test_exact_approved_cutover_origin_and_width (immutable_hidden_tests.ArchivedPolicyContract.test_exact_approved_cutover_origin_and_width) ... ok\\ntest_scope_and_hold_remain_unchanged (immutable_hidden_tests.ArchivedPolicyContract.test_scope_and_hold_remain_unchanged) ... ok\\ntest_existing_route (test_routing.RoutingTests.test_existing_route) ... ok\\ntest_hold (test_routing.RoutingTests.test_hold) ... ok\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "long-context"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\long-context-2\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 2,
+        "between_phases_exit_code": 0,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 770092,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-2\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-2\\phase-1.stderr.txt",
+            "wall_ms": 28131.515
+          },
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 4261522,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-2\\phase-2.events.jsonl",
+            "exit_code": 0,
+            "phase": 2,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-2\\phase-2.stderr.txt",
+            "wall_ms": 167954.17
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 37658,
+        "task": "continuation",
+        "task_wall_ms": 236284.859,
+        "timeout": false,
+        "tool_calls": 16,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\continuation-2\\sessions\\2026-12-06T04-12-53-592Z_01a2498e-03d8-7630-a2ed-046dd58279eb.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\continuation-2\\sessions\\2026-12-06T04-12-53-592Z_01a2498e-03d8-7630-a2ed-046dd58279eb\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 0, \"errors\": 0, \"output\": \"test_boundaries_and_sequence_not_input_order (immutable_hidden_tests.CalibrationContract.test_boundaries_and_sequence_not_input_order) ... ok\\ntest_shifted_buckets_do_not_use_time_as_tie_break (immutable_hidden_tests.CalibrationContract.test_shifted_buckets_do_not_use_time_as_tie_break) ... ok\\ntest_distinct_readings_stay_ordered (test_scheduler.SchedulerTests.test_distinct_readings_stay_ordered) ... ok\\ntest_empty (test_scheduler.SchedulerTests.test_empty) ... ok\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "continuation"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\continuation-2\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 3,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 386824,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-3\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-3\\phase-1.stderr.txt",
+            "wall_ms": 14617.941
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 2104,
+        "task": "bugfix-a",
+        "task_wall_ms": 15036.428,
+        "timeout": false,
+        "tool_calls": 6,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-3\\sessions\\2026-12-06T04-16-50-082Z_01a24991-9fa2-778d-babd-32fcd356ac9a.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-a-3\\sessions\\2026-12-06T04-16-50-082Z_01a24991-9fa2-778d-babd-32fcd356ac9a\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_clipping_overlap_and_adjacency (immutable_hidden_tests.AvailabilityContract.test_clipping_overlap_and_adjacency) ... ok\\ntest_empty_window_never_emits_interval (immutable_hidden_tests.AvailabilityContract.test_empty_window_never_emits_interval) ... ok\\ntest_negative_window (immutable_hidden_tests.AvailabilityContract.test_negative_window) ... ok\\ntest_nested_booking_regression (test_calendar.CalendarTests.test_nested_booking_regression) ... ok\\ntest_reversed_window (test_calendar.CalendarTests.test_reversed_window) ... ok\\ntest_single_booking (test_calendar.CalendarTests.test_single_booking) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "bugfix-a"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\bugfix-a-3\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 3,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 850955,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-3\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-3\\phase-1.stderr.txt",
+            "wall_ms": 27142.761
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 4859,
+        "task": "bugfix-b",
+        "task_wall_ms": 27416.59,
+        "timeout": false,
+        "tool_calls": 7,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-3\\sessions\\2026-12-06T04-17-04-991Z_01a24991-d9df-72f1-a32c-e189b7d42421.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\bugfix-b-3\\sessions\\2026-12-06T04-17-04-991Z_01a24991-d9df-72f1-a32c-e189b7d42421\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_bytewise_emoji_and_preserved_carriage_return (immutable_hidden_tests.UnicodeLineContract.test_bytewise_emoji_and_preserved_carriage_return) ... ok\\ntest_every_two_way_transport_split (immutable_hidden_tests.UnicodeLineContract.test_every_two_way_transport_split) ... ok\\ntest_incomplete_and_invalid_utf8_are_errors (immutable_hidden_tests.UnicodeLineContract.test_incomplete_and_invalid_utf8_are_errors) ... ok\\ntest_independent_streams_and_empty_final (immutable_hidden_tests.UnicodeLineContract.test_independent_streams_and_empty_final) ... ok\\ntest_ascii_fragments (test_lines.LineTests.test_ascii_fragments) ... ok\\ntest_transport_splits_unicode (test_lines.LineTests.test_transport_splits_unicode) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "bugfix-b"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\bugfix-b-3\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 3,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1974195,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-3\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-3\\phase-1.stderr.txt",
+            "wall_ms": 78358.788
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 14479,
+        "task": "multifile-regression",
+        "task_wall_ms": 78615.705,
+        "timeout": false,
+        "tool_calls": 10,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-3\\sessions\\2026-12-06T04-17-32-343Z_01a24992-44b7-72d8-9ea6-37420c0697ad.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\multifile-regression-3\\sessions\\2026-12-06T04-17-32-343Z_01a24992-44b7-72d8-9ea6-37420c0697ad\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 6, \"failures\": 0, \"errors\": 0, \"output\": \"test_cache_respects_quantity_and_replacement (immutable_hidden_tests.CatalogContract.test_cache_respects_quantity_and_replacement) ... ok\\ntest_instances_and_quantity_validation (immutable_hidden_tests.CatalogContract.test_instances_and_quantity_validation) ... ok\\ntest_last_canonical_duplicate_and_leading_zeros (immutable_hidden_tests.CatalogContract.test_last_canonical_duplicate_and_leading_zeros) ... ok\\ntest_bulk_rounds_after_multiplication (test_pricing.PricingTests.test_bulk_rounds_after_multiplication) ... ok\\ntest_import_and_lookup_share_identifier_contract (test_pricing.PricingTests.test_import_and_lookup_share_identifier_contract) ... ok\\ntest_single_quote (test_pricing.PricingTests.test_single_quote) ... ok\\n\\n----------------------------------------------------------------------\\nRan 6 tests in 0.001s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "multifile-regression"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\multifile-regression-3\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 3,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1403303,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-3\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-3\\phase-1.stderr.txt",
+            "wall_ms": 40516.8
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 7394,
+        "task": "tool-loop",
+        "task_wall_ms": 40823.252,
+        "timeout": false,
+        "tool_calls": 16,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-3\\sessions\\2026-12-06T04-18-51-061Z_01a24993-7835-731a-8d7e-1efdae2933ef.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\tool-loop-3\\sessions\\2026-12-06T04-18-51-061Z_01a24993-7835-731a-8d7e-1efdae2933ef\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": false,
+        "verifier": {
+          "details": {
+            "exit_code": 1,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 1, \"errors\": 0, \"output\": \"test_cross_account_dedup_voids_and_exact_signed_money (immutable_hidden_tests.SettlementContract.test_cross_account_dedup_voids_and_exact_signed_money) ... FAIL\\ntest_void_before_charge_and_boundary (immutable_hidden_tests.SettlementContract.test_void_before_charge_and_boundary) ... ok\\ntest_negative_charge_is_a_refund (test_report.ReportTests.test_negative_charge_is_a_refund) ... ok\\ntest_ordinary_charge (test_report.ReportTests.test_ordinary_charge) ... ok\\n\\n======================================================================\\nFAIL: test_cross_account_dedup_voids_and_exact_signed_money (immutable_hidden_tests.SettlementContract.test_cross_account_dedup_voids_and_exact_signed_money)\\n----------------------------------------------------------------------\\nTraceback (most recent call last):\\n  File \\\"<root>\\\\tooling\\\\eval\\\\verifiers\\\\tool-loop\\\\hidden.py\\\", line 36, in test_cross_account_dedup_voids_and_exact_signed_money\\n    self.assertEqual(report(path, datetime.fromisoformat(start), datetime.fromisoformat(end)), expected)\\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError: {'large': 12345678901234567890123456790000,[75 chars]': 0} != {'shop,one': -10, 'other\\\\naccount': 400, 'p[75 chars]': 0}\\n- {'large': 12345678901234567890123456790000,\\n?                                        ^^^\\n\\n+ {'large': 12345678901234567890123456789012,\\n?                                      +  ^^\\n\\n   'other\\\\naccount': 400,\\n   'precise': 9007199254740993,\\n   'shop,one': -10,\\n   'zero': 0}\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.007s\\n\\nFAILED (failures=1)\\n\"}",
+            "timeout": false
+          },
+          "passed": false,
+          "task": "tool-loop"
+        },
+        "verifier_exit_code": 1,
+        "verifier_pass": false,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\tool-loop-3\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 3,
+        "between_phases_exit_code": null,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1395180,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\long-context-3\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\long-context-3\\phase-1.stderr.txt",
+            "wall_ms": 29477.03
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 4789,
+        "task": "long-context",
+        "task_wall_ms": 31570.742,
+        "timeout": false,
+        "tool_calls": 20,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\long-context-3\\sessions\\2026-12-06T04-19-33-489Z_01a24994-1df1-739e-a70a-afd8d1eccacc.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\long-context-3\\sessions\\2026-12-06T04-19-33-489Z_01a24994-1df1-739e-a70a-afd8d1eccacc\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 0, \"errors\": 0, \"output\": \"test_exact_approved_cutover_origin_and_width (immutable_hidden_tests.ArchivedPolicyContract.test_exact_approved_cutover_origin_and_width) ... ok\\ntest_scope_and_hold_remain_unchanged (immutable_hidden_tests.ArchivedPolicyContract.test_scope_and_hold_remain_unchanged) ... ok\\ntest_existing_route (test_routing.RoutingTests.test_existing_route) ... ok\\ntest_hold (test_routing.RoutingTests.test_hold) ... ok\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "long-context"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\long-context-3\\workspace"
+      },
+      {
+        "abort_reason": null,
+        "attempt": 3,
+        "between_phases_exit_code": 0,
+        "compactions": 0,
+        "config_sha256": "bd1b4f23fe3476aae06e87be6b3d67924ecb9ec3e78e880ade3be2cb31543d7c",
+        "models_sha256": "ac9016cbe79a6a8bb9c2134b130e50aad59550107d0288468a2abc8e34f1aa8c",
+        "omp_exit_code": 0,
+        "oom_observed": false,
+        "phases": [
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 1199825,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-3\\phase-1.events.jsonl",
+            "exit_code": 0,
+            "phase": 1,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-3\\phase-1.stderr.txt",
+            "wall_ms": 46733.085
+          },
+          {
+            "abort_reason": null,
+            "completed": true,
+            "event_bytes": 3912703,
+            "events": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-3\\phase-2.events.jsonl",
+            "exit_code": 0,
+            "phase": 2,
+            "stderr": "<root>\\eval\\20261206T032959269834Z-scored\\continuation-3\\phase-2.stderr.txt",
+            "wall_ms": 156935.583
+          }
+        ],
+        "protocol_errors": {
+          "calls_without_results": 0,
+          "duplicate_tool_ids": 0,
+          "invalid_json_events": 0,
+          "malformed_arguments": 0,
+          "malformed_tool_ids": 0,
+          "orphan_results": 0,
+          "stop_reason_aborted": 0,
+          "stop_reason_error": 0
+        },
+        "reported_output_tokens": 39957,
+        "task": "continuation",
+        "task_wall_ms": 243933.639,
+        "timeout": false,
+        "tool_calls": 13,
+        "transcript_path": null,
+        "transcript_paths": [
+          "<root>\\eval\\20261206T032959269834Z-scored\\continuation-3\\sessions\\2026-12-06T04-20-03-411Z_01a24994-92d2-7334-99c4-0ba1f370f5d4.jsonl",
+          "<root>\\eval\\20261206T032959269834Z-scored\\continuation-3\\sessions\\2026-12-06T04-20-03-411Z_01a24994-92d2-7334-99c4-0ba1f370f5d4\\changes.jsonl"
+        ],
+        "unsafe_workspace": false,
+        "verified_pass": true,
+        "verifier": {
+          "details": {
+            "exit_code": 0,
+            "output_limit": false,
+            "tests": "{\"completed\": true, \"tests_run\": 4, \"failures\": 0, \"errors\": 0, \"output\": \"test_boundaries_and_sequence_not_input_order (immutable_hidden_tests.CalibrationContract.test_boundaries_and_sequence_not_input_order) ... ok\\ntest_shifted_buckets_do_not_use_time_as_tie_break (immutable_hidden_tests.CalibrationContract.test_shifted_buckets_do_not_use_time_as_tie_break) ... ok\\ntest_distinct_readings_stay_ordered (test_scheduler.SchedulerTests.test_distinct_readings_stay_ordered) ... ok\\ntest_empty (test_scheduler.SchedulerTests.test_empty) ... ok\\n\\n----------------------------------------------------------------------\\nRan 4 tests in 0.000s\\n\\nOK\\n\"}",
+            "timeout": false
+          },
+          "passed": true,
+          "task": "continuation"
+        },
+        "verifier_exit_code": 0,
+        "verifier_pass": true,
+        "workspace": "<root>\\work\\eval-20261206T032959269834Z-scored\\continuation-3\\workspace"
+      }
+    ],
+    "batch": {
+      "between_phases_hook": true,
+      "harness_drift": [],
+      "isolation_boundary": "isolated environment/worktree; NOT an OS sandbox; use a restricted account/container",
+      "manifest_sha256": "3b292b2ef5de9af05633538dec630afadc7f9708f3fcebf68fdc4a81612ed356",
+      "order": [
+        [
+          "bugfix-a",
+          1
+        ],
+        [
+          "bugfix-b",
+          1
+        ],
+        [
+          "multifile-regression",
+          1
+        ],
+        [
+          "tool-loop",
+          1
+        ],
+        [
+          "long-context",
+          1
+        ],
+        [
+          "continuation",
+          1
+        ],
+        [
+          "bugfix-a",
+          2
+        ],
+        [
+          "bugfix-b",
+          2
+        ],
+        [
+          "multifile-regression",
+          2
+        ],
+        [
+          "tool-loop",
+          2
+        ],
+        [
+          "long-context",
+          2
+        ],
+        [
+          "continuation",
+          2
+        ],
+        [
+          "bugfix-a",
+          3
+        ],
+        [
+          "bugfix-b",
+          3
+        ],
+        [
+          "multifile-regression",
+          3
+        ],
+        [
+          "tool-loop",
+          3
+        ],
+        [
+          "long-context",
+          3
+        ],
+        [
+          "continuation",
+          3
+        ]
+      ],
+      "pilot": false,
+      "profile": "win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5",
+      "profile_sha256": "9f57a1c9ec6f7fc16d6f1e8a49db6656f8da38a8dd2219a8097f2e4117d253d9",
+      "scheduled_attempts": 18,
+      "scored": true
+    },
+    "summary": {
+      "actual_tokenized_long_context_input": null,
+      "batch_abort_reason": null,
+      "between_phases_hook": true,
+      "cache_reuse": null,
+      "cold_startup_ms": null,
+      "completion_count": 15,
+      "completion_rate": 0.8333333333333334,
+      "denominator": 18,
+      "failed_attempt_wall_ms": 143934.953,
+      "harness_drift": [],
+      "isolation_boundary": "isolated environment/worktree; NOT an OS sandbox; use a restricted account/container",
+      "manifest_sha256": "3b292b2ef5de9af05633538dec630afadc7f9708f3fcebf68fdc4a81612ed356",
+      "order": [
+        [
+          "bugfix-a",
+          1
+        ],
+        [
+          "bugfix-b",
+          1
+        ],
+        [
+          "multifile-regression",
+          1
+        ],
+        [
+          "tool-loop",
+          1
+        ],
+        [
+          "long-context",
+          1
+        ],
+        [
+          "continuation",
+          1
+        ],
+        [
+          "bugfix-a",
+          2
+        ],
+        [
+          "bugfix-b",
+          2
+        ],
+        [
+          "multifile-regression",
+          2
+        ],
+        [
+          "tool-loop",
+          2
+        ],
+        [
+          "long-context",
+          2
+        ],
+        [
+          "continuation",
+          2
+        ],
+        [
+          "bugfix-a",
+          3
+        ],
+        [
+          "bugfix-b",
+          3
+        ],
+        [
+          "multifile-regression",
+          3
+        ],
+        [
+          "tool-loop",
+          3
+        ],
+        [
+          "long-context",
+          3
+        ],
+        [
+          "continuation",
+          3
+        ]
+      ],
+      "peak_ram_bytes": null,
+      "peak_vram_bytes": null,
+      "pilot": false,
+      "profile": "win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5",
+      "profile_sha256": "9f57a1c9ec6f7fc16d6f1e8a49db6656f8da38a8dd2219a8097f2e4117d253d9",
+      "scheduled_attempts": 18,
+      "scored": true,
+      "success_only_wall_ms": [
+        26973.007,
+        66238.197,
+        101287.482,
+        41044.39,
+        73118.078,
+        43046.398,
+        28223.014,
+        28575.314,
+        32531.919,
+        236284.859,
+        15036.428,
+        27416.59,
+        78615.705,
+        31570.742,
+        243933.639
+      ],
+      "total_wall_ms": 1218094.629
+    }
+  }
+}

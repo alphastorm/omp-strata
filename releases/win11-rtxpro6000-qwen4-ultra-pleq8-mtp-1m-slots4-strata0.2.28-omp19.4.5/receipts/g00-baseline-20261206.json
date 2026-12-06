@@ -1,0 +1,28 @@
+{
+  "evidence": [
+    {
+      "kind": "config_audit",
+      "path_or_ref": "docs/BASELINE.md",
+      "scrubbed": true,
+      "sha256": null
+    }
+  ],
+  "execution_boundary": "source",
+  "expected": "Actual branch/state/instructions and source decisions recorded; existing work preserved.",
+  "gate_id": "G00",
+  "gate_key": "baseline",
+  "gate_title": "Repository and source audit",
+  "identity_fingerprint": "f7dc9b38bfa1f477d08bc2f7ac85b81c57f064512c30bdb3c8b338d05fc40801",
+  "implementation_commit": "780dddbb9018c0dcfd97ec20f3f02438341cb7b6",
+  "limitations": [
+    "Source audit, not a claim that the stock tuple is qualified."
+  ],
+  "metrics": [],
+  "observed": "Source/configuration audit at integration commit 780dddbb9018c0dcfd97ec20f3f02438341cb7b6: stock Strata v0.2.28 annotated tag ea6895db0092dc6fbc6c08c2b8fe5e8cab3fee30 resolves to e654c31512de7dce66cd767c210ffb28d8e26fb9, published 2026-12-05T09:01:02Z; releases/campaigns/v0.2.28+omp19.4.5.json freezes its asset inventory. Windows CUDA 13 component strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz (a v0.2.28 release asset built from public commit ecd2427a19c2, newer than the tag, reviewed by its source diff) is pinned at 613451733 bytes, SHA-256 09c07620d847c1baa2b82956fbd83fad15fd3d1831e06f42c0945c7934c5ab10; engine 0.1.75.1 build ecd2427a19c2+cuda13.0 and engine-component manifest SHA-256 88c1672f600cb39c937aad4e8f1650341429a460cfb89294616ceb8b5e03a68b bind the stock runtime members. Component-signature verification is not claimed. OMP is stock 19.4.5 at 0c829830874b67f7e2a7759126e42890ca4d44c3, with pinned release binaries. Setup/server/start must bind this exact stock source; no private config overrides or inherited source admissions qualify a new engine. The Control activity lease stays inside the integration root via STRATA_RUNTIME_DIR and root-local LOCALAPPDATA, and the engine's expert usage profile via a root-local STRATA_HOME. The pinned Python 3.13 lock is locks/strata-python-cp313-win_amd64-strata0.2.27.txt (SHA-256 18d23ab8ce4cfa72e07a39227260f443ce6b1dc13ea04502d121c3853b9e10d4); inherited STRATA_* variables are scrubbed. Stock Qwen4-35B-A3B uses the exact pinned weights, PLE-Q8, MTP and tokenizer inputs in the committed profile at a 1048576-token context with 4 stock batch slot(s) written to the stock config; supported start must prove the requested context, slot count and drafter. Model pins, setup/engine flags and floors are those of the exact committed profile profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json. First qualification: no predecessor profile, rollback, or paired speed bars. A lead decision and complete first-start measurement admit the main; the measurement and the paired comparison with the host's 131K profile are not qualification receipts. Host-free dev-env evidence at 780dddbb9018c0dcfd97ec20f3f02438341cb7b6 passes 1594 tests, 8 skips, no failures/errors in 511.386 s, using the pinned stock frontend and OMP binary. This configuration audit and its suite do not qualify GPU behavior, authorize current/promotion, or inherit hardware receipts. Every lane needs its own real-host gates and restored-state evidence; reviewed source dispositions belong in docs/UPSTREAM.md and the pinned profiles.",
+  "profile_id": "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5",
+  "retry_history": [],
+  "run_id": "g00-baseline-20261206",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-06T05:17:52Z"
+}

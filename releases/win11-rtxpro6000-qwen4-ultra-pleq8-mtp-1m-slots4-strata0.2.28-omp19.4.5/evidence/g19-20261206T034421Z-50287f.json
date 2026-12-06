@@ -1,0 +1,53 @@
+{
+  "error": "PermissionError: [WinError 5] Access is denied: '<root>\\\\omp\\\\home\\\\.omp\\\\profiles\\\\omp-strata\\\\agent\\\\.config.yml.rf2az995.tmp' -> '<root>\\\\omp\\\\home\\\\.omp\\\\profiles\\\\omp-strata\\\\agent\\\\config.yml'",
+  "gate": "G19",
+  "pass_observed": false,
+  "profile_fingerprint": "f7dc9b38bfa1f477d08bc2f7ac85b81c57f064512c30bdb3c8b338d05fc40801",
+  "resource_samples": 2,
+  "resources": {
+    "gpu_used_mib": 41052,
+    "min_available_ram_bytes": 143194824704
+  },
+  "run_id": "g19-20261206T034421Z-50287f",
+  "runtime_identity_sha256": "6a00c1bfa2ea482a1bbb284d97250d654e50a4a92001b792078a1068aad1bb3d",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 864256,
+      "peak_working_set": 4366336,
+      "private": 794624,
+      "process": "python.exe",
+      "working_set": 4333568
+    },
+    {
+      "peak_private": 1458176,
+      "peak_working_set": 6885376,
+      "private": 1105920,
+      "process": "conhost.exe",
+      "working_set": 6840320
+    },
+    {
+      "peak_private": 75356786688,
+      "peak_working_set": 45197053952,
+      "private": 67110289408,
+      "process": "strata-q4-lite.exe",
+      "working_set": 44634238976
+    },
+    {
+      "peak_private": 304037888,
+      "peak_working_set": 312995840,
+      "private": 229986304,
+      "process": "python.exe",
+      "working_set": 240877568
+    },
+    {
+      "peak_private": 1191936,
+      "peak_working_set": 7032832,
+      "private": 1110016,
+      "process": "conhost.exe",
+      "working_set": 6987776
+    }
+  ],
+  "traceback_tail": "s\\Python\\Python313\\Lib\\concurrent\\futures\\_base.py\", line 453, in result\n    return self.__get_result()\n           ~~~~~~~~~~~~~~~~~^^\n  File \"<redacted>\\Python313\\Lib\\concurrent\\futures\\_base.py\", line 402, in __get_result\n    raise self._exception\n  File \"<redacted>\\Python313\\Lib\\concurrent\\futures\\thread.py\", line 59, in run\n    result = self.fn(*self.args, **self.kwargs)\n  File \"<root>\\tooling\\omp_strata\\hostrun.py\", line 300, in run_omp\n    ompcfg.install_profile_config(layout, base_url=base_url, overrides=overrides)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<root>\\tooling\\omp_strata\\ompcfg.py\", line 159, in install_profile_config\n    atomic_write_bytes(paths[\"config\"], config)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<root>\\tooling\\omp_strata\\common.py\", line 84, in atomic_write_bytes\n    os.replace(tmp, path)\n    ~~~~~~~~~~^^^^^^^^^^^\nPermissionError: [WinError 5] Access is denied: '<root>\\\\omp\\\\home\\\\.omp\\\\profiles\\\\omp-strata\\\\agent\\\\.config.yml.rf2az995.tmp' -> '<root>\\\\omp\\\\home\\\\.omp\\\\profiles\\\\omp-strata\\\\agent\\\\config.yml'\n",
+  "utc": "2026-12-06T03:44:24Z",
+  "wall_s": 3.0
+}

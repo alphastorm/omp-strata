@@ -1,0 +1,58 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g16-20261206T033455Z-c3e6d7.json",
+      "scrubbed": true,
+      "sha256": "159c7b043ff9fb9fb0997bc59e31ae3d6e4b7b97cda11e03fb792a39682a8e45"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Actual intended transcript resumes without re-executing completed tools to reconstruct history.",
+  "gate_id": "G16",
+  "gate_key": "client_resume",
+  "gate_title": "Client and combined restart",
+  "identity_fingerprint": "9f57a1c9ec6f7fc16d6f1e8a49db6656f8da38a8dd2219a8097f2e4117d253d9",
+  "implementation_commit": "10f556e2c1ad0f1c97775798228b7baa2773d32f",
+  "limitations": [
+    "Strata v0.2.12+ server prompt_ms sums yielded prefill legs; decode_ms includes slot-admission DONE time. Unknown or draining admission legs are unavailable, not zero.",
+    "Restart readiness and transcript replay are distinct timing boundaries."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "server_restart_ready",
+      "unit": "s",
+      "value": 31.6
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "client_restart_recall",
+      "unit": "ms",
+      "value": 1234.5
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "combined_restart_recall",
+      "unit": "ms",
+      "value": 3524.7
+    },
+    {
+      "boundary": "real_host rtx5090-win-a",
+      "method": "server_reported",
+      "name": "combined_restart_prefill",
+      "unit": "ms",
+      "value": 1780.5
+    }
+  ],
+  "observed": "Session resume: client-only: {\"exit\": 0, \"has_nonce\": true, \"wall_ms\": 1234.5}; combined restart: {\"engine_records\": [{\"decode_ms\": 715.6, \"decode_tok_s\": 190.1, \"duration_s\": 2.5, \"finish\": \"stop\", \"output_tokens\": 136, \"prompt_ms\": 1780.5, \"prompt_tokens\": 9338, \"reused\": 0}], \"exit\": 0, \"has_nonce\": true, \"wall_ms\": 3524.7}; server ready seconds: 31.6; append runs: 1; remaining log lines: 1. Runner: g16 rc=0, pass_observed=True.",
+  "profile_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5",
+  "retry_history": [],
+  "run_id": "g16-20261206T033455Z-c3e6d7",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-06T03:35:46Z"
+}

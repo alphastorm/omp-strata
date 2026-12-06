@@ -1,0 +1,38 @@
+{
+  "after": {
+    "container_running": true,
+    "docker_desktop_and_wsl": "running; the host supervisor reported WSL integration for the lane distro provisioned at 04:31:01Z (after restore-a began at 04:25:34Z) and the Docker Desktop Linux engine healthy",
+    "fleet_generation": 29,
+    "fleet_state": "Fleet, unreserved, admission open, not paused, no blockers or owned markers",
+    "gpu_used_mib": 30436,
+    "health_http": 200,
+    "host_tasks": "container-host supervisor, encoder and lane-container supervisor tasks Ready; both pause markers removed"
+  },
+  "before": {
+    "fleet_generation": 27,
+    "fleet_state": "Fleet, unreserved, admission open (checked immediately before use)",
+    "health_http": 200
+  },
+  "covers": [
+    "win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5 (first qualification: measurement with the capacity ladder to 1,048,056 tokens 03:00-03:22Z; paired comparison with the 131K Qwen4 profile 03:22-03:28Z, report only; requalify chain 03:29-04:24Z, every gate passed)"
+  ],
+  "date": "2026-12-06",
+  "host": "rtx5090-win-a",
+  "method": "fleet custody (use, then return after restoration) around the window; lead census over SSH before and after WSL shutdown, between chains and before restoration; the README restoration procedure after the window (restore-a, a newly provisioned WSL integration, fleet return, restore-b, production health)",
+  "notes": [
+    "Owner direction 2026-12-05: a new Qwen4 tuple on Strata v0.2.28 with engine 0.1.75.1 and OMP 19.4.5, 1M context where it fits and parallel request slots, measured at 1, 2 and 4 concurrent requests on the RTX PRO 6000; owner window decision 2026-12-06: all three hosts at once.",
+    "The 1M start with the MTP drafter succeeded on the 32 GB card, so the 512K fallback profile was not needed. Against the 131K profile, prompt reading is 2.1-2.3x faster and decoding 16-39% slower at every shared depth (a 1M window moves experts to RAM).",
+    "No session existed before or after the window.",
+    "Production NInfer was down 02:59:28Z-04:46:25Z."
+  ],
+  "schema_version": 1,
+  "strata_runtime_after": "the v0.2.28 Qwen4 root and the 131K comparison root stopped; production NInfer serving",
+  "tenant": "production NInfer through the fleet controller; no session before or after the window",
+  "windows": [
+    {
+      "after_utc": "2026-12-06T04:48:40Z",
+      "before_utc": "2026-12-06T02:58:50Z",
+      "work": "custody and WSL shutdown, Qwen4 1M install, measurement, paired comparison with the 131K profile, requalify chain (every gate passed; scored eval 15 of 18), restoration to production health 200"
+    }
+  ]
+}

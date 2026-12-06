@@ -1,0 +1,44 @@
+{
+  "after": {
+    "available_ram_gib": 179.6,
+    "console_session": "the owner's console session, signed in and active, kept as found",
+    "gpu_used_mib": 1924,
+    "serving": "nothing from any omp-strata root"
+  },
+  "before": {
+    "available_ram_gib": 178.7,
+    "console_session": "the owner's console session, signed in and active (02:58:35Z)",
+    "gpu_used_mib": 2025,
+    "ocr_tenant_state": "both containers already exited",
+    "serving": "nothing from any omp-strata root; the voice tenant's containers already exited"
+  },
+  "covers": [
+    "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5 (first qualification: measurement with the capacity ladder to 1,048,056 tokens, 1/2/4 concurrent requests and the slot probe 02:58-03:18Z; paired comparison with the 131K Qwen4 profile 03:18-03:23Z, report only; requalify chain 03:25-04:01Z, every gate passed except G19; G19 complete-gate rerun with the fixed tooling passed 04:43:49-04:44:55Z)",
+    "client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5 (first qualification: G23 and launch-omp smoke passed 04:02:43-04:04:16Z)"
+  ],
+  "date": "2026-12-06",
+  "host": "rtxpro6000-win-a",
+  "method": "lead census over SSH at the start and end of each host-lock window: processes from any omp-strata root or other engine, GPU memory and process types, user sessions, available RAM, Docker engine and the voice tenant's container state; no window stopped or started the voice tenant",
+  "notes": [
+    "Owner direction 2026-12-05: a new Qwen4 tuple on Strata v0.2.28 with engine 0.1.75.1 and OMP 19.4.5, 1M context where it fits and parallel request slots, measured at 1, 2 and 4 concurrent requests on the RTX PRO 6000; owner window decision 2026-12-06: all three hosts at once.",
+    "G19 failed in the requalify chain on a harness race: its two concurrent first turns (four batch slots) both rewrote the client's shared isolated configuration and Windows refused the second replace (WinError 5). The tooling now writes that configuration one writer at a time and only when it changes; the complete-gate rerun passed.",
+    "Measured on the four-slot profile: one request decodes 300-322 tokens/s at short depths and 181 at 1,048,056 tokens; two and four overlapping requests decode 71-86 and 46-70 tokens/s each at 8K with no aggregate gain (speculation runs in slot 0 only, upstream #8220). The one-slot comparison profile was not run: four slots did not slow single requests.",
+    "Another tenant's host-lock hold ran between the two windows (04:04:35-04:42:11Z).",
+    "The owner's console session stayed signed in throughout; no logoff."
+  ],
+  "schema_version": 1,
+  "strata_runtime_after": "the v0.2.28 Qwen4 root stopped; nothing serving",
+  "tenant": "the voice tenant's containers already exited and left as found (no window stopped or started them), two OCR tenant containers already exited and left as found, and the owner's console session kept as found",
+  "windows": [
+    {
+      "after_utc": "2026-12-06T04:04:33Z",
+      "before_utc": "2026-12-06T02:58:34Z",
+      "work": "Qwen4 1M four-slot install, measurement, paired comparison with the 131K profile, requalify chain (every gate passed except G19; scored eval 15 of 18), Studio route G23 and launch-omp smoke (passed)"
+    },
+    {
+      "after_utc": "2026-12-06T04:45:57Z",
+      "before_utc": "2026-12-06T04:42:11Z",
+      "work": "G19 complete-gate rerun with the fixed tooling (passed)"
+    }
+  ]
+}

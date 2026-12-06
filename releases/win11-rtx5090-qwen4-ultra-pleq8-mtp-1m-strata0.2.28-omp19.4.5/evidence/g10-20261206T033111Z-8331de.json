@@ -1,0 +1,105 @@
+{
+  "build_info": "Strata strata-q4-lite-serve-0",
+  "commit_available_bytes": 6193975296,
+  "commit_limit_bytes": 82844291072,
+  "deep_artifact_verification": {
+    "messages": [],
+    "ok": true,
+    "problems": 0,
+    "seconds": 29
+  },
+  "disk_free_bytes": 459862999040,
+  "display_attached": false,
+  "doctor_failed": [
+    "ram_available",
+    "gpu_idle"
+  ],
+  "doctor_ok": true,
+  "gate": "G10",
+  "gpu": {
+    "driver": "621.47",
+    "memory_total_mib": 32607,
+    "memory_used_mib": 30900,
+    "name": "NVIDIA GeForce RTX 5090"
+  },
+  "gpu_display_clients": 2,
+  "gpu_exclusive": true,
+  "gpu_foreign_compute_processes": 0,
+  "gpu_logon_screen_clients": 2,
+  "gpu_owned_process_types": [
+    "C"
+  ],
+  "listener_loopback_only": true,
+  "listener_owned": true,
+  "listeners": [
+    {
+      "local": "127.0.0.1:18090",
+      "owned": true
+    }
+  ],
+  "modalities": {
+    "vision": false
+  },
+  "n_ctx": 1048576,
+  "pass_observed": true,
+  "pip_freeze_sha256": null,
+  "profile_fingerprint": "9f57a1c9ec6f7fc16d6f1e8a49db6656f8da38a8dd2219a8097f2e4117d253d9",
+  "ram_available_bytes": 7828807680,
+  "ram_total_bytes": 50632036352,
+  "resource_samples": 15,
+  "resources": {
+    "gpu_used_mib": 30900,
+    "min_available_ram_bytes": 7832064000
+  },
+  "run_id": "g10-20261206T033111Z-8331de",
+  "runtime_identity_sha256": "f78bd03b2dd01eb74533d94420f00aa6eeb7163a2330c4288484a1a66be37dc5",
+  "runtime_problems": [],
+  "runtime_ready": true,
+  "server_tree": [
+    "python.exe",
+    "conhost.exe",
+    "strata-q4-lite.exe",
+    "python.exe",
+    "conhost.exe"
+  ],
+  "server_tree_memory_end": [
+    {
+      "peak_private": 819200,
+      "peak_working_set": 4272128,
+      "private": 790528,
+      "process": "python.exe",
+      "working_set": 4259840
+    },
+    {
+      "peak_private": 1462272,
+      "peak_working_set": 7299072,
+      "private": 1114112,
+      "process": "conhost.exe",
+      "working_set": 7282688
+    },
+    {
+      "peak_private": 46423781376,
+      "peak_working_set": 35467501568,
+      "private": 46422646784,
+      "process": "strata-q4-lite.exe",
+      "working_set": 34865356800
+    },
+    {
+      "peak_private": 202215424,
+      "peak_working_set": 213516288,
+      "private": 202153984,
+      "process": "python.exe",
+      "working_set": 213495808
+    },
+    {
+      "peak_private": 1142784,
+      "peak_working_set": 7454720,
+      "private": 1105920,
+      "process": "conhost.exe",
+      "working_set": 7438336
+    }
+  ],
+  "status": "healthy",
+  "utc": "2026-12-06T03:31:40Z",
+  "wall_s": 29.6
+}
