@@ -82,10 +82,6 @@ class SlotLimitError(ValueError):
         super().__init__(f"{mode} needs {requested} simultaneous requests; /props total_slots is {slots}")
 
 
-class OverlapError(ProtocolError):
-    pass
-
-
 @dataclass
 class StreamObservation:
     sent_at: float = 0
@@ -432,8 +428,9 @@ def measure_batch(client, jobs, total_slots, *, first_observation=None):
         rows = [f.result() for f in futures]
 
     requests_delta = request_total_delta(before, client.request("/metrics"), level)
-    if overlap_samples == 0:
-        raise OverlapError(f"did not observe {level} simultaneous requests in /metrics; increase output allowance")
+    # Recorded, not required: q4-lite admits a request only after the previous prompt read ends, so N long reads
+    # may never run together (Q4Serve0228). The aggregate rate stands either way; the samples say what happened.
+    overlap_observed = overlap_samples > 0
     earliest = min(obs.sent_at for obs in observations)
     wall_ms = (max(obs.ended_at for obs in observations) - earliest) * 1000
     output_tokens = sum(value(row, "completion_tokens") for row in rows)
@@ -442,7 +439,8 @@ def measure_batch(client, jobs, total_slots, *, first_observation=None):
     return {"level": level, "requests": rows, "aggregate_wall_ms": wall_ms,
             "aggregate_output_tokens": output_tokens, "aggregate_output_tokens_s": output_tokens * 1000 / wall_ms,
             "request_total_delta": requests_delta, "running_source": source, "running_samples": running_samples,
-            "peak_active_slots": peak_active_slots, "overlap_samples": overlap_samples}
+            "max_running": max(map(int, running_samples), default=0), "peak_active_slots": peak_active_slots,
+            "overlap_samples": overlap_samples, "overlap_observed": overlap_observed}
 
 
 def concurrency_probe(client, levels, depths, budget, max_tokens, total_slots):
@@ -566,11 +564,24 @@ def run(layout, depths, warm_depth, max_tokens, timeout, *, capacity_ladder=Fals
                  else queue_pair(client, first, second, max_tokens))
     result = {"samples": rows, "queue": queue, "context_window": window, "max_tokens": max_tokens,
               **family_evidence}
+    partial = []
+
+    def extra(name, probe):
+        # A failed extra probe must not discard the ladder above (a 1M ladder costs most of an hour). Keep only the
+        # error class: endpoint texts and paths may be private.
+        try:
+            result[name] = probe()
+        except (ProtocolError, TimeoutError, OSError) as exc:
+            result[name] = {"error": type(exc).__name__}
+            partial.append(name)
+
     if concurrency:
-        result["concurrency"] = concurrency_probe(client, concurrency, concurrency_depths, budget, max_tokens,
-                                                  total_slots)
+        extra("concurrency", lambda: concurrency_probe(client, concurrency, concurrency_depths, budget, max_tokens,
+                                                       total_slots))
     if slot_probe:
-        result["slot_probe"] = slot_cache_probe(client, total_slots, budget, max_tokens)
+        extra("slot_probe", lambda: slot_cache_probe(client, total_slots, budget, max_tokens))
+    if partial:
+        result["partial"] = partial
     return result
 
 
@@ -647,12 +658,12 @@ def main(argv=None):
         result = run(layout, depths, args.warm_depth, args.max_tokens, args.timeout,
                      capacity_ladder=args.capacity_ladder, concurrency=args.concurrency,
                      concurrency_depths=parallel_depths, slot_probe=args.slot_probe)
-        record.update(result, status="complete")
-        rc = 0
-    except (SlotLimitError, OverlapError) as exc:
+        record.update(result, status="partial" if result.get("partial") else "complete")
+        rc = 1 if result.get("partial") else 0
+    except SlotLimitError as exc:
         record["error"] = str(exc)
         print(record["error"], file=sys.stderr)
-        rc = 2 if isinstance(exc, SlotLimitError) else 1
+        rc = 2
     except TimeoutError:
         record["error"] = "request deadline exceeded"
         rc = 124

@@ -293,12 +293,28 @@ class PerfProbeTests(unittest.TestCase):
                 self.assertIn(f"/props total_slots is {slots}", record["error"])
                 self.assertEqual(server.chats, [])
 
-    def test_a_request_waiting_outside_the_slots_is_not_simultaneous_work(self):
+    def test_a_request_waiting_outside_the_slots_is_recorded_not_counted_as_simultaneous_work(self):
         server = SlottedServer(4, (0, 0, 2), active_limit=1)
-        rc, record, _ = self.slotted_run(server, "--concurrency", "2", "--concurrency-depths", "4K")
-        self.assertEqual(rc, 1)
-        self.assertIn("did not observe 2 simultaneous requests", record["error"])
+        rc, record, diagnostic = self.slotted_run(server, "--concurrency", "2", "--concurrency-depths", "4K")
+        self.assertEqual(rc, 0, diagnostic + str(record.get("error")))
+        batch, = record["concurrency"]["samples"]
+        self.assertEqual((batch["overlap_observed"], batch["overlap_samples"]), (False, 0))
+        self.assertEqual((batch["max_running"], batch["peak_active_slots"]), (2, 1))
+        self.assertEqual(batch["aggregate_output_tokens"],
+                         sum(probe.value(row, "completion_tokens") for row in batch["requests"]))
         self.assertEqual([16 + len(r["messages"][0]["content"].split()) for r in server.chats[2:]], [4096, 4096])
+
+    def test_a_failed_extra_probe_keeps_the_depth_samples_and_marks_the_record_partial(self):
+        server = SlottedServer(4, (0, 0, 1))
+        with patch.object(probe, "slot_cache_probe", side_effect=probe.ProtocolError("private endpoint text")):
+            rc, record, _ = self.slotted_run(server, "--concurrency", "1", "--concurrency-depths", "4K",
+                                             "--slot-probe")
+        self.assertEqual(rc, 1)
+        self.assertEqual((record["status"], record["partial"]), ("partial", ["slot_probe"]))
+        self.assertEqual(record["slot_probe"], {"error": "ProtocolError"})
+        self.assertEqual(len(record["samples"]), 2)
+        self.assertEqual(record["concurrency"]["samples"][0]["level"], 1)
+        self.assertNotIn("private endpoint text", json.dumps(record))
 
     def test_slot_probe_keeps_a_history_and_records_the_actual_cached_tokens(self):
         server = SlottedServer(4, (0, 0, 0, 3, 0, 2, 0))
