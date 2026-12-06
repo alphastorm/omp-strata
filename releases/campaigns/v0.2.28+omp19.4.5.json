@@ -1,0 +1,555 @@
+{
+  "assets": [
+    {
+      "bytes": 4383,
+      "id": 838269793,
+      "name": "SHA256SUMS.txt",
+      "sha256": "d35b57ba1ed319d043a2bf160a922fd580343f09c241682e7b2f2877f46ce457",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/SHA256SUMS.txt"
+    },
+    {
+      "bytes": 295553528,
+      "id": 835977484,
+      "name": "Strata-0.2.28-linux-x86_64.AppImage",
+      "sha256": "b8146e9d3360b0e9776709d7649f4294efa2d55fd313eddf2ccfd5b5cd09e8b7",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/Strata-0.2.28-linux-x86_64.AppImage"
+    },
+    {
+      "bytes": 428,
+      "id": 835984383,
+      "name": "Strata-0.2.28-linux-x86_64.AppImage.sig",
+      "sha256": "d63de41304b5ba9fe16f5ac3df100901a97610dd78c326880ee249f881c0c37c",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/Strata-0.2.28-linux-x86_64.AppImage.sig"
+    },
+    {
+      "bytes": 153795249,
+      "id": 835977486,
+      "name": "Strata-0.2.28-macos-arm64.dmg",
+      "sha256": "a784fc7a2e9233c951d279f0e80669046e268ee072d88a85dec246814da9548b",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/Strata-0.2.28-macos-arm64.dmg"
+    },
+    {
+      "bytes": 104259262,
+      "id": 835977485,
+      "name": "Strata-0.2.28-windows-x64-setup.exe",
+      "sha256": "826fa7ee7ecf63f3fcde7a8555f033670ab85bc429a9f28d20b2f3e6e6ccf4b1",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/Strata-0.2.28-windows-x64-setup.exe"
+    },
+    {
+      "bytes": 428,
+      "id": 835984493,
+      "name": "Strata-0.2.28-windows-x64-setup.exe.sig",
+      "sha256": "c93f8be74f4e1c923ebb309dabf9d67bd5e69f3114a94e85d68c4574190c27e2",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/Strata-0.2.28-windows-x64-setup.exe.sig"
+    },
+    {
+      "bytes": 153632470,
+      "id": 835977487,
+      "name": "Strata.app.tar.gz",
+      "sha256": "d586b5fdb621c69ca5dd828bb899c4b1f77fc427e0274d8a345478e67cb6044b",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/Strata.app.tar.gz"
+    },
+    {
+      "bytes": 404,
+      "id": 835984495,
+      "name": "Strata.app.tar.gz.sig",
+      "sha256": "c7e39dcc793186632d77e3690da188fcabff3d1ed6a67041a15fcf95512b7716",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/Strata.app.tar.gz.sig"
+    },
+    {
+      "bytes": 561,
+      "id": 838269692,
+      "name": "install-manifest.txt",
+      "sha256": "05c884d72d66b4fd2674e932c158a927249f98ad96fa43fb50cb4d013d1db868",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/install-manifest.txt"
+    },
+    {
+      "bytes": 16236,
+      "id": 835984719,
+      "name": "install.ps1",
+      "sha256": "231b6323ecd99b42ac645056a9c5d162b2e1610ad6d4a8956b24de996c86dde9",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/install.ps1"
+    },
+    {
+      "bytes": 12331,
+      "id": 835984653,
+      "name": "install.sh",
+      "sha256": "d67f9fb21904dad2f19909452e67b79ba7f0fc93454b9447c3a02b91fc0002e4",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/install.sh"
+    },
+    {
+      "bytes": 2134,
+      "id": 835984944,
+      "name": "latest.json",
+      "sha256": "5f828da565ddf7f42728a448b7b70da67e4d56be8eeb7111c80126c45dd89818",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/latest.json"
+    },
+    {
+      "bytes": 80091813,
+      "id": 835980859,
+      "name": "strata-control-0.1.75.0-linux-aarch64.tar.gz",
+      "sha256": "fb74dbde8620f0bbaa4ae08f478a4a248847a625df6fc0fbe9dbbf92b345d1c6",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.0-linux-aarch64.tar.gz"
+    },
+    {
+      "bytes": 96526237,
+      "id": 835980811,
+      "name": "strata-control-0.1.75.0-linux-x86_64.tar.gz",
+      "sha256": "8be92728bffae583e0be9fe3ca597b5d586477bbec80005b845c8b6b204bd9cc",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.0-linux-x86_64.tar.gz"
+    },
+    {
+      "bytes": 43699899,
+      "id": 835983983,
+      "name": "strata-control-0.1.75.0-macos-arm64.tar.gz",
+      "sha256": "b3039c72dccbe33ffd55faef674edb9aa5c9e48c43bd7fb77e91da3331e3f548",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.0-macos-arm64.tar.gz"
+    },
+    {
+      "bytes": 63507393,
+      "id": 835983381,
+      "name": "strata-control-0.1.75.0-windows-x86_64.zip",
+      "sha256": "5cb7fcb867f56db78270b020a4fb3d8930136a409e28a42063ba752b0f38fa52",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.0-windows-x86_64.zip"
+    },
+    {
+      "bytes": 80099024,
+      "id": 837897796,
+      "name": "strata-control-0.1.75.1-linux-aarch64.tar.gz",
+      "sha256": "ac9152e6531b9b30cf2bb379c4806e77dc75625dc180774228ca3a1ca8e2c182",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.1-linux-aarch64.tar.gz"
+    },
+    {
+      "bytes": 96533076,
+      "id": 837895739,
+      "name": "strata-control-0.1.75.1-linux-x86_64.tar.gz",
+      "sha256": "9ca0214ba8cceaee94bdd5377e2b718e8993cbcb34ee16a6867c6a8e03a83f7a",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.1-linux-x86_64.tar.gz"
+    },
+    {
+      "bytes": 43708531,
+      "id": 837898477,
+      "name": "strata-control-0.1.75.1-macos-arm64.tar.gz",
+      "sha256": "d7639f3b02c6c22749f87f79409bffb0dc1151fc7595f7b2bc09562483262ada",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.1-macos-arm64.tar.gz"
+    },
+    {
+      "bytes": 63516272,
+      "id": 837898308,
+      "name": "strata-control-0.1.75.1-windows-x86_64.zip",
+      "sha256": "16ffcd8b9388c99cb4b1cd34ac424278001d5ae9b991131694838e1756ae612e",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.1-windows-x86_64.zip"
+    },
+    {
+      "bytes": 80099375,
+      "id": 838267799,
+      "name": "strata-control-0.1.75.2-linux-aarch64.tar.gz",
+      "sha256": "0b733ce13938bbbfdda06b81408337028f393f79b504c1ae851f1a62d228e5f7",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.2-linux-aarch64.tar.gz"
+    },
+    {
+      "bytes": 96533474,
+      "id": 838267802,
+      "name": "strata-control-0.1.75.2-linux-x86_64.tar.gz",
+      "sha256": "f642c09664d6fc4fb8cfea597d933537c5cfc0626ac410881b36f1399ae4998b",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.2-linux-x86_64.tar.gz"
+    },
+    {
+      "bytes": 43710616,
+      "id": 838267845,
+      "name": "strata-control-0.1.75.2-macos-arm64.tar.gz",
+      "sha256": "a324198c05f061f955b3f62283e97d9f6104f45b159064bf8d90e4f53d4488bb",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.2-macos-arm64.tar.gz"
+    },
+    {
+      "bytes": 63516583,
+      "id": 838267793,
+      "name": "strata-control-0.1.75.2-windows-x86_64.zip",
+      "sha256": "dbdf09a219a4bd9268a260120a38e49bd502fc1d3633a83bb60361e9c67c46f1",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-control-0.1.75.2-windows-x86_64.zip"
+    },
+    {
+      "bytes": 6038,
+      "id": 838269973,
+      "name": "strata-feed-linux-aarch64.json",
+      "sha256": "bfc401256b84d68729ef9546f726ca8caf143cebc40f8a9d8499e74feaf0dca2",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-feed-linux-aarch64.json"
+    },
+    {
+      "bytes": 151,
+      "id": 838269880,
+      "name": "strata-feed-linux-aarch64.json.sig",
+      "sha256": "52630f2ec2542d3e788de5fe60ac3ff30ec37344c7fab0026263f0b5fe88532c",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-feed-linux-aarch64.json.sig"
+    },
+    {
+      "bytes": 57920,
+      "id": 838270149,
+      "name": "strata-feed.json",
+      "sha256": "faf45cef2e30c58305066096976109a3376e6dc5317f13f417eaabfce4ccdae6",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-feed.json"
+    },
+    {
+      "bytes": 151,
+      "id": 838270058,
+      "name": "strata-feed.json.sig",
+      "sha256": "154131f3bfc6dca69b423c027931f8a5a74d237ad859731834386c740c53ac50",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-feed.json.sig"
+    },
+    {
+      "bytes": 2878019,
+      "id": 835984064,
+      "name": "strata-q4-lite-0.1.74.1-macos-arm64-metal.tar.gz",
+      "sha256": "36fcb8e1f077addd51b972bd8e198ccd5a5e16b8882e388d9ae8e7b75376a987",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.74.1-macos-arm64-metal.tar.gz"
+    },
+    {
+      "bytes": 612015755,
+      "id": 837874316,
+      "name": "strata-q4-lite-0.1.75.1-linux-aarch64-cuda-cuda13.tar.gz",
+      "sha256": "57c1c7feefaa930e06b3bfd9e9aab5d4b88514db6fc7cf529835d6b17e7b528a",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-linux-aarch64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 1056982580,
+      "id": 837859285,
+      "name": "strata-q4-lite-0.1.75.1-linux-x86_64-cuda-cuda12.tar.gz",
+      "sha256": "402da75673739fbf15d729e980916a20f42b21fada091a20e0eca1ac2b1aeaae",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-linux-x86_64-cuda-cuda12.tar.gz"
+    },
+    {
+      "bytes": 636434911,
+      "id": 837859268,
+      "name": "strata-q4-lite-0.1.75.1-linux-x86_64-cuda-cuda13.tar.gz",
+      "sha256": "61fd7f1596f36665f614ce73c51a9f1321acf59e2cd968e5e1ec03e9c23a7719",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-linux-x86_64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 199936670,
+      "id": 837893394,
+      "name": "strata-q4-lite-0.1.75.1-linux-x86_64-hip-halo.tar.gz",
+      "sha256": "e838c9e44f7c6cbb52435dddc7bffaa5bccd57df202ab85239f5fb017bdf8759",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-linux-x86_64-hip-halo.tar.gz"
+    },
+    {
+      "bytes": 201286774,
+      "id": 837893390,
+      "name": "strata-q4-lite-0.1.75.1-linux-x86_64-hip-rx6000.tar.gz",
+      "sha256": "094a8d6f31d6a9cde42f9da0ba68564f555064d73d622e999c860502511b6e29",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-linux-x86_64-hip-rx6000.tar.gz"
+    },
+    {
+      "bytes": 214382454,
+      "id": 837890693,
+      "name": "strata-q4-lite-0.1.75.1-linux-x86_64-hip-rx7900.tar.gz",
+      "sha256": "2e592fd534ccb19210fc41e7b5be964de907ceef26fad7308448347947edb807",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-linux-x86_64-hip-rx7900.tar.gz"
+    },
+    {
+      "bytes": 383831607,
+      "id": 837884858,
+      "name": "strata-q4-lite-0.1.75.1-linux-x86_64-hip-rx9070.tar.gz",
+      "sha256": "b4a8e5a46c59fc2a0e71105e67ce82e49c1e18ce75e02095795f1f0e3ce8b214",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-linux-x86_64-hip-rx9070.tar.gz"
+    },
+    {
+      "bytes": 2891320,
+      "id": 837898894,
+      "name": "strata-q4-lite-0.1.75.1-macos-arm64-metal.tar.gz",
+      "sha256": "0a77ed0f35b95f894ae6e4d8a1249e34735eed6c156f7875ed823fb60764696f",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-macos-arm64-metal.tar.gz"
+    },
+    {
+      "bytes": 1029183555,
+      "id": 837859277,
+      "name": "strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda12.tar.gz",
+      "sha256": "59d8fa87abcdbda4cdd0793e05d4606ef7c95460de31346fe251672d38e7ed32",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda12.tar.gz"
+    },
+    {
+      "bytes": 613451733,
+      "id": 837859262,
+      "name": "strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz",
+      "sha256": "09c07620d847c1baa2b82956fbd83fad15fd3d1831e06f42c0945c7934c5ab10",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz"
+    },
+    {
+      "bytes": 176304307,
+      "id": 837893726,
+      "name": "strata-q4-lite-0.1.75.1-windows-x86_64-hip-rdna2.tar.gz",
+      "sha256": "6cf2b347ef38aa8618311d71045611d9464347a02d98ab19ee6633ce80f4511a",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-windows-x86_64-hip-rdna2.tar.gz"
+    },
+    {
+      "bytes": 236443677,
+      "id": 837889956,
+      "name": "strata-q4-lite-0.1.75.1-windows-x86_64-hip-rdna3.tar.gz",
+      "sha256": "3be8beba02ca523f817de81324531a0455dceea4c2b7e07280332379507e0ff1",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-windows-x86_64-hip-rdna3.tar.gz"
+    },
+    {
+      "bytes": 545321130,
+      "id": 837877449,
+      "name": "strata-q4-lite-0.1.75.1-windows-x86_64-hip-rx9070.tar.gz",
+      "sha256": "98750732083675ced7a7f6236b22f9f72a7ddb08516a3b6e1831fb06b01d455c",
+      "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-windows-x86_64-hip-rx9070.tar.gz"
+    }
+  ],
+  "discovered_at": "2026-12-06T04:56:55Z",
+  "disposition_notes": [
+    "Discovery is not qualification, host admission, promotion or a default-runtime switch."
+  ],
+  "github_immutable": false,
+  "github_prerelease": false,
+  "hosts": [
+    {
+      "disposition_notes": [
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+      ],
+      "host": "rtxpro6000-win-a",
+      "kind": "server",
+      "predecessor": {
+        "manifest": "releases/win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4/manifest.json",
+        "omp_tag": "v19.4.4",
+        "profile_id": "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4",
+        "strata_tag": "v0.2.27"
+      },
+      "profile_id": "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.28-omp19.4.5",
+      "restored_state_ref": null,
+      "result_refs": [],
+      "status": "pending"
+    },
+    {
+      "disposition_notes": [
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+      ],
+      "host": "rtx5090-win-a",
+      "kind": "server",
+      "predecessor": {
+        "manifest": "releases/win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0/manifest.json",
+        "omp_tag": "v19.3.0",
+        "profile_id": "win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0",
+        "strata_tag": "v0.2.23"
+      },
+      "profile_id": "win11-rtx5090-coder-iq1m-131k-strata0.2.28-omp19.4.5",
+      "restored_state_ref": null,
+      "result_refs": [],
+      "status": "pending"
+    },
+    {
+      "disposition_notes": [
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+      ],
+      "host": "rtx5090-win-a",
+      "kind": "server",
+      "predecessor": {
+        "manifest": "releases/win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4/manifest.json",
+        "omp_tag": "v19.4.4",
+        "profile_id": "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4",
+        "strata_tag": "v0.2.27"
+      },
+      "profile_id": "win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.28-omp19.4.5",
+      "restored_state_ref": null,
+      "result_refs": [],
+      "status": "pending"
+    },
+    {
+      "disposition_notes": [
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence."
+      ],
+      "host": "rtx3090-win-a",
+      "kind": "server",
+      "predecessor": {
+        "manifest": "releases/win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4/manifest.json",
+        "omp_tag": "v19.4.4",
+        "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4",
+        "strata_tag": "v0.2.27"
+      },
+      "profile_id": "win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.28-omp19.4.5",
+      "restored_state_ref": null,
+      "result_refs": [],
+      "status": "pending"
+    },
+    {
+      "disposition_notes": [
+        "Prepared only; OP11 requires the host owner's window, a new reviewed profile and restoration evidence.",
+        "Wait for the PRO server's qualification; independent G23, not requalify.py, consumes this route."
+      ],
+      "host": "mac-studio-client",
+      "kind": "client-route",
+      "predecessor": {
+        "manifest": "releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4/manifest.json",
+        "omp_tag": "v19.4.4",
+        "profile_id": "client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4",
+        "strata_tag": "v0.2.27"
+      },
+      "profile_id": "client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.28-omp19.4.5",
+      "restored_state_ref": null,
+      "result_refs": [],
+      "status": "pending"
+    },
+    {
+      "disposition_notes": [],
+      "first_qualification": {
+        "added_utc": "2026-12-06T04:57:05Z",
+        "reason": "Lead, 2026-12-06: first qualification of Qwen4-35B-A3B at 1,048,576 tokens on stock Strata v0.2.28 (strata-q4-lite 0.1.75.1) with OMP 19.4.5, by the owner's 2026-12-05 direction (1M where it fits, parallel request slots on the RTX PRO 6000); no qualified predecessor in this profile family."
+      },
+      "host": "rtxpro6000-win-a",
+      "kind": "server",
+      "predecessor": null,
+      "profile_id": "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5",
+      "restored_state_ref": null,
+      "result_refs": [],
+      "status": "pending"
+    },
+    {
+      "disposition_notes": [],
+      "first_qualification": {
+        "added_utc": "2026-12-06T04:57:05Z",
+        "reason": "Lead, 2026-12-06: first qualification of Qwen4-35B-A3B at 1,048,576 tokens on stock Strata v0.2.28 (strata-q4-lite 0.1.75.1) with OMP 19.4.5, by the owner's 2026-12-05 direction (1M where it fits, parallel request slots on the RTX PRO 6000); no qualified predecessor in this profile family."
+      },
+      "host": "rtx5090-win-a",
+      "kind": "server",
+      "predecessor": null,
+      "profile_id": "win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5",
+      "restored_state_ref": null,
+      "result_refs": [],
+      "status": "pending"
+    },
+    {
+      "disposition_notes": [],
+      "first_qualification": {
+        "added_utc": "2026-12-06T04:57:06Z",
+        "reason": "Lead, 2026-12-06: first qualification of Qwen4-35B-A3B at 1,048,576 tokens on stock Strata v0.2.28 (strata-q4-lite 0.1.75.1) with OMP 19.4.5, by the owner's 2026-12-05 direction (1M where it fits, parallel request slots on the RTX PRO 6000); no qualified predecessor in this profile family."
+      },
+      "host": "rtx3090-win-a",
+      "kind": "server",
+      "predecessor": null,
+      "profile_id": "win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5",
+      "restored_state_ref": null,
+      "result_refs": [],
+      "status": "pending"
+    },
+    {
+      "disposition_notes": [],
+      "first_qualification": {
+        "added_utc": "2026-12-06T04:57:06Z",
+        "reason": "Lead, 2026-12-06: first qualification of the Studio client route to the RTX PRO 6000 Qwen4 1M four-slot server profile (same owner direction); no qualified predecessor route family."
+      },
+      "host": "mac-studio-client",
+      "kind": "client-route",
+      "predecessor": null,
+      "profile_id": "client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5",
+      "restored_state_ref": null,
+      "result_refs": [],
+      "status": "pending"
+    }
+  ],
+  "omp_release": {
+    "assets": [
+      {
+        "bytes": 1144,
+        "id": 838070711,
+        "name": "LICENSE",
+        "sha256": "16c45f9d667442781f03fa198914cc39abcaa48ec5ed8f644643e554ca2fbf63",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/LICENSE"
+      },
+      {
+        "bytes": 844,
+        "id": 838070708,
+        "name": "SHA256SUMS.txt",
+        "sha256": "48937b29b161a9f21c5a6aade8839f733ecfc5c0d3540dbd44730ef4f8d8a348",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/SHA256SUMS.txt"
+      },
+      {
+        "bytes": 10897,
+        "id": 838070713,
+        "name": "SHA256SUMS.txt.p7s",
+        "sha256": "8853ae610580edbffe01dd5c6647b8695ed077d0db02ecfe2ed9239766cd05b3",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/SHA256SUMS.txt.p7s"
+      },
+      {
+        "bytes": 305106,
+        "id": 838070706,
+        "name": "omp-browser-relay-extension.zip",
+        "sha256": "e8654108a967ce760314451ff7b9ede6c47294e779f3277f4663077f5e04fd4d",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-browser-relay-extension.zip"
+      },
+      {
+        "bytes": 292868400,
+        "id": 838070705,
+        "name": "omp-darwin-arm64",
+        "sha256": "4b3d1e655a218a5463fcb8f3edefb4a68b3373caac4882bae3798fce4503ac6d",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-darwin-arm64"
+      },
+      {
+        "bytes": 306315936,
+        "id": 838070716,
+        "name": "omp-darwin-x64",
+        "sha256": "b5d969d704fcb4864db8847020110031bd07c1989452a7d9f99b7ffdbe6549c1",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-darwin-x64"
+      },
+      {
+        "bytes": 313838584,
+        "id": 838070709,
+        "name": "omp-linux-arm64",
+        "sha256": "36a160d63a9409cc2d255355d66e120918f33db7246183e7d302312260db85dd",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-linux-arm64"
+      },
+      {
+        "bytes": 306257112,
+        "id": 838070715,
+        "name": "omp-linux-musl-arm64",
+        "sha256": "91e95544b626b7a22cb65bdd311e51bb0b87f5e09d1270ff6bb9802424d6585b",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-linux-musl-arm64"
+      },
+      {
+        "bytes": 310478360,
+        "id": 838070710,
+        "name": "omp-linux-musl-x64",
+        "sha256": "2928885f6c477239179f157085a6ee3408d8bbfb35a3710b420b32fdc02a9c76",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-linux-musl-x64"
+      },
+      {
+        "bytes": 316803248,
+        "id": 838070704,
+        "name": "omp-linux-x64",
+        "sha256": "2c43c6c31b363462bd03127f29a9ae6a855d9ebb678680f076b34dfd253bb7f0",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-linux-x64"
+      },
+      {
+        "bytes": 303862016,
+        "id": 838070707,
+        "name": "omp-windows-arm64.exe",
+        "sha256": "ae75519b18f5464c2b01218aaf7c8c12ed094d8cf9bfc9fa6a301fffac968bc6",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-windows-arm64.exe"
+      },
+      {
+        "bytes": 321810176,
+        "id": 838070712,
+        "name": "omp-windows-x64.exe",
+        "sha256": "e9f3ffe032e6c22234c207c7b840ba8502aec94ad81625f130dd6dad30d9700a",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-windows-x64.exe"
+      }
+    ],
+    "github_immutable": false,
+    "github_prerelease": false,
+    "peeled_commit": "0c829830874b67f7e2a7759126e42890ca4d44c3",
+    "prerelease": false,
+    "published_at": "2026-12-05T20:09:08Z",
+    "release_id": 470623002,
+    "repository": "can1357/oh-my-pi",
+    "tag": "v19.4.5",
+    "tag_object_sha": null
+  },
+  "omp_tag": "v19.4.5",
+  "peeled_commit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
+  "prerelease": false,
+  "published_at": "2026-12-05T09:01:02Z",
+  "release_id": 470169862,
+  "repository": "Niko1221/Strata",
+  "schema_version": 3,
+  "status": "pending",
+  "tag": "v0.2.28",
+  "tag_object_sha": "ea6895db0092dc6fbc6c08c2b8fe5e8cab3fee30"
+}
