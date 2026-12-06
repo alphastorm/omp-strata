@@ -1910,10 +1910,10 @@ class MultiGpuLifecycleTests(LifecycleFixture):
         self.layout = Layout(self.layout.root, Profile(PROFILE, data))
         strata = data["strata"]
         if qwen4.is_pinned(data):
-            from tests.unit.test_qwen4 import stock_lines
+            from tests.unit.test_qwen4 import start_lines
             self.engine = procs.ProcInfo(101, 100, "engine-created", str(qwen4.engine_dir(self.layout) / qwen4.PROGRAM))
             old = "SSD tier: stale start\n"
-            self.prepare_start(engine_prefix=old, engine_text="\n".join(stock_lines(self.layout)))
+            self.prepare_start(engine_prefix=old, engine_text="\n".join(start_lines(self.layout)))
             self.assertEqual("healthy", lifecycle.start(self.layout, tool_argv=["python"], log=self.messages.append)["state"])
             run = common.read_json(self.layout.run_record)
             self.assertEqual(self.engine.as_dict(), run["engine"])
@@ -2646,6 +2646,9 @@ class ServerEnvironmentTests(LifecycleFixture):
         expected = {"STRATA_API_KEY": key}
         if self.layout.profile.pins_runtime_dir:
             expected["STRATA_RUNTIME_DIR"] = str(self.layout.strata_runtime.resolve())
+        data = self.layout.profile.data
+        if qwen4.is_pinned(data) and qwen4.tuple_row(data).slots:  # 0.1.75.x keeps its expert usage profile here
+            expected["STRATA_HOME"] = str((self.layout.state / "strata-home").resolve())
         self.assertEqual(expected, {k: v for k, v in env.items() if k.upper().startswith("STRATA_")})
         self.assertNotIn("CUDA_VISIBLE_DEVICES", env)
         self.assertFalse(any(k.upper() == "CUDA_DEVICE_ORDER" for k in env))

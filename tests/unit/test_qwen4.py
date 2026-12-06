@@ -79,7 +79,7 @@ class ContextCapacity(unittest.TestCase):
                 setup = install.setup_argv(layout)
                 self.assertEqual(setup[setup.index("--context") + 1], str(context))
                 self.assertNotIn("--parallel", setup)  # stock's Qwen4 setup ignores it; install pins the config
-                cfg = generated_config(layout) | {"parallel": parallel, "state_epoch": 1}
+                cfg = generated_config(layout) | {"parallel": parallel}
                 self.assertEqual(qwen4.config_args(layout), cfg["args"])
                 qwen4.tokenizer_dir(layout).mkdir(parents=True)
                 for name in qwen4.TOKENIZER_OUTPUTS:
@@ -89,10 +89,7 @@ class ContextCapacity(unittest.TestCase):
                 clamped = "524288" if context > 524288 else "262144"
                 cfg["args"][cfg["args"].index("--max-ctx") + 1] = clamped
                 self.assertTrue(qwen4.verify_generated(layout, cfg))
-                lines = stock_lines(layout)
-                if parallel > 1:
-                    lines[0] += f" --parallel {parallel}"
-                lines.append(f"q4lite: mixers state arena 1719.4 MiB for {parallel} slot(s)")
+                lines = start_lines(layout)
                 self.assertEqual(qwen4.start_evidence(layout, "", "\n".join(lines))["parallel"], parallel)
                 with self.assertRaises(ValueError):
                     qwen4.start_evidence(layout, "", "\n".join(lines).replace(f"--max-ctx {context}",
@@ -139,19 +136,23 @@ class ContextCapacity(unittest.TestCase):
 
 
 def generated_config(layout):
+    """What stock setup writes (before install pins the slot count): v0.2.28 setup also stamps `state_epoch`."""
     setup = layout.profile.data["strata"]["setup_args"]
     name = layout.profile.data["strata"]["model_name"]
     folder = layout.models_dir
     args = ["--model", str(folder / f"Qwen4-35B-A3B-{setup['model']}.strata"),
             "--ple-gguf", str(folder / "Qwen4-35B-A3B-PLE-Q8_0.gguf"), "--max-ctx", str(setup["context"]), "--kv", "int8"]
-    return {"exe": "component:strata-q4-lite/strata-q4-lite", "args": args, "args_written": args.copy(),
-            "cwd": str(layout.control_root), "tokenizer": str(layout.data / "packs" / name / "tokenizer"),
-            "model_name": name, "arch": "qwen4exp_q4_lite",
-            "log": str(layout.control_root / f"strata-{name}.log"), "lib_dirs": [],
-            "port": layout.profile.data["server"]["port"], "drafting": "off", "effort": "high", "thinking": "on",
-            "qwen4_mtp": str(folder / "Qwen4-35B-A3B-MTP.strata"), "qwen4_mtp_mode": "auto",
-            "gpu": setup["gpu"], "gpus_asked": True, "host": "127.0.0.1", "shape_title": "Qwen Qwen4-35B-A3B",
-            "undeclared_tool_calls": "call"}
+    cfg = {"exe": "component:strata-q4-lite/strata-q4-lite", "args": args, "args_written": args.copy(),
+           "cwd": str(layout.control_root), "tokenizer": str(layout.data / "packs" / name / "tokenizer"),
+           "model_name": name, "arch": "qwen4exp_q4_lite",
+           "log": str(layout.control_root / f"strata-{name}.log"), "lib_dirs": [],
+           "port": layout.profile.data["server"]["port"], "drafting": "off", "effort": "high", "thinking": "on",
+           "qwen4_mtp": str(folder / "Qwen4-35B-A3B-MTP.strata"), "qwen4_mtp_mode": "auto",
+           "gpu": setup["gpu"], "gpus_asked": True, "host": "127.0.0.1", "shape_title": "Qwen Qwen4-35B-A3B",
+           "undeclared_tool_calls": "call"}
+    if qwen4.tuple_row(layout.profile.data).slots:
+        cfg["state_epoch"] = 1
+    return cfg
 
 
 class Offline(unittest.TestCase):
@@ -263,6 +264,17 @@ def stock_lines(layout):
         "card free before 23.00 GiB (elastic)",
         "MTP: weights 30 MiB (fp32), experts 40 MiB, scratch + KV 25 MiB, load 0.9 s",
     ]
+
+
+def start_lines(layout):
+    """`stock_lines` plus what a 0.1.75.1 start adds for the pinned slot count (ecd2427 q4_main.cpp:450)."""
+    lines = stock_lines(layout)
+    if qwen4.tuple_row(layout.profile.data).slots:
+        parallel = layout.profile.data["strata"]["setup_args"]["parallel"]
+        if parallel > 1:
+            lines[0] += f" --parallel {parallel}"
+        lines.append(f"q4lite: mixers state arena 1719.4 MiB for {parallel} slot(s)")
+    return lines
 
 
 class Start(unittest.TestCase):
