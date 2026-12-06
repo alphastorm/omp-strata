@@ -1,0 +1,172 @@
+{
+  "capabilities": {
+    "durable_engine_state": false,
+    "live_prefix_reuse": true,
+    "long_sessions": true,
+    "multi_tenant": false,
+    "remote_client": false,
+    "text": true,
+    "transcript_replay_after_restart": true,
+    "typed_tools": true,
+    "vision": false
+  },
+  "description": "OpenUncensored Qwen4-35B-A3B Q8_0 GGUF (publisher revision 81a0b3d8) on stock Strata's GGUF route (the q4_lite component's strata program) on NVIDIA RTX PRO 6000 Blackwell Workstation Edition, native Windows, 1,048,576-token context, 4 request slots, int8 KV and the publisher's Q8_0 MTP sidecar. Measured tuning on top of stock: --prefill auto:32768 through the config's user_args and STRATA_SELECT_TWO_PASS=1, STRATA_TOPK_SPLIT=1 through strata.engine_env. No inherited hardware qualification.",
+  "host": {
+    "cpu_cores": [
+      8,
+      16
+    ],
+    "display_attached": true,
+    "gpu_index": 0,
+    "gpu_model": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+    "min_available_ram_gib_at_start": 110,
+    "min_driver_major": 580,
+    "min_free_disk_gib": 90,
+    "min_gpu_vram_mib": 97000,
+    "min_total_ram_gib": 96,
+    "os": "windows",
+    "route": "native-windows"
+  },
+  "model": {
+    "files": [
+      {
+        "bytes": 59402710592,
+        "path": "Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
+        "sha256": "5bfd1e957ebb901c1737ba6253f1fa1aa4bf1047355a06c4903d48028eb3580f",
+        "sha256_source": "Hugging Face LFS SHA-256 at OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF@81a0b3d826fcfb27cdc3a04ee91df94218a451d7"
+      },
+      {
+        "bytes": 2018664608,
+        "path": "mtp-Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
+        "sha256": "44d2cfd56bbfc06edadb1252c1cac610a91fd341d169e42ee2e3b831b3d599c3",
+        "sha256_source": "Hugging Face LFS SHA-256 at OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF@81a0b3d826fcfb27cdc3a04ee91df94218a451d7"
+      }
+    ],
+    "license": "Apache-2.0 (publisher model card; base model Qwen/Qwen4-35B-A3B)",
+    "quantization": "Q8_0",
+    "repository": "OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF",
+    "revision": "81a0b3d826fcfb27cdc3a04ee91df94218a451d7",
+    "variant": "qwen4-35b-a3b-openuncensored"
+  },
+  "omp": {
+    "artifacts": {
+      "darwin-arm64": {
+        "bytes": 292868400,
+        "file": "omp-darwin-arm64",
+        "sha256": "4b3d1e655a218a5463fcb8f3edefb4a68b3373caac4882bae3798fce4503ac6d",
+        "sha256_source": "GitHub release SHA-256 for can1357/oh-my-pi v19.4.5",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-darwin-arm64"
+      },
+      "linux-x64": {
+        "bytes": 316803248,
+        "file": "omp-linux-x64",
+        "sha256": "2c43c6c31b363462bd03127f29a9ae6a855d9ebb678680f076b34dfd253bb7f0",
+        "sha256_source": "GitHub release SHA-256 for can1357/oh-my-pi v19.4.5",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-linux-x64"
+      },
+      "windows-x64": {
+        "bytes": 321810176,
+        "file": "omp-windows-x64.exe",
+        "sha256": "e9f3ffe032e6c22234c207c7b840ba8502aec94ad81625f130dd6dad30d9700a",
+        "sha256_source": "GitHub release SHA-256 for can1357/oh-my-pi v19.4.5",
+        "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.4.5/omp-windows-x64.exe"
+      }
+    },
+    "context_window": 1048576,
+    "max_tokens": 32768,
+    "profile_name": "omp-strata",
+    "provider_id": "strata-local",
+    "repository": "can1357/oh-my-pi",
+    "source_commit": "0c829830874b67f7e2a7759126e42890ca4d44c3",
+    "tag": "v19.4.5",
+    "version": "19.4.5"
+  },
+  "profile_id": "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5",
+  "schema_version": 1,
+  "server": {
+    "api_key_env": "STRATA_API_KEY",
+    "listen_host": "127.0.0.1",
+    "port": 18090,
+    "ready_timeout_s": 900,
+    "shared_settings": "empty",
+    "stop_timeout_s": 60
+  },
+  "status": "draft",
+  "strata": {
+    "artifacts": {
+      "engine_archive": {
+        "bytes": 613451733,
+        "file": "strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz",
+        "sha256": "09c07620d847c1baa2b82956fbd83fad15fd3d1831e06f42c0945c7934c5ab10",
+        "sha256_source": "Strata v0.2.28 release SHA256SUMS",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz"
+      },
+      "feed": {
+        "bytes": 57920,
+        "file": "strata-feed.json",
+        "sha256": "faf45cef2e30c58305066096976109a3376e6dc5317f13f417eaabfce4ccdae6",
+        "sha256_source": "Strata v0.2.28 release SHA256SUMS",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-feed.json"
+      },
+      "feed_sig": {
+        "bytes": 151,
+        "file": "strata-feed.json.sig",
+        "sha256": "154131f3bfc6dca69b423c027931f8a5a74d237ad859731834386c740c53ac50",
+        "sha256_source": "Strata v0.2.28 release SHA256SUMS",
+        "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-feed.json.sig"
+      }
+    },
+    "commit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
+    "drafting": "mtp",
+    "engine_component": {
+      "backend": "cuda",
+      "build_commit": "ecd2427a19c2",
+      "build_id": "ecd2427a19c2+cuda13.0",
+      "build_source": "packaging/build_cuda_windows.py",
+      "format": "tar.gz",
+      "manifest_sha256": "88c1672f600cb39c937aad4e8f1650341429a460cfb89294616ceb8b5e03a68b",
+      "platform": "windows-x86_64",
+      "variant": "cuda13"
+    },
+    "engine_version": "0.1.75.1",
+    "expected_engine_flags": [
+      "--max-context",
+      "1048576",
+      "--kv",
+      "int8",
+      "--mtp",
+      "--spec",
+      "3",
+      "--batch"
+    ],
+    "model_name": "qwen4-35b-a3b-openuncensored-q8_0",
+    "python_lock": {
+      "path": "locks/strata-python-cp313-win_amd64-strata0.2.27.txt",
+      "python": "3.13",
+      "sha256": "18d23ab8ce4cfa72e07a39227260f443ce6b1dc13ea04502d121c3853b9e10d4"
+    },
+    "repository": "https://github.com/Niko1221/Strata.git",
+    "setup_args": {
+      "context": 1048576,
+      "effort": "high",
+      "family": "qwen4-35b-a3b",
+      "gpu": 0,
+      "kv": "int8",
+      "loop": "off",
+      "model": "OpenUncensored-Q8_0",
+      "mtp": "on",
+      "parallel": 4,
+      "vision": "no"
+    },
+    "tag": "v0.2.28",
+    "undeclared_tool_calls": "call",
+    "user_args": [
+      "--prefill",
+      "auto:32768"
+    ],
+    "engine_env": {
+      "STRATA_SELECT_TWO_PASS": "1",
+      "STRATA_TOPK_SPLIT": "1"
+    }
+  }
+}

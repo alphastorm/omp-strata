@@ -12,6 +12,10 @@ comes from stock qwen4_family.gguf_engine_args. The model keeps the publisher's 
 stock build's, so the wrapper's stock-build keys (qwen4_mtp, the GGUF build table) are not used; the drafter is the
 explicit `--mtp <runtime> --spec 3 --spec-min-p 0.5` with `"drafting": "mtp"`, and `"parallel"` is stock's generic
 `--batch N`.
+
+A tuned profile adds exactly the measured tuning (TUNED_USER_ARGS, TUNED_ENGINE_ENV) through stock's own mechanisms: the
+flags as the config's "user_args" (the person's options stock server.py merges over the generated args at every start)
+and the switches as strata.engine_env (the config's "env", which the stock server hands to the engine).
 """
 from __future__ import annotations
 
@@ -35,6 +39,13 @@ CONTEXT = 1048576
 SPEC_K = 3
 # Stock gpu_fit.unsloth_kv_resident_default: 32768 cells for any card above 24.5 GB at a context of 128K or more.
 KV_RESIDENT = 32768
+# Measured on the RTX PRO 6000 (diag sweep, 2026-12-06, engine 0.1.75.1; ratios against stock at 8K / 128K / 512K / 1M):
+# --prefill auto:32768 (stock's own printed tip, settled at 32,768-token chunks) reads 1.03 / 1.28 / 1.36 / 1.38x faster;
+# STRATA_TOPK_SPLIT=1 (stock's Turing default, kernels/cuda/qsa_select.cu:2755-2800; identical selected cells by
+# construction) decodes 0.99 / 1.06 / 1.22 / 1.36x; STRATA_SELECT_TWO_PASS=1 (exact, same cells) adds 1.06-1.10x to prompt
+# reads from 512K.
+TUNED_USER_ARGS = ["--prefill", "auto:32768"]
+TUNED_ENGINE_ENV = {"STRATA_SELECT_TWO_PASS": "1", "STRATA_TOPK_SPLIT": "1"}
 PIN_SOURCE = f"Hugging Face LFS SHA-256 at {REPO}@{REVISION}"
 MTP_SOURCE = "mtp-Qwen4-35B-A3B-Uncensored-Q8_0.gguf"
 PROFILE_FILE = "expert-profile-40x256.bin"
@@ -135,14 +146,18 @@ def validate(data: dict) -> list[str]:
     parallel = setup.get("parallel")
     if type(parallel) is not int or not 1 <= parallel <= 8:
         problems.append("strata.setup_args.parallel: stock's generic --batch takes an integer from 1 to 8")
-    elif setup != setup_args(build, 0, parallel):
+    elif setup != setup_args(build, 0, parallel) or any(type(setup[key]) is not int for key in ("gpu", "context")):
+        # Dict equality alone would admit 0.0 or 1048576.0; stock's config builder needs integers (int(str(0.0)) fails).
         problems.append("strata.setup_args: not the reviewed GGUF build, GPU, 1M context, KV, MTP, Loop and effort")
     expected = {"tag": TAG, "commit": row.commit, "repository": "https://github.com/Niko1221/Strata.git",
                 "engine_version": row.engine_version, "engine_component": row.component, "artifacts": row.artifacts,
                 "model_name": model_name(build), "undeclared_tool_calls": "call", "drafting": "mtp",
                 "expected_engine_flags": stock_flags()}
-    if set(strata) != expected.keys() | {"python_lock", "setup_args"}:
+    tuned = "user_args" in strata or "engine_env" in strata
+    if set(strata) != expected.keys() | {"python_lock", "setup_args"} | ({"user_args", "engine_env"} if tuned else set()):
         problems.append("strata: unreviewed keys for the OpenUncensored GGUF route")
+    if tuned and (strata.get("user_args") != TUNED_USER_ARGS or strata.get("engine_env") != TUNED_ENGINE_ENV):
+        problems.append("strata.user_args / strata.engine_env: only the measured OpenUncensored tuning is reviewed")
     for key, want in expected.items():
         if strata.get(key) != want:
             problems.append(f"strata.{key}: not the reviewed OpenUncensored GGUF pin")
@@ -276,7 +291,7 @@ cfg = {"exe": "component:" + qwen4_family.COMPONENT, "args": args, "cwd": str(Pa
        "model_name": fixed["model_name"], "arch": qwen4_family.ARCH, "log": str(path.with_suffix(".log")), "lib_dirs": [],
        "port": fixed["port"], "host": fixed["host"], "effort": fixed["effort"], "thinking": "on", "gpu": fixed["gpu"],
        "gpus_asked": True, "shape_title": qwen4_family.TITLE}
-user_args.stamp(cfg)
+user_args.stamp(cfg, user=fixed["user_args"])
 state_epoch.stamp(cfg)
 setup.write_config(path, cfg)
 """
@@ -330,7 +345,7 @@ def prepare(layout, *, run, env, log) -> None:
     fixed = {"ctx": CONTEXT, "spec_k": SPEC_K, "vram_gb": host["min_gpu_vram_mib"] / 1024,
              "ram_gb": host["min_total_ram_gib"], "model_name": p["strata"]["model_name"], "port": server["port"],
              "host": server["listen_host"], "effort": p["strata"]["setup_args"]["effort"],
-             "gpu": p["strata"]["setup_args"]["gpu"]}
+             "gpu": p["strata"]["setup_args"]["gpu"], "user_args": p["strata"].get("user_args", [])}
     _run_stock_snippet(layout, WRITE_CONFIG, str(layout.strata_config), str(trunk), str(source_path(layout)), str(pack),
                        str(profile), str(rt), str(tokenizer_dir(layout)), json.dumps(fixed), log=log, env=env)
 
@@ -351,6 +366,26 @@ def config_args(layout) -> list[str]:
             "--max-context", str(CONTEXT), "--kv-resident", str(KV_RESIDENT)]
 
 
+def _groups(args: list[str]) -> list[list[str]]:
+    """Stock strata_control/user_args.py groups: an option and the values after it, up to the next option."""
+    out: list[list[str]] = []
+    for arg in args:
+        if arg.startswith("--") or not out:
+            out.append([arg])
+        else:
+            out[-1].append(arg)
+    return out
+
+
+def started_args(layout) -> list[str]:
+    """The engine arguments stock server.py starts from: the config's args with the profile's user_args merged over them
+    (user_args.py merge: every group whose option the person set is dropped, the person's groups come last)."""
+    mine = _groups(layout.profile.data["strata"].get("user_args", []))
+    flags = {group[0] for group in mine}
+    kept = [group for group in _groups(config_args(layout)) if group[0] not in flags]
+    return [arg for group in kept + mine for arg in group]
+
+
 def verify_generated(layout, cfg: dict) -> list[str]:
     s = layout.profile.data["strata"]
     args = config_args(layout)
@@ -360,7 +395,9 @@ def verify_generated(layout, cfg: dict) -> list[str]:
                 "port": layout.profile.data["server"]["port"], "host": layout.profile.data["server"]["listen_host"],
                 "drafting": "mtp", "effort": "high", "thinking": "on", "gpu": s["setup_args"]["gpu"],
                 "gpus_asked": True, "shape_title": "Qwen Qwen4-35B-A3B", "undeclared_tool_calls": "call",
-                "parallel": s["setup_args"]["parallel"], "state_epoch": 1}
+                "parallel": s["setup_args"]["parallel"], "state_epoch": 1,
+                **({"user_args": s["user_args"]} if "user_args" in s else {}),
+                **({"env": s["engine_env"]} if "engine_env" in s else {})}
     problems = [f"{key} differs from the reviewed OpenUncensored GGUF config" for key in sorted(expected.keys() | cfg.keys())
                 if key not in cfg or key not in expected or type(cfg[key]) is not type(expected[key])
                 or cfg[key] != expected[key]]
@@ -380,7 +417,7 @@ def start_evidence(layout, server: str, engine: str) -> dict:
     setup = layout.profile.data["strata"]["setup_args"]
     parallel = setup["parallel"]
     started = [line.split("engine started: ", 1)[1] for line in lines if "engine started: " in line]
-    base = " ".join([str(engine_program(layout)), "--serve", *config_args(layout)])
+    base = " ".join([str(engine_program(layout)), "--serve", *started_args(layout)])
     batch = f" --batch {parallel}" if parallel > 1 else ""
     match = re.fullmatch(re.escape(base + batch) + r" --conversation-cache-mib (\d+)", started[0]) if len(started) == 1 else None
     if match is None:

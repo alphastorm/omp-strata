@@ -10,13 +10,14 @@ from unittest.mock import patch
 from omp_strata import install, lifecycle, qwen4, qwen4_gguf
 from omp_strata.common import IntegrityError, read_json
 from omp_strata.layout import Layout
-from omp_strata.profile import load, runtime_build_labels, validate
+from omp_strata.profile import engine_env_groups, load, runtime_build_labels, validate
 from scripts import perf_probe, upstream_watch, verify_release
 from tests.candidate import REPO
 
 PID = "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-strata0.2.28-omp19.4.5"
 PROFILE = REPO / "profiles" / f"{PID}.json"
 ROUTE = REPO / "routes" / f"client-{PID.removeprefix('win11-')}.json"
+TUNED = REPO / "profiles" / f"{PID.replace('-slots4-', '-slots4-pa32k-topk-2pass-')}.json"
 
 
 def layout_at(root):
@@ -239,7 +240,7 @@ class Generated(unittest.TestCase):
 
 
 def start_lines(layout, *, slots=4, conversation_mib=48896):
-    argv = " ".join([str(qwen4_gguf.engine_program(layout)), "--serve", *qwen4_gguf.config_args(layout),
+    argv = " ".join([str(qwen4_gguf.engine_program(layout)), "--serve", *qwen4_gguf.started_args(layout),
                      "--batch", str(slots), "--conversation-cache-mib", str(conversation_mib)])
     # Engine 0.1.75.1 on the RTX PRO 6000, 2026-12-06 (diagnostic bring-up), paths replaced by this root's.
     return [f"[strata] 2026-12-06 12:50:53 engine started: {argv}",
@@ -291,6 +292,64 @@ class Start(unittest.TestCase):
                 ("rope added", [good[0] + " --rope-scaling yarn", *good[1:]], SERVER)):
             with self.subTest(name), self.assertRaises(ValueError):
                 self.parse(lines, server)
+
+
+class Tuned(unittest.TestCase):
+    """The measured tuning rides on stock mechanisms only: flags as user_args, switches as a reviewed env group."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="root with spaces ")
+        self.addCleanup(tmp.cleanup)
+        self.layout = Layout(Path(tmp.name).resolve(), load(TUNED))
+
+    def test_profile_pins_exactly_the_measured_options(self):
+        data = read_json(TUNED)
+        self.assertEqual(validate(data), [])
+        self.assertEqual((data["strata"]["user_args"], data["strata"]["engine_env"]),
+                         (qwen4_gguf.TUNED_USER_ARGS, qwen4_gguf.TUNED_ENGINE_ENV))
+        self.assertEqual(engine_env_groups(data["strata"]["engine_env"], "0.1.75.1"), {"topk_split", "select_two_pass"})
+        self.assertIsNone(engine_env_groups({"STRATA_GDN_TC": "1", "STRATA_GDN_CONVL2": "2"}, "0.1.75.1"))
+        for change in (lambda p: p["strata"].pop("engine_env"),
+                       lambda p: p["strata"].pop("user_args"),
+                       lambda p: p["strata"].update(user_args=["--prefill", "16384"]),
+                       lambda p: p["strata"].update(engine_env={**qwen4_gguf.TUNED_ENGINE_ENV, "STRATA_KV_PREFETCH": "1"}),
+                       lambda p: p["strata"]["setup_args"].update(gpu=0.0),
+                       lambda p: p["strata"]["setup_args"].update(context=1048576.0)):
+            value = copy.deepcopy(data)
+            change(value)
+            with self.subTest(change=change):
+                self.assertTrue(validate(value))
+
+    def test_engine_starts_from_the_config_args_with_the_user_args_merged_last(self):
+        args = qwen4_gguf.config_args(self.layout)
+        at = args.index("--prefill")
+        self.assertEqual(qwen4_gguf.started_args(self.layout), args[:at] + args[at + 2:] + qwen4_gguf.TUNED_USER_ARGS)
+
+    def test_generated_config_carries_the_user_args_and_env(self):
+        tok = qwen4_gguf.tokenizer_dir(self.layout)
+        tok.mkdir(parents=True)
+        for name in qwen4_gguf.TOKENIZER_OUTPUTS:
+            (tok / name).touch()
+        self.layout.control_root.mkdir(parents=True)
+        cfg = {**expected_config(self.layout), "user_args": qwen4_gguf.TUNED_USER_ARGS, "env": qwen4_gguf.TUNED_ENGINE_ENV}
+        for mutate in (None, lambda c: c.pop("env"), lambda c: c.pop("user_args"),
+                       lambda c: c.update(args=qwen4_gguf.started_args(self.layout))):
+            value = copy.deepcopy(cfg)
+            if mutate:
+                mutate(value)
+            self.layout.strata_config.write_text(json.dumps(value))
+            with self.subTest(mutate=mutate):
+                if mutate:
+                    with self.assertRaises(install.InstallError):
+                        install.verify_generated(self.layout)
+                else:
+                    self.assertEqual(install.verify_generated(self.layout), value)
+
+    def test_start_must_show_the_merged_argv(self):
+        self.assertEqual(qwen4_gguf.start_evidence(self.layout, SERVER, "\n".join(start_lines(self.layout)))["parallel"], 4)
+        untuned = start_lines(layout_at(self.layout.root))
+        with self.assertRaises(ValueError):
+            qwen4_gguf.start_evidence(self.layout, SERVER, "\n".join(untuned))
 
 
 if __name__ == "__main__":
