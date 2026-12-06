@@ -4,6 +4,9 @@ import io
 import json
 import mmap
 import os
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 import secrets
 import sys
 import tempfile
@@ -80,6 +83,35 @@ class OmpConfigTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.layout = Layout(Path(temporary.name) / "integration", load(PROFILE))
+
+    def test_concurrent_clients_of_one_home_never_replace_its_config_together(self):
+        """G19's first turns start two clients of one home at once; on Windows a replace racing another replace or an
+        open client handle fails (WinError 5), so unchanged files stay untouched and changes are written one at a time."""
+        first = install_profile_config(self.layout)
+        inode = first["config"].stat().st_ino
+        real, busy, overlaps, writes = ompcfg.atomic_write_bytes, threading.Lock(), [], []
+
+        def write(path, data):
+            if not busy.acquire(blocking=False):
+                overlaps.append(path.name)
+                return real(path, data)
+            try:
+                writes.append(path.name)
+                time.sleep(0.02)
+                return real(path, data)
+            finally:
+                busy.release()
+
+        with patch.object(ompcfg, "atomic_write_bytes", side_effect=write), ThreadPoolExecutor(8) as pool:
+            unchanged = list(pool.map(lambda _: install_profile_config(self.layout), range(8)))
+            self.assertEqual([], writes)
+            self.assertEqual(inode, first["config"].stat().st_ino)
+            urls = [f"http://127.0.0.1:{port}/v1" for port in (18001, 18002) * 4]
+            list(pool.map(lambda url: install_profile_config(self.layout, base_url=url), urls))
+        self.assertEqual({first["config_sha256"]}, {item["config_sha256"] for item in unchanged})
+        self.assertEqual([], overlaps)
+        self.assertIn("models.yml", writes)
+        self.assertNotIn("config.yml", writes)
 
     def test_all_rollback_config_model_and_env_bytes_match_pre_admission(self):
         repo = Path(__file__).resolve().parents[2]

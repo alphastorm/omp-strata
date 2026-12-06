@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -149,6 +150,12 @@ def render_config_yml(profile, *, overrides: dict | None = None) -> str:
     return _yaml(settings)
 
 
+# Concurrent clients of one home (G19's first turns in two batch slots) install the same files. Windows refuses a
+# replace that races another replace or a running client's open handle (WinError 5): write one at a time, and only
+# what changed.
+_PROFILE_CONFIG_LOCK = threading.Lock()
+
+
 def install_profile_config(layout, *, base_url: str | None = None, overrides: dict | None = None) -> dict:
     if base_url is None:
         base_url = f"http://127.0.0.1:{layout.profile.data['server']['port']}/v1"
@@ -156,8 +163,14 @@ def install_profile_config(layout, *, base_url: str | None = None, overrides: di
     config = render_config_yml(layout.profile, overrides=overrides).encode("utf-8")
     models = render_models_yml(layout.profile, base_url=base_url).encode("utf-8")
     paths = {"config": directory / "config.yml", "models": directory / "models.yml"}
-    atomic_write_bytes(paths["config"], config)
-    atomic_write_bytes(paths["models"], models)
+    with _PROFILE_CONFIG_LOCK:
+        for path, data in ((paths["config"], config), (paths["models"], models)):
+            try:
+                if path.read_bytes() == data:
+                    continue
+            except FileNotFoundError:
+                pass
+            atomic_write_bytes(path, data)
     return {**paths, "config_sha256": sha256_bytes(config), "models_sha256": sha256_bytes(models)}
 
 
