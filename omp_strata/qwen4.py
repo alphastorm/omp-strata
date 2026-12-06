@@ -311,14 +311,23 @@ def start_evidence(layout, server, engine):
         reserve = one("strata-q4-lite: note: VRAM reserve ",
                       rf"strata-q4-lite: note: VRAM reserve {VRAM_RESERVE_MIB} -> (\d+) MiB for the MTP drafter "
                       rf"\(prefill chunk \d+, context {setup['context']}, {parallel} {suffix}\)", optional=True)
-        locked = one("PLE table: locked in RAM", r"PLE table: locked in RAM \(\d+\.\d GiB; RAM budget \d+\.\d GiB, "
-                     r"experts pinned \d+\.\d GiB\)", optional=True)
+        # 0.1.75.1 q4_main.cpp:516-529: the PLE table is locked (or mapped) in RAM when it fits the RAM budget left
+        # after the pinned experts, else its rows are read from the drive. Record the mode; the lock-failure line
+        # carries an OS error text, so only its mode is kept.
+        ple_modes = {"PLE table: locked in RAM ": "locked", "PLE table: mapped in RAM ": "mapped",
+                     "PLE table: stays on the drive ": "drive", "PLE table: the lock in RAM failed ": "drive-lock-failed"}
+        ple_lines = [(mode, line) for line in lines for prefix, mode in ple_modes.items() if line.startswith(prefix)]
+        if len(ple_lines) > 1:
+            raise ValueError("Qwen4: expected at most one PLE placement line")
+        ple_mode, ple_line = ple_lines[0] if ple_lines else (None, None)
         usage_prefix = "q4lite tier: the placement starts from the usage profile "
         usage = one(usage_prefix, usage_prefix + r".+ \((\d+) tokens\)", optional=True)
         growth = r"q4lite elastic: KV grows to \d+ cells \(\d+ chunks from free card memory, \d+ taken from the experts\)"
         evidence.update(parallel=parallel, mixers_state_mib=float(mixers[1]),
                         vram_reserve_mib=int(reserve[1]) if reserve else VRAM_RESERVE_MIB,
-                        ple_ram_line=locked[0] if locked else None,
+                        ple_placement=ple_mode, ple_ram_line=None if ple_mode == "drive-lock-failed" else ple_line,
+                        # Stock's start plan notes (prefill chunk cuts, the MTP reserve): numbers only, no paths.
+                        engine_notes=[line for line in lines if line.startswith("strata-q4-lite: note: ")],
                         usage_profile_line=f"{usage_prefix}<path> ({usage[1]} tokens)" if usage else None,
                         kv_growth_lines=[line for line in lines if re.fullmatch(growth, line)])
     return evidence

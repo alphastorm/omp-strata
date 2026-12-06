@@ -481,6 +481,27 @@ class SlotTuple(unittest.TestCase):
                 self.assertIsNone(evidence["usage_profile_line"])
                 self.assertEqual(evidence["kv_growth_lines"], [])
 
+    def test_start_records_the_ple_placement_mode_and_stock_plan_notes(self):
+        # 0.1.75.1 q4_main.cpp:516-529 and q4_mtp_reserve.hpp:66-71: one PLE placement line, plan notes on stderr.
+        layout = self.layout(4)
+        lines = self.lines(layout, 4)
+        chunk = ("strata-q4-lite: note: prefill chunk 1024 -> 256 (--parallel 4 with the drafter decodes slower on "
+                 "this tier with a bigger chunk)")
+        evidence = qwen4.start_evidence(layout, "", "\n".join([*lines, chunk]))
+        self.assertEqual(evidence["ple_placement"], "locked")
+        self.assertEqual(evidence["engine_notes"], [lines[5], chunk])
+        drive = ("PLE table: stays on the drive (20.3 GiB needs more than the 12.0 GiB of the RAM budget left after "
+                 "the experts)")
+        failed = "PLE table: the lock in RAM failed (C:\\private\\Qwen4-35B-A3B-PLE-Q8_0.gguf: 1450): reading rows from the drive"
+        for line, mode, kept in ((drive, "drive", drive), (failed, "drive-lock-failed", None)):
+            with self.subTest(mode=mode):
+                changed = [line if old.startswith("PLE table: locked") else old for old in lines]
+                evidence = qwen4.start_evidence(layout, "", "\n".join(changed))
+                self.assertEqual(evidence["ple_placement"], mode)
+                self.assertEqual(evidence["ple_ram_line"], kept)
+        with self.assertRaisesRegex(ValueError, "PLE placement"):
+            qwen4.start_evidence(layout, "", "\n".join([*lines, drive]))
+
     def test_start_refuses_wrong_argv_slot_count_and_each_fallback(self):
         layout = self.layout()
         lines = self.lines(layout, 4)
