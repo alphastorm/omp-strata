@@ -12,7 +12,7 @@ from omp_strata import qwen4
 from omp_strata.profile import gpu_requirements
 
 REPO = Path(__file__).resolve().parents[1]
-CURRENT = "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4"
+CURRENT = "win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5"
 # The PRO's qualified Qwen3.8 alternate: the Flash-Next base for subjects a Qwen4 candidate cannot construct.
 QWEN38_CURRENT = "win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4"
 PROFILE = Path(os.environ.get("OMP_STRATA_PROFILE") or REPO / "profiles" / f"{CURRENT}.json").resolve()

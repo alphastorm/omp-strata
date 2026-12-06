@@ -5,21 +5,22 @@ This is a **client route**, not a second server installation. Stock [Oh My Pi](h
 authenticated SSH local forward. There is no request proxy, integration daemon, engine-state store or OMP fork. The server
 continues to bind only `127.0.0.1` and requires its API key.
 
-- **Current client route (qualified, 2026-12-05):**
-  `routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json` — one RTX PRO 6000 server, the
-  current `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` (Qwen4-35B-A3B Ultra on
-  `strata-q4-lite` `0.1.74`, one live sequence, 131,072-token context, int8 K/V, PLE Q8_0, stock MTP Auto `--spec 2`,
-  Loop and vision off, no conversation cache or parking), every chat role on it, with stock OMP `19.4.4` on the client.
-  This route serves one request at a time with 131K context, so OMP subagents queue on it; use the `v0.2.27` Qwen3.8
-  alternate route below when you need parallel subagents or 262K context.
+- **Current client route (qualified, 2026-12-06):**
+  `routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json` — one RTX PRO 6000 server,
+  the current `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5` (Qwen4-35B-A3B Ultra on
+  `strata-q4-lite` `0.1.75.1`, four batch slots, 1,048,576-token context, int8 K/V, PLE `Q8_0`, stock MTP Auto
+  `--spec 2`, Loop and vision off, no conversation cache, `--vram-reserve 1536` asked), every chat role on it, with
+  stock OMP `19.4.5` on the client. OMP's in-flight limit equals the slot count (4), so subagents run concurrently
+  (overlapping requests decode without the MTP drafter per
+  [Niko1221/Strata#8220](https://github.com/Niko1221/Strata/issues/8220)). The owner's Studio launcher moves to this
+  route; its rollback is the `v0.2.27` 131K Qwen4 route below.
 - **Qualified alternate client routes:**
   - `routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4.json` (qualified, 2026-12-05) — one
     262K RTX PRO 6000 server, the qualified `v0.2.27` Qwen3.8 alternate
     `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4` (four batch slots
     with per-slot stock DFlash2 drafters, direct per-layer embedding (PLE) reads, KV in VRAM `--kv-streaming off`,
     stock `parallel_stack` + `gdn_stack` in `strata.engine_env`, and Strata `"undeclared_tool_calls": "call"`), every
-    chat role on it, with stock OMP `19.4.4` on the client (for parallel work and 262K context; rolls back to
-    `v0.2.23`).
+    chat role on it, with stock OMP `19.4.4` on the client (rolls back to `v0.2.23`).
   - `routes/client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3.json` (qualified, 2026-11-09)
     — one 262K RTX PRO 6000 server, the qualified non-current alternate
     `win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3` (stock's tuned
@@ -28,12 +29,15 @@ continues to bind only `127.0.0.1` and requires its API key.
     alternate route, not the rollback), every chat role on it
     ([ledger](../releases/client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3/qualification.json);
     procedure in the collapsed earlier-routes section below).
-- **Rollback client route (for the Qwen3.8 lane; qualified, 2026-11-29):**
-  `routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0.json` — one 262K RTX PRO 6000
-  server, the rollback
-  `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0` (the same
-  standard-pack DFlash2 family on Strata v0.2.23 + OMP 19.3.0), every chat role on it. The Qwen4 route is a first
-  qualification and has no Qwen4 rollback.
+- **Rollback client routes:**
+  - `routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json` (qualified, 2026-12-05; rollback
+    for the current Qwen4 1M four-slot route) — one RTX PRO 6000 server, the rollback
+    `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` (Qwen4-35B-A3B Ultra on `strata-q4-lite`
+    `0.1.74`, one sequence, 131,072-token context, stock OMP `19.4.4`), every chat role on it.
+  - `routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0.json` (qualified, 2026-11-29;
+    rollback for the Qwen3.8 `v0.2.27` alternate route) — one 262K RTX PRO 6000 server, the rollback
+    `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0` (the same
+    standard-pack DFlash2 family on Strata v0.2.23 + OMP 19.3.0), every chat role on it.
 - **Earlier qualified history:** earlier RTX PRO 6000 routes (`v0.2.22` `df2` at 262K, owner 2026-11-27; `v0.2.16`
   `df2` at 262K, owner 2026-11-19; `v0.2.13`
   `df2` at 262K, owner 2026-11-09; `v0.2.12` `df2` and `v0.2.12` `df2tuned` at 262K, owner 2026-11-08; `v0.2.11` `df2`
@@ -54,8 +58,10 @@ continues to bind only `127.0.0.1` and requires its API key.
 - **Fleet routes:** no fleet route is currently published or qualified; the Strata v0.1.36 drafts for the removed
   RTX 4090 (one single-host route and a three-GPU fleet) were retired.
 
-The current Studio route targets only the PRO's current Qwen4 Ultra profile
-(`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`). The qualified `v0.2.27` alternate route
+The current Studio route targets only the PRO's current Qwen4 1M four-slot profile
+(`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`), rolling back to the `v0.2.27` 131K Qwen4
+route (`client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`, targeting
+`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`). The qualified `v0.2.27` Qwen3.8 alternate route
 `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4` targets the PRO's qualified 262K four-slot
 DFlash2 `df2` alternate
 (`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4`, rolling back to
@@ -63,25 +69,31 @@ DFlash2 `df2` alternate
 alternate route `client-rtxpro6000-262k-df2tuned-pledirect-kvvram-envpg-strata0.2.13-omp18.18.3` targets the PRO's
 qualified `df2tuned` tuned-pack alternate
 (`win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3`). The other
-qualified server profiles (the RTX 5090 Qwen4 Ultra current
-`win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`, the RTX 5090 262K `kvvram-kvgrow-envg` `v0.2.27`
+qualified server profiles (the RTX 5090 Qwen4 Ultra 131K current
+`win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`, its `v0.2.28` 1M alternate
+`win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5`, the RTX 5090 262K `kvvram-kvgrow-envg` `v0.2.27`
 alternate `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4` rolling back to
 `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0`, the RTX 5090 131K Coder `v0.2.23` alternate
 `win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0` rolling back to
 `win11-rtx5090-coder-iq1m-131k-strata0.2.22-omp19.2.1`, the RTX 5090 full-model IQ3_S 131K low-RAM resident `v0.2.13`
-alternate `win11-rtx5090-iq3s-131k-lowram-strata0.2.13-omp18.18.3`, and the RTX 3090 Qwen4 Balanced current
-`win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4`) are local-only and are not members of the Mac
+alternate `win11-rtx5090-iq3s-131k-lowram-strata0.2.13-omp18.18.3`, the RTX 3090 Qwen4 Balanced 131K current
+`win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4`, and its `v0.2.28` 1M alternate
+`win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5`) are local-only and are not members of the Mac
 Studio client route (`mac-studio-client`; [decision](DECISION.md)). Also local-only on `rtx3090-win-a`: the pair's
 `v0.2.27` Qwen3.8 alternate
 `win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4`
 (RTX 4090 + RTX 3090, 262K, `--draft-conf 0.5` DFlash2), rolling back to
 `win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0`.
 
-The current Qwen4 route's independent `releases/<route-id>/` ledger requires G23 (the authenticated remote-client route
-gate), which **passed on 2026-12-05** (`06:08:32-06:09:16Z`) from the Mac Studio client (`mac-studio-client`;
-[ledger](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/qualification.json),
-[restored-state](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/restored-state.json)),
-with `launch-omp` smoke rc 0. It is a first qualification (no predecessor or A/B).
+The current Qwen4 1M four-slot route's independent `releases/<route-id>/` ledger requires G23 (the authenticated
+remote-client route gate), which **passed on 2026-12-06** (`04:02:43-04:04:16Z`) together with `launch-omp` smoke from
+the Mac Studio client (`mac-studio-client`;
+[ledger](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/qualification.json),
+[restored-state](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/restored-state.json)).
+Its rollback, the `v0.2.27` Qwen4 131K route, passed G23 on `2026-12-05` (`06:08:32-06:09:16Z`) with `launch-omp`
+smoke rc 0
+([ledger](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/qualification.json),
+[restored-state](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/restored-state.json)).
 The `v0.2.27` Qwen3.8 alternate route's G23 first attempt (`04:22Z`) failed in `36 s` because the route's client root
 had no pinned OMP client (a lead setup miss; `launch-omp` smoke said so); after fetching it, G23 **passed on
 2026-12-05** (`04:35:52-04:36:47Z`) with stream TTFT through the tunnel `0.138 s` and `launch-omp` smoke rc 0
@@ -134,20 +146,21 @@ and client roots remain bound to the old fingerprint and must not be reused.
 
 ## Single remote client
 
-### Current Qwen4 131K route
+### Current Qwen4 1M four-slot route
 
-Use the Studio's current qualified Qwen4 route and a client root of its own. Its member, `rtxpro6000-win-a`, uses
-local port **18191**. Do not reuse the `0.2.27` `df2` alternate, `0.2.23` `df2` rollback, `0.2.22` `df2`, `0.2.16`
-`df2`, `0.2.13` `df2`, `0.2.13` `df2tuned`, `0.2.12` `df2`, `0.2.12` `df2tuned`, `0.2.11` `df2`, `0.2.11` `batchmtp`,
-`0.2.10` `kvvram-envpg`, `0.2.9` `kvvram-envpg`, `0.2.9` `batchmtp-pledirect` base, `0.2.8` batch-MTP, `0.2.8`
-`slots4-parking`, `0.2.7`, `0.2.3`, `0.2.1`, `0.1.44.1`, `0.1.43.1`, `0.1.43`, `0.1.42` or `0.1.41` client roots or
-their private bindings: they remain bound to those routes' identities.
+Use the Studio's current qualified Qwen4 1M four-slot route and a client root of its own. Its member,
+`rtxpro6000-win-a`, uses local port **18191**. Do not reuse the `0.2.27` Qwen4 131K rollback, `0.2.27` `df2` alternate,
+`0.2.23` `df2` rollback, `0.2.22` `df2`, `0.2.16` `df2`, `0.2.13` `df2`, `0.2.13` `df2tuned`, `0.2.12` `df2`, `0.2.12`
+`df2tuned`, `0.2.11` `df2`, `0.2.11` `batchmtp`, `0.2.10` `kvvram-envpg`, `0.2.9` `kvvram-envpg`, `0.2.9`
+`batchmtp-pledirect` base, `0.2.8` batch-MTP, `0.2.8` `slots4-parking`, `0.2.7`, `0.2.3`, `0.2.1`, `0.1.44.1`,
+`0.1.43.1`, `0.1.43`, `0.1.42` or `0.1.41` client roots or their private bindings: they remain bound to those routes'
+identities.
 
 From the repository checkout on the **client**:
 
 ```sh
-ROUTE=routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json
-ROOT="$HOME/omp-strata-client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4"
+ROUTE=routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json
+ROOT="$HOME/omp-strata-client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5"
 mkdir -p "$ROOT/state"
 install -m 600 examples/remote/bindings.example.json "$ROOT/state/bindings.json"
 ```
@@ -157,12 +170,13 @@ bindings. In the new private copy, set these public identity fields **before fet
 
 | Binding field | Current-route value |
 |---|---|
-| `route_id` | `client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` |
-| `route_fingerprint` | The `profile.fingerprint` in `releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/manifest.json` |
-| `members[0].server_profile` | `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` |
-| `members[0].server_fingerprint` | The `members[0].server_fingerprint` in `routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json` |
+| `route_id` | `client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5` |
+| `route_fingerprint` | The `profile.fingerprint` in `releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/manifest.json` |
+| `members[0].server_profile` | `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5` |
+| `members[0].server_fingerprint` | The `members[0].server_fingerprint` in `routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json` |
 | `members[0].label` / `members[0].local_port` | `rtxpro6000-win-a` / `18191` |
 | `roles` | The current route's complete role map, every role on `rtxpro6000-win-a` |
+
 Then edit only `members[0].alias`, `members[0].remote_root` and `members[0].remote_platform` in that private copy to
 match your installation. Ensure the matching server profile is installed, has generated its API key (`keygen`) and is
 running on `rtxpro6000-win-a` ([OPERATIONS.md](OPERATIONS.md#choosing-a-lane-and-running-it)), and establish host-key
@@ -186,11 +200,41 @@ client platform's pinned OMP binary. It never downloads the engine or model.
 `--bindings FILE` selects a private binding file instead of the default
 `<root>/state/bindings.json`.
 
+### Qualified 0.2.27 Qwen4 131K rollback route
+
+<details>
+<summary>Rollback procedure and 2026-12-05 G23 receipt (Strata v0.2.27 + OMP 19.4.4, PRO Qwen4 131K rollback)</summary>
+
+This route is the rollback for the current Qwen4 1M four-slot route. Its independent `releases/<route-id>/` ledger
+passed G23 on `2026-12-05` (`06:08:32-06:09:16Z`) from the Mac Studio client (`mac-studio-client`;
+[ledger](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/qualification.json),
+[restored-state](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/restored-state.json)),
+with `launch-omp` smoke rc 0. Start from the same template and set `route_id`
+`client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`, `route_fingerprint` from
+`releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/manifest.json`,
+`members[0].server_profile` `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`, and
+`members[0].server_fingerprint` from
+`routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json`, with the same member, port (`18191`)
+and roles. Keep this root separate from the current 1M route root.
+
+```sh
+ROUTE=routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json
+ROOT="$HOME/omp-strata-client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4"
+mkdir -p "$ROOT/state"
+install -m 600 examples/remote/bindings.example.json "$ROOT/state/bindings.json"
+# Set this route's identity fields and the private binding fields before running the commands below.
+python3 scripts/omp_strata.py fetch --profile "$ROUTE" --root "$ROOT" --only omp
+python3 scripts/omp_strata.py pull-key --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
+python3 scripts/omp_strata.py launch-omp --profile "$ROUTE" --root "$ROOT" --remote rtxpro6000-win-a
+```
+
+</details>
+
 ### Qualified 0.2.27 Qwen3.8 262K alternate route
 
-Use this route instead of the Qwen4 route when you need parallel OMP subagents (four batch slots on `rtxpro6000-win-a`)
-or a 262K context. Keep its root separate from the Qwen4 root. All routes use local port **18191**, so run
-only one at a time. Set `route_id` `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4`,
+Use this route instead of the Qwen4 route when you want the Qwen3.8-Flash-Next model with four batch slots, per-slot
+DFlash2 drafters and conversation parking on `rtxpro6000-win-a`. Keep its root separate from the Qwen4 roots. All
+routes use local port **18191**, so run only one at a time. Set `route_id` `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4`,
 `route_fingerprint` from
 `releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4/manifest.json`,
 `members[0].server_profile`
@@ -228,7 +272,7 @@ The v0.2.23 `df2` route qualified on 2026-11-29 under the owner's override of it
 miss against `v0.2.22`; its manifest has no blockers and `--require-ready` passes.
 
 These commands belong to the PRO's qualified **262K v0.2.23 `df2` DFlash2 rollback profile** (rollback for the Qwen3.8
-lane, not the current v0.2.27 Qwen4 profile). Start from the same template and set this route's identity before fetch,
+lane, not the current v0.2.28 Qwen4 1M four-slot profile). Start from the same template and set this route's identity before fetch,
 key pull or launch: `route_id` `client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0`,
 `route_fingerprint` from
 `releases/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0/manifest.json`,
