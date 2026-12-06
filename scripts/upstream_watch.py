@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from contextlib import ExitStack
 import copy
 import datetime as dt
 import hashlib
@@ -32,11 +33,11 @@ import urllib.request
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from omp_strata.common import (CHUNK, IntegrityError, atomic_write_bytes, flag_pairs, prerelease_tag, read_json, release_version,
                                sha256_bytes, sha256_file)
-from omp_strata.engine_component import QWEN_FORMAT, archive_markers, archive_name, inspect_archive
+from omp_strata.engine_component import Q4LITE_FORMAT, QWEN_FORMAT, archive_markers, archive_name, inspect_archive
 from omp_strata import dflash2, nvfp4, profile as strata_profile
 from omp_strata.install import GENERATED_CONFIG_KEYS, generated_config_keys, scrubbed_env
 from omp_strata.layout import has_terminal_layout, stock_relpath
-from omp_strata.ompcfg import CONTEXT_SAFETY_TOKENS
+from omp_strata.ompcfg import CHAT_ROLES, CONTEXT_SAFETY_TOKENS
 from omp_strata.profile import (BATCH_MTP_SINCE, CALIBRATION_DEFAULTS, CONVERSATION_CACHE_AUTO,
                                 CONVERSATION_CACHE_MIN_TOKENS, DFLASH2_START_FLAGS, DRAFTING_SINCE, DRAFTING_SLOTS_SINCE,
                                 ENGINE_ENV_GROUPS, ENGINE_ENV_REVIEWED_ENGINES, GPU_MODEL_ARCH,
@@ -44,7 +45,7 @@ from omp_strata.profile import (BATCH_MTP_SINCE, CALIBRATION_DEFAULTS, CONVERSAT
                                 SM86_VERIFY_HITS_MIN_VRAM_MIB, START_PATH_REVIEW_SINCE, STOCK_START_ENV_DEFAULTS,
                                 STOCK_START_POOL_ENV, STOCK_START_SINCE, UNSLOTH_RESIDENT_SETUP_ENV, Profile, engine_env_groups,
                                 engine_env_group_values, engine_env_preconditions, engine_env_union, gpu_requirements, load, validate)
-from omp_strata.receipts import schema_errors
+from omp_strata.receipts import gate_inventory, schema_errors
 from scripts import realhost_gates, render_compatibility
 from tests.unit.test_strata_surface import routes
 
@@ -415,6 +416,12 @@ FRESH_WRITE_0_2_27 = FRESH_WRITE_0_2_23 | {
     "write_setup_config": "7aefabc3e09a22f40c05b1089068d1e14987b29ff2f3d4d81a62a268e30abd19",
 }
 
+# e654c315: Qwen4 dispatches before the generic pack stamp. The writer adds state_epoch.
+SETUP_MAIN_0_2_28 = "14cb555e9adce8a0067bb656b42a9b7d048a79306f56a9af97f89f9890194bb9"
+FRESH_WRITE_0_2_28 = FRESH_WRITE_0_2_27 | {
+    "write_setup_config": "46e2c944a868f7732515699014c3df0a5ea27d6a1fa1d8c6ee45c2060f58c351",
+}
+
 # Select the latest applicable setup family. Exact server/engine reviews are a separate boundary.
 FLAT_SETUP_REVIEW = {
     "config": (SETUP_CONFIG_0_2_13, SETUP_CONFIG_PREAMBLE_0_2_13),
@@ -447,6 +454,10 @@ TERMINAL_SETUP_REVIEWS[(0, 2, 27)] = TERMINAL_SETUP_REVIEWS[(0, 2, 23)] | {
     "guards": MAIN_GUARDS_0_2_27,
     "fresh_writes": ((FRESH_WRITE_0_2_27, WRITE_CALL_0_2_10, True),),
     "helpers": (REVIEWED_HELPERS_0_2_27,),
+}
+TERMINAL_SETUP_REVIEWS[(0, 2, 28)] = TERMINAL_SETUP_REVIEWS[(0, 2, 27)] | {
+    "entry": (SETUP_MAIN_0_2_28, SETUP_SUPPORT_0_2_27),
+    "fresh_writes": ((FRESH_WRITE_0_2_28, WRITE_CALL_0_2_10, True),),
 }
 
 
@@ -691,6 +702,27 @@ class DownloadInventory:
                 raise
             raise Incomplete("release download inventory unavailable; no GitHub API fallback") from None
 
+    def _verified_download(self, asset, *, kind, out=None):
+        digest, size = hashlib.sha256(), 0
+        try:
+            with self.opener(urllib.request.Request(asset["url"], headers={"User-Agent": "omp-strata-upstream-watch"}),
+                             timeout=45) as response:
+                length = response.headers.get("Content-Length")
+                while block := response.read(CHUNK):
+                    digest.update(block)
+                    size += len(block)
+                    if out is not None:
+                        out.write(block)
+                if length is not None and int(length) != size:
+                    raise Incomplete(f"{kind} download is incomplete")
+        except (OSError, ValueError, TimeoutError, http.client.HTTPException) as exc:
+            if isinstance(exc, Incomplete):
+                raise
+            raise Incomplete(f"{kind} download unavailable; no retry or API fallback") from None
+        if not size or digest.hexdigest() != asset["sha256"]:
+            raise Incomplete(f"{kind} bytes differ from SHA256SUMS.txt")
+        return size
+
     def archive(self, asset):
         dest = Path(self.engine_archive) if self.engine_archive is not None else self.scratch / asset["name"]
         if dest.is_symlink():
@@ -702,27 +734,43 @@ class DownloadInventory:
             dest.parent.mkdir(parents=True, exist_ok=True)
             # A failed transfer never occupies the final name; publishing uses an exclusive link.
             with tempfile.NamedTemporaryFile(dir=dest.parent, prefix=".strata-engine-", delete=True) as out:
-                digest, size = hashlib.sha256(), 0
-                try:
-                    with self.opener(urllib.request.Request(asset["url"], headers={"User-Agent": "omp-strata-upstream-watch"}),
-                                     timeout=45) as response:
-                        length = response.headers.get("Content-Length")
-                        while block := response.read(1024 * 1024):
-                            digest.update(block)
-                            out.write(block)
-                            size += len(block)
-                        if length is not None and int(length) != size:
-                            raise Incomplete("engine archive download is incomplete")
-                except (OSError, ValueError, TimeoutError, http.client.HTTPException) as exc:
-                    if isinstance(exc, Incomplete):
-                        raise
-                    raise Incomplete("engine archive download unavailable; no retry or API fallback") from None
-                if not size or digest.hexdigest() != asset["sha256"]:
-                    raise Incomplete("engine archive bytes differ from SHA256SUMS.txt")
+                self._verified_download(asset, kind="engine archive", out=out)
                 out.flush()
                 os.link(out.name, dest)
         self.archive_path = dest
         return dest.stat().st_size
+
+    def _checksums(self, base):
+        sums = self.read(base + "SHA256SUMS.txt")
+        digests = {}
+        for line in sums.decode("utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = re.fullmatch(r"([0-9a-f]{64}) [ *]([A-Za-z0-9][A-Za-z0-9._-]*)", line)
+            if not row or row[2] in digests:
+                raise Incomplete("SHA256SUMS.txt has malformed or duplicate asset names/digests")
+            digests[row[2]] = row[1]
+        if not digests:
+            raise Incomplete("SHA256SUMS.txt inventory is empty")
+        return sums, digests
+
+    def omp_assets(self, tag, names):
+        """Verify stock OMP's published checksums and count bytes without saving a second binary copy."""
+        version(tag)
+        repo = REPOS["omp"]
+        base = f"https://github.com/{repo}/releases/download/{tag}/"
+        sums, digests = self._checksums(base)
+        if missing := next((name for name in names if name not in digests), None):
+            raise Incomplete(f"OMP SHA256SUMS.txt lacks {missing}; no GitHub API fallback")
+        pins = {}
+        snapshot = {"repository": repo, "tag": tag, "provenance": "github-release-downloads"}
+        for name in names:
+            asset = {"name": name, "url": base + name, "sha256": digests[name]}
+            asset["bytes"] = self._verified_download(asset, kind=f"OMP {name}")
+            pins[name] = artifact_pin(snapshot, asset)
+        if self.read(base + "SHA256SUMS.txt") != sums:
+            raise Incomplete("OMP release checksums changed during download discovery")
+        return pins
 
     def discover(self, repo, tag, *, allow_prerelease=False):
         return self._discover(repo, tag, allow_prerelease=allow_prerelease, select_engine=select_strata_assets)
@@ -735,17 +783,7 @@ class DownloadInventory:
             return {"state": "skipped", "tag": tag, "reason": "prerelease tag"}
         before = self.resolve_tag(repo, tag)
         base = f"https://github.com/{repo}/releases/download/{tag}/"
-        sums = self.read(base + "SHA256SUMS.txt")
-        digests = {}
-        for line in sums.decode("utf-8").splitlines():
-            if not line.strip():
-                continue
-            row = re.fullmatch(r"([0-9a-f]{64}) [ *]([A-Za-z0-9][A-Za-z0-9._-]*)", line)
-            if not row or row[2] in digests:
-                raise Incomplete("SHA256SUMS.txt has malformed or duplicate asset names/digests")
-            digests[row[2]] = row[1]
-        if not digests:
-            raise Incomplete("SHA256SUMS.txt inventory is empty")
+        sums, digests = self._checksums(base)
         documents = {"SHA256SUMS.txt": {"url": base + "SHA256SUMS.txt", "sha256": sha256_bytes(sums), "bytes": len(sums)}}
 
         def document(name):
@@ -2780,6 +2818,11 @@ def report(api, root, watch, *, strata_src=None, pinned_tag=None, strata_tag=Non
             result["checklist"] = checklist(strata_src, old, new)
             assets = next((row.get("assets") or () for row in strata_rows
                            if isinstance(row, dict) and row.get("tag_name") == new), ())
+            if (new.removeprefix("v"), Q4LITE_FORMAT.component_id) in COMPONENT_ENGINE_SOURCE_REVIEWS:
+                qwen4_check = _component_engine_checklist(strata_src, new, assets=assets,
+                                                         component_id=Q4LITE_FORMAT.component_id)
+                if qwen4_check is not None:
+                    result["checklist"]["qwen4_component_engine"] = qwen4_check
             component_check = _component_engine_checklist(strata_src, new, assets=assets)
             if component_check is not None:
                 result["checklist"]["component_engine"] = component_check
@@ -3420,8 +3463,8 @@ def review_component_engine(src, tag, tag_commit, component, archive_path, *,
             "manifest_sha256": pin["manifest_sha256"], "markers_checked": len(expected), "note": note}
 
 
-def _component_engine_checklist(src, tag, tag_commit=None, *, assets=(), selected=None):
-    review = _component_engine_review_entry(tag, COMPONENT_ENGINE_SOURCE_REVIEWS)
+def _component_engine_checklist(src, tag, tag_commit=None, *, assets=(), selected=None, component_id=QWEN_FORMAT.component_id):
+    review = _component_engine_review_entry(tag, COMPONENT_ENGINE_SOURCE_REVIEWS, component_id)
     # Historical report bytes did not include the v0.2.22 source diff (the draft still checks it).
     if review is None or "archive" not in review:
         return None
@@ -3432,7 +3475,7 @@ def _component_engine_checklist(src, tag, tag_commit=None, *, assets=(), selecte
         assets = (selected,)
     commit = (tag_commit or git(src, "rev-parse", f"{tag}^{{commit}}").strip()
               if review["kind"] == "unpublished" else tag_commit)
-    status, note = _component_engine_status(src, tag, commit, QWEN_FORMAT.component_id, review)
+    status, note = _component_engine_status(src, tag, commit, component_id, review)
     for asset in assets:
         if asset["name"] == review["archive"]:
             digest = asset.get("sha256", asset.get("digest"))
@@ -4312,6 +4355,17 @@ def main(argv=None):
     create.add_argument("--python-lock",
                         help="repository lock under locks/ that replaces the predecessor's when stock requirements.txt "
                              "or consumed runtime inputs changed; pin those requirements, reviewed transitives and CUDA_WHEELS")
+    q4 = sub.add_parser("draft-qwen4", help="append-only unqualified stock Qwen4 profile and optional Studio route")
+    q4.add_argument("--from", dest="predecessor", type=Path, required=True, help="the card's v0.2.27 Qwen4 131K profile")
+    q4.add_argument("--strata-tag", required=True)
+    q4.add_argument("--strata-src", type=Path, required=True, help="read-only Strata checkout at --strata-tag")
+    q4.add_argument("--omp-tag", required=True)
+    q4.add_argument("--engine-archive", type=Path, help="local reviewed q4-lite archive (required for v0.2.28)")
+    q4.add_argument("--context", type=int, default=131072, help="context in tokens (default: 131072)")
+    q4.add_argument("--parallel", type=int, default=1, metavar="N", help="pinned request slots (default: 1)")
+    q4.add_argument("--studio-route", action="store_true", help="also draft the single-server RTX PRO 6000 Studio route")
+    q4.add_argument("--anonymous", action="store_true", help="never read tokens or invoke gh auth token")
+    q4.add_argument("--no-github-api", action="store_true", help="public Git and checksum-verified OMP release downloads")
     args = parser.parse_args(argv)
     anonymous = args.anonymous or args.no_github_api or (args.command == "report" and args.candidate_only)
     api = API(token=None if anonymous else auth_token(), allow_github=not args.no_github_api)
@@ -4321,8 +4375,9 @@ def main(argv=None):
             if args.command == "report" and not args.candidate_only:
                 raise Incomplete("--no-github-api requires --candidate-only for report; no global news fallback")
             scratch = tempfile.TemporaryDirectory(prefix="strata-release-downloads-")
-            downloads = DownloadInventory(scratch.name, platform=args.platform, backend=args.backend,
-                                          variant=args.variant, engine_archive=args.engine_archive)
+            downloads = (DownloadInventory(scratch.name) if args.command == "draft-qwen4" else
+                         DownloadInventory(scratch.name, platform=args.platform, backend=args.backend,
+                                           variant=args.variant, engine_archive=args.engine_archive))
         elif args.command == "report" and args.engine_archive is not None:
             raise Incomplete("report --engine-archive requires --no-github-api")
         if args.command == "report":
@@ -4350,9 +4405,9 @@ def main(argv=None):
         kwargs.pop("anonymous")
         kwargs.pop("no_github_api")
         kwargs["downloads"] = downloads
-        result = draft(api, ROOT, **kwargs)
+        result = (draft_qwen4 if args.command == "draft-qwen4" else draft)(api, ROOT, **kwargs)
         print(json.dumps(result, indent=2))
-        print("Metadata check only; no files or binaries written." if args.check else
+        print("Metadata check only; no files or binaries written." if getattr(args, "check", False) else
               "Draft created; all gates not_run, no receipts inherited.", file=sys.stderr)
         return 0
     except (Incomplete, OSError, ValueError, KeyError, TypeError, StopIteration, NameError) as exc:
@@ -4365,7 +4420,7 @@ def main(argv=None):
             scratch.cleanup()
 
 
-QWEN4_SOURCE_REVIEWS = {
+_QWEN4_SOURCE_REVIEWS_0_2_27 = {
     "setup.py": "f7bb0c9b665c8f0199b7be18ab6e07c0eb0f6c152bc45ca37177538f628d974c",
     "strata_control/qwen4_family.py": "74bbf5b279f84211fe29aa266856b5e16204026fbf0b3b5960e794836ec4d229",
     "strata_control/qwen4_fit.py": "eae2f6dab5fa34e858f5745af0b46f7077dcb03c72dc7ecc70be026b85d831cc",
@@ -4384,72 +4439,289 @@ QWEN4_SOURCE_REVIEWS = {
     "strata_control/user_args.py": "50990c336ee1ea1d63ce8f3f556824631fe5a7b201525bb82f63d163d5a2ee4e",
 }
 
+QWEN4_SOURCE_REVIEWS = {
+    "v0.2.27": _QWEN4_SOURCE_REVIEWS_0_2_27,
+    "v0.2.28": _QWEN4_SOURCE_REVIEWS_0_2_27 | {
+        "setup.py": "bd0bffcab45a027b9c7a0b5fc10b807407acdc60bdebb809783dea9b937e1881",
+        "strata_control/qwen4_family.py": "ef4d2c686b6a7d44ec3929f49144886ebea60dd72521dfcc807fa2d325859f57",
+        "strata_control/qwen4_fit.py": "75359b29d45862aaa7d544ec0781dfb587ca73c371d48bd59b097d5d2167a108",
+        "strata_control/feed.py": "7b55bd4d14f19eae5a6a491afd7f78c66e979a22a40e7d3b1c2b0886598d7541",
+        "strata_control/updater.py": "98c1fcd6320a24d5d631b99d9db254ea848478ea040f033ede64a50ace3090a9",
+        "serve/qwen4_kind.py": "143a1058edeefcab0e264c7eaee00368bd70586225391762148d8a2a0c508291",
+        "strata_control/state_epoch.py": "5636af61082e78f209edf5a91626e03e813619514955a99d4d3151165aff8738",
+        "strata_control/prepared_files.py": "b33ecff7dd850267fa623e6b26903f284a56b66696c7c2d8460634767d0a2e08",
+        "tools/download_source.py": "9928a1fed767b2f5e43042ae1888006362eecbb895e91efca15a0c30eb12725f",
+        "strata_control/atomic.py": "694ccad37b34150c747c4bd54baef8bd4c5f751b8dc31b54d2abeee9afc8bd01",
+        "strata_control/runtime.py": "1ec915a0f2eee06895083302dbf67d942cdab2e9a5a612dc717a554dfcf033ce",
+        "strata_control/presets.py": "c803e8207bb92a9431df5cb0d0f00ed980404e4a8c4fef98b6bd4d5421a777eb",
+    },
+}
+
 COMPONENT_ENGINE_SOURCE_REVIEWS[("0.2.27", "strata-q4-lite")] = {
     "kind": "diff", "build_commit": "4b13772d7b0a",
     "allowed": frozenset({"engine/CMakeLists.txt", "engine/src/kernels/cuda/verify_kernels.cu"}),
 }
+COMPONENT_ENGINE_SOURCE_REVIEWS[("0.2.28", "strata-q4-lite")] = {
+    "kind": "diff", "release_commit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
+    "build_commit": "ecd2427a19c2", "build_id": "ecd2427a19c2+cuda13.0",
+    "archive": "strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz",
+    "archive_sha256": "09c07620d847c1baa2b82956fbd83fad15fd3d1831e06f42c0945c7934c5ab10",
+    "manifest_sha256": "88c1672f600cb39c937aad4e8f1650341429a460cfb89294616ceb8b5e03a68b",
+    "member": "strata-q4-lite.exe",
+    "allowed": frozenset({
+        "engine/CMakeLists.txt",
+        "engine/include/strata/ling32/ling32_vision.hpp",
+        "engine/include/strata/spec/suffix_drafter.hpp",
+        "engine/metal/CMakeLists.txt",
+        "engine/metal/tests/test_prompt_workspace.py",
+        "engine/src/kernels/cuda/qsa_prompt_attn.cu",
+        "engine/src/ling32/ling32_vision.cpp",
+        "engine/src/ling32/ling32_vision_gpu.cu",
+        "engine/src/program/generate.cpp",
+        "engine/src/q4lite/CMakeLists.txt",
+        "engine/src/q4lite/q4_draft.cpp",
+        "engine/src/q4lite/q4_draft.hpp",
+        "engine/src/q4lite/q4_draft_sim.cpp",
+        "engine/src/q4lite/q4_draft_test.cpp",
+        "engine/src/q4lite/q4_engine.cu",
+        "engine/src/q4lite/q4_engine.hpp",
+        "engine/src/q4lite/q4_gdn.cu",
+        "engine/src/q4lite/q4_hc.cu",
+        "engine/src/q4lite/q4_main.cpp",
+        "engine/src/q4lite/q4_mtp.cu",
+        "engine/src/q4lite/q4_mtp.hpp",
+        "engine/src/q4lite/q4_mtp_reserve.hpp",
+        "engine/src/q4lite/q4_serve.hpp",
+        "engine/src/q4lite/q4_serve_batch.hpp",
+        "engine/src/q4lite/q4_spec.cu",
+        "engine/src/q4lite/q4_spec.hpp",
+        "engine/src/q4lite/q4_vision.hpp",
+        "engine/src/q4lite/sycl/port/q4_engine.cu",
+        "engine/src/q4lite/sycl/port/q4_mixers_fn.cu",
+        "engine/src/q4lite/sycl/port/q4_stageprof.hpp",
+        "engine/src/q4lite/sycl/port/sycl/q4_sy_attn.cpp",
+        "engine/src/q4lite/sycl/port/sycl/q4_sy_gdn.cpp",
+        "engine/src/spec/suffix_drafter.cpp",
+        "engine/tests/q4lite/q4_mtp_reserve_test.cpp",
+        "engine/tests/q4lite/q4_vision_client.py",
+        "engine/tests/q4lite/q4_vision_gate.sh",
+        "engine/tests/q4lite/q4_vision_prompt_test.cpp",
+        "engine/tests/q4lite/q4_vision_speed.py",
+    }),
+    "present": dict.fromkeys(("mixers state arena", "VRAM reserve", "q4lite-usage", "batch_slots=",
+                              "PLE table: %s in RAM", "chunks from free card memory", "MTP drafter off",
+                              "stay in the model file", "forward_spec: speculative windows run in slot 0 only"), 1),
+    "absent": ("chunks taken from the experts",),
+}
 
 
-def qwen4_source_review(control_root):
+def qwen4_source_reviews(tag):
+    try:
+        return QWEN4_SOURCE_REVIEWS[tag]
+    except KeyError:
+        raise Incomplete(f"no reviewed stock Qwen4 sources for {tag}") from None
+
+
+def qwen4_source_review(control_root, tag):
     """Full AST, not just the two entry points: includes setup main, all setup helpers and server engine_args."""
-    for name, digest in QWEN4_SOURCE_REVIEWS.items():
-        if reviewed_hash(ast.parse((control_root / name).read_text(encoding="utf-8"))) != digest:
+    for name, digest in qwen4_source_reviews(tag).items():
+        try:
+            actual = reviewed_hash(ast.parse((control_root / name).read_text(encoding="utf-8")))
+        except (OSError, SyntaxError, UnicodeError):
+            raise Incomplete(f"stock Qwen4 path unreadable: {name}") from None
+        if actual != digest:
             raise Incomplete(f"stock Qwen4 path changed: {name}")
 
 
-def qwen4_draft_files(stock, base, gpu_model):
-    """Offline, reviewable generator. Base supplies only the admitted tuple's common OMP/lock and host floors.
+_QWEN4_CARD_LABELS = {
+    "NVIDIA GeForce RTX 3090": "rtx3090",
+    "NVIDIA GeForce RTX 5090": "rtx5090",
+    "NVIDIA RTX PRO 6000 Blackwell Workstation Edition": "rtxpro6000",
+}
+_QWEN4_CONTEXT_LABELS = {131072: "131k", 262144: "262k", 524288: "512k", 1048576: "1m"}
+_QWEN4_OMP_ASSETS = {"windows-x64": "omp-windows-x64.exe", "darwin-arm64": "omp-darwin-arm64",
+                    "linux-x64": "omp-linux-x64"}
 
-    Return bytes; never replace or inherit a qualified release's ledger.
-    """
+
+def qwen4_draft_files(stock, base, gpu_model, *, strata_tag="v0.2.27", context=131072, parallel=1,
+                      omp=None, engine_archive=None, root=ROOT):
+    """Verify the reviewed stock sources and return unqualified server draft bytes."""
     from omp_strata import qwen4
-    review = _component_engine_review_entry(qwen4.TAG, COMPONENT_ENGINE_SOURCE_REVIEWS, qwen4.COMPONENT_ID)
+
+    qwen4_source_reviews(strata_tag)
+    row = qwen4.tuple_row(strata_tag)
     if (base["strata"]["commit"] != qwen4.COMMIT or base["omp"]["tag"] != "v19.4.4"
-            or git(stock, "rev-parse", "HEAD").strip() != qwen4.COMMIT):
-        raise Incomplete("Qwen4 drafts require the exact admitted stock tuple")
-    qwen4_source_review(stock / "terminal")
-    for tag in ("v0.2.26", qwen4.TAG):
-        _review_component_engine_source(stock, tag, review["build_commit"], allowed=review["allowed"])
-    build, gpu, display = qwen4.CARDS[gpu_model]
+            or git(stock, "rev-parse", "HEAD").strip() != row.commit):
+        raise Incomplete("Qwen4 drafts require the admitted v0.2.27 predecessor and a checkout at the reviewed tag commit")
+    if type(context) is not int or context not in row.contexts:
+        raise Incomplete(f"Qwen4 {strata_tag} does not admit a {context}-token context")
+    if type(parallel) is not int or parallel < 1 or (not row.slots and parallel != 1):
+        raise Incomplete(f"Qwen4 {strata_tag} does not admit {parallel} request slots")
+    if gpu_model not in qwen4.CARDS:
+        raise Incomplete("Qwen4 drafts require a reviewed GPU model")
+    review = _component_engine_review_entry(strata_tag, COMPONENT_ENGINE_SOURCE_REVIEWS, qwen4.COMPONENT_ID)
+    qwen4_source_review(stock / "terminal", strata_tag)
+    artifacts = qwen4.artifacts(strata_tag)
+    if "archive" in review:
+        if engine_archive is None:
+            raise Incomplete(f"Qwen4 {strata_tag} drafting requires --engine-archive {row.package}")
+        try:
+            component = inspect_archive(engine_archive, artifacts["engine_archive"], format=Q4LITE_FORMAT)
+        except IntegrityError:
+            raise Incomplete(f"Qwen4 {strata_tag} engine archive failed verification") from None
+        if component["engine_version"] != row.engine_version or component["pin"] != row.component:
+            raise Incomplete("Qwen4 engine component manifest differs from the reviewed tuple")
+        review_component_engine(stock, strata_tag, row.commit, component, engine_archive, component_id=qwen4.COMPONENT_ID)
+    else:
+        for tag in (strata_profile.engine_release_tag(strata_tag, qwen4.COMPONENT_ID), strata_tag):
+            _review_component_engine_source(stock, tag, review["build_commit"], allowed=review["allowed"])
     host = dict(base["host"])
+    build, gpu, display = qwen4.CARDS[gpu_model]
     card, = (c for c in gpu_requirements(host) if c["gpu_model"] == gpu_model)
     if card["gpu_index"] != gpu or card.get("display_attached", False) != display:
         raise Incomplete("Qwen4 card does not match predecessor GPU ordinal and display role")
     host.pop("gpus", None)
     host.update(gpu_model=gpu_model, gpu_index=gpu, display_attached=display,
                 min_gpu_vram_mib=card["min_gpu_vram_mib"], min_free_disk_gib=90)
-    label = {"NVIDIA GeForce RTX 3090": "rtx3090", "NVIDIA GeForce RTX 5090": "rtx5090",
-             "NVIDIA RTX PRO 6000 Blackwell Workstation Edition": "rtxpro6000"}[gpu_model]
-    pid = f"win11-{label}-qwen4-{build.lower()}-pleq8-mtp-131k-strata0.2.27-omp19.4.4"
+    omp = base["omp"] if omp is None else omp
+    label = _QWEN4_CARD_LABELS[gpu_model]
+    slots_token = f"-slots{parallel}" if parallel > 1 else ""
+    pid = (f"win11-{label}-qwen4-{build.lower()}-pleq8-mtp-{_QWEN4_CONTEXT_LABELS[context]}{slots_token}"
+           f"-strata{strata_tag.removeprefix('v')}-omp{omp['version']}")
+    capacity = ("one text sequence" if (strata_tag, omp["tag"], context) == (qwen4.TAG, "v19.4.4", qwen4.CONTEXT) else
+                f"{context:,}-token context, {parallel} request slot{'s' if parallel != 1 else ''}")
     data = {"profile_id": pid, "schema_version": 1, "status": "draft", "host": host,
-            "description": f"Stock Qwen4-35B-A3B {build} on {gpu_model}, native Windows, one text sequence, "
+            "description": f"Stock Qwen4-35B-A3B {build} on {gpu_model}, native Windows, {capacity}, "
                            "PLE Q8_0, int8 KV and stock MTP Auto. No inherited hardware qualification.",
-            "strata": {"repository": base["strata"]["repository"], "tag": qwen4.TAG, "commit": qwen4.COMMIT,
-                       "engine_version": qwen4.ENGINE_VERSION, "engine_component": qwen4.COMPONENT,
-                       "artifacts": qwen4.artifacts(), "model_name": qwen4.model_name(build),
-                       "expected_engine_flags": qwen4.stock_flags(), "undeclared_tool_calls": "call",
-                       "python_lock": base["strata"]["python_lock"], "setup_args": qwen4.setup_args(build, gpu)},
-            "omp": {**base["omp"], "context_window": qwen4.CONTEXT}, "model": qwen4.model_pin(build),
+            "strata": {"repository": base["strata"]["repository"], "tag": strata_tag, "commit": row.commit,
+                       "engine_version": row.engine_version, "engine_component": row.component,
+                       "artifacts": artifacts, "model_name": qwen4.model_name(build),
+                       "expected_engine_flags": qwen4.stock_flags(context), "undeclared_tool_calls": "call",
+                       "python_lock": base["strata"]["python_lock"],
+                       "setup_args": qwen4.setup_args(build, gpu, context, parallel=parallel if row.slots else None)},
+            "omp": {**omp, "context_window": context}, "model": qwen4.model_pin(build),
             "server": {**base["server"], "ready_timeout_s": 900}, "capabilities": base["capabilities"]}
     errors = validate(data)
     if errors:
-        raise Incomplete("; ".join(errors))
-    path = f"profiles/{pid}.json"
-    fingerprint = Profile(Path(path), data).fingerprint
-    ledger = read_json(ROOT / "docs/handoff/2026-09-30/acceptance_matrix.json")
-    ledger.update(prepared_date="2026-12-04", profile_id=pid, profile_fingerprint=fingerprint, execution_performed=False)
+        raise Incomplete("draft profile rejected: " + "; ".join(errors))
+    profile = Profile(Path("profiles") / f"{pid}.json", data)
+    prepared = "2026-12-04" if strata_tag == qwen4.TAG else git(stock, "show", "-s", "--format=%cs", row.commit).strip()
+    ledger = read_json(root / "docs/handoff/2026-09-30/acceptance_matrix.json")
+    ledger.update(prepared_date=prepared, profile_id=pid, profile_fingerprint=profile.fingerprint, execution_performed=False)
     for gate in ledger["gates"]:
         gate.update(status="not_run", receipts=[], receipt_paths=[], note=None)
-    release = f"releases/{pid}"
+    return _qwen4_release_files(profile, ledger, data["capabilities"], ["Draft: no gate has run on this tuple yet."])
+
+
+def _qwen4_release_files(subject, ledger, capabilities, blockers):
+    path, release = subject.path.as_posix(), f"releases/{subject.id}"
     ledger_bytes = json_bytes(ledger)
-    manifest = {"schema_version": 1, "candidate_id": pid, "status": "draft",
-                "profile": {"path": "../../" + path, "fingerprint": fingerprint},
+    manifest = {"schema_version": 1, "candidate_id": subject.id, "status": "draft",
+                "profile": {"path": "../../" + path, "fingerprint": ledger["profile_fingerprint"]},
                 "qualification": {"ledger": "qualification.json", "ledger_sha256": sha256_bytes(ledger_bytes)},
-                "capabilities": data["capabilities"], "claims": {"comparative_claims": False, "engine_only_comparison": False},
+                "capabilities": capabilities, "claims": {"comparative_claims": False, "engine_only_comparison": False},
                 "install": {"generated_files": [], "runtime_identity_sha256": None}, "publication_authorized": False,
-                "blockers": ["Draft: no gate has run on this tuple yet."]}
-    return {path: json_bytes(data), release + "/manifest.json": json_bytes(manifest),
+                "blockers": blockers}
+    if isinstance(subject, strata_profile.ClientRoute):
+        manifest["kind"] = "client-route"
+    return {path: json_bytes(subject.data), release + "/manifest.json": json_bytes(manifest),
             release + "/qualification.json": ledger_bytes}
+
+
+def _qwen4_studio_route_files(profile):
+    rid = "client-" + profile.id.removeprefix("win11-")
+    label = "rtxpro6000-win-a"
+    data = {"schema_version": 1, "kind": "client-route", "profile_id": rid, "status": "draft",
+            "members": [{"label": label, "local_port": 18191, "server_profile": profile.id,
+                         "server_fingerprint": profile.fingerprint}],
+            "roles": dict.fromkeys(CHAT_ROLES, label), "agents": {}}
+    route = strata_profile.ClientRoute(Path("routes") / f"{rid}.json", data, {label: profile})
+    gate = gate_inventory()["G23"] | {
+        "required": "always", "title": "Authenticated remote OMP route",
+        "pass_condition": "Every route member passes auth, tunnel failure, transcript resume and client/server restart "
+                          "checks; server qualification remains independent.",
+        "status": "not_run", "receipts": [], "receipt_paths": [],
+        "note": "Draft route; G23 has not run. It needs an operator-approved window on the server host.",
+    }
+    ledger = {"schema_version": 1, "profile_id": route.id, "profile_fingerprint": route.fingerprint, "gates": [gate]}
+    caps = {key: key == "remote_client" for key in profile.data["capabilities"]}
+    return _qwen4_release_files(route, ledger, caps, [
+        "G23 has not run: no real-host tunnel, failure or restart proof from a client.",
+        "Each referenced server keeps its own independent qualification; this route inherits none of its evidence.",
+    ])
+
+
+def _write_qwen4_drafts(root, *drafts):
+    """Preflight both candidates before reserving either; keep an existing complete draft byte-for-byte."""
+    pending = []
+    for draft_files in drafts:
+        files = {root / name: content for name, content in draft_files.items()}
+        release = next(path.parent for path in files if path.name == "manifest.json")
+        if release.exists() or release.is_symlink() or any(path.exists() or path.is_symlink() for path in files):
+            if (release.is_symlink() or not release.is_dir()
+                    or set(release.iterdir()) != {path for path in files if path.parent == release}
+                    or any(path.is_symlink() or not path.is_file() or path.read_bytes() != content
+                           for path, content in files.items())):
+                raise Incomplete("profile, route or release ledger already exists with different bytes; nothing overwritten")
+        else:
+            pending.append((release, files))
+    with ExitStack() as rollback:
+        for release, files in pending:
+            release.mkdir()
+            rollback.callback(release.rmdir)
+            for path, content in files.items():
+                with path.open("xb") as target:
+                    rollback.callback(path.unlink)
+                    target.write(content)
+        rollback.pop_all()
+
+
+def draft_qwen4(api, root, predecessor, *, strata_tag, strata_src, omp_tag, context, parallel,
+                engine_archive=None, studio_route=False, downloads=None):
+    from omp_strata import qwen4
+    from scripts.campaign import campaign_lock
+
+    qwen4_source_reviews(strata_tag)
+    original = load(predecessor)
+    base = original.data
+    if (not qwen4.is_pinned(base) or base["strata"]["tag"] != qwen4.TAG
+            or base["strata"]["setup_args"]["context"] != qwen4.CONTEXT or base["omp"]["tag"] != "v19.4.4"):
+        raise Incomplete("--from must be the card's Qwen4 131K v0.2.27 / OMP v19.4.4 profile")
+    gpu_model = base["host"]["gpu_model"]
+    if studio_route and _QWEN4_CARD_LABELS[gpu_model] != "rtxpro6000":
+        raise Incomplete("--studio-route requires the RTX PRO 6000 Qwen4 predecessor")
+    if not omp_tag.startswith("v") or prerelease_tag(omp_tag):
+        raise Incomplete("--omp-tag must be a stable stock OMP release tag (vMAJOR.MINOR.PATCH)")
+    repo = REPOS["omp"]
+    resolve = downloads.resolve_tag if downloads is not None else api.commit
+    omp_commit, tag_object = resolve(repo, omp_tag)
+    prior = base["omp"]
+    if omp_tag == prior["tag"]:
+        if omp_commit != prior["source_commit"]:
+            raise Incomplete("OMP git tag differs from the predecessor's immutable source pin")
+        assets = {pin["file"]: pin for pin in prior["artifacts"].values()}
+        omp = prior
+    else:
+        names = tuple(_QWEN4_OMP_ASSETS.values())
+        assets = (api.assets(repo, omp_tag, names) if downloads is None else downloads.omp_assets(omp_tag, names))
+        # Both paths verify the same published pin, so the transport does not change the profile fingerprint.
+        omp = prior | {"tag": omp_tag, "version": omp_tag.removeprefix("v"), "source_commit": omp_commit,
+                       "artifacts": {platform: assets[name] | {"sha256_source": f"GitHub release SHA-256 for {repo} {omp_tag}"}
+                                     for platform, name in _QWEN4_OMP_ASSETS.items()}}
+    server = qwen4_draft_files(strata_src, base, gpu_model, strata_tag=strata_tag, context=context, parallel=parallel,
+                               omp=omp, engine_archive=engine_archive, root=root)
+    path = next(name for name in server if name.startswith("profiles/"))
+    profile = Profile(Path(path), json.loads(server[path]))
+    route = _qwen4_studio_route_files(profile) if studio_route else {}
+    if resolve(repo, omp_tag) != (omp_commit, tag_object):
+        raise Incomplete("OMP git tag changed during drafting")
+    with campaign_lock(root):
+        check_frozen_client(root, omp_tag, omp_commit, tag_object, assets)
+        _write_qwen4_drafts(root, server, *((route,) if route else ()))
+    return {"profile": path, "fingerprint": profile.fingerprint, "predecessor": original.id,
+            "manifest": f"releases/{profile.id}/manifest.json",
+            **({"route": next(name for name in route if name.startswith("routes/")),
+                "route_manifest": f"releases/client-{profile.id.removeprefix('win11-')}/manifest.json"} if route else {})}
 
 
 if __name__ == "__main__":

@@ -240,6 +240,73 @@ references them any more, so a later install of an existing profile may fail onc
 the rewritten commits. The same notes number the hotfix `v0.1.40.1` with four parts, which `upstream_watch`
 now reads (stock setup reads it as 0.1.40).
 
+## Stock Strata v0.2.28 (Qwen4)
+
+[Strata v0.2.28](https://github.com/Niko1221/Strata/tree/v0.2.28) at
+`e654c31512de7dce66cd767c210ffb28d8e26fb9` (Control 0.1.75.0), Windows CUDA 13
+`strata-q4-lite` 0.1.75.1, and [stock OMP v19.4.5](https://github.com/can1357/oh-my-pi/releases/tag/v19.4.5)
+at `0c829830874b67f7e2a7759126e42890ca4d44c3` form the Qwen4 draft tuple. The later Control 0.1.75.2 zip
+is not the pinned tree. The model revision, PLE Q8_0 and MTP sidecars, and the
+[Windows wheel lock](../locks/strata-python-cp313-win_amd64-strata0.2.27.txt) are unchanged. No hardware
+qualification is inherited from the 131K profiles.
+
+### Offline setup and start review
+
+The release-floor and Qwen4 AST pins were recomputed under Python 3.13 against `terminal/` at `e654c315`.
+Unlisted v0.2.27 pins in the Qwen4 row are unchanged.
+
+| Boundary | SHA-256 | Review |
+| --- | --- | --- |
+| `setup.py` `main` | `14cb555e9adce8a0067bb656b42a9b7d048a79306f56a9af97f89f9890194bb9` | The GGUF role and placement options and the `--set-source` early return are not requested. Qwen4 dispatches before the generic pack stamp. |
+| `setup.py` `write_setup_config` | `46e2c944a868f7732515699014c3df0a5ea27d6a1fa1d8c6ee45c2060f58c351` | Adds `state_epoch.stamp(cfg)` before recording `args_written`; carry and the projected caller are unchanged. |
+| `setup.py` (full module) | `bd0bffcab45a027b9c7a0b5fc10b807407acdc60bdebb809783dea9b937e1881` | The explicit `.strata` model skips GGUF/Metal preparation. With own files, new source selection and Vision discovery fetch nothing. The post-carry cleaner drops stale Loop/MTP-off settings without changing the pinned text argv. |
+| `strata_control/qwen4_family.py` | `ef4d2c686b6a7d44ec3929f49144886ebea60dd72521dfcc807fa2d325859f57` | The staged engine unlocks 1M and slots. PLE Q8_0, int8 K/V, MTP Auto and effort high remain explicit choices; no vision or RAM-reserve flag is used. |
+| `strata_control/qwen4_fit.py` | `75359b29d45862aaa7d544ec0781dfb587ca73c371d48bd59b097d5d2167a108` | The context ceiling is 1,048,576 with installed engine ≥ 0.1.75. The fit estimate is advisory; explicit `--kv int8` skips automatic KV step-down. |
+| `strata_control/feed.py` | `7b55bd4d14f19eae5a6a491afd7f78c66e979a22a40e7d3b1c2b0886598d7541` | CUDA variant selection is less sticky, but the pinned local feed offers no newer Windows CUDA q4-lite than the installed 0.1.75.1. `update_one` returns `current` before any download. |
+| `strata_control/updater.py` | `98c1fcd6320a24d5d631b99d9db254ea848478ea040f033ede64a50ace3090a9` | New fallback-pin expiration belongs to managed runtime start; the integration invokes `serve/server.py` directly. |
+| `serve/qwen4_kind.py` | `143a1058edeefcab0e264c7eaee00368bd70586225391762148d8a2a0c508291` | Takes the pinned config slot count before calculating a default. One slot emits no `--parallel`; more than one appends the exact count. A stock slot warning still refuses. |
+| `strata_control/state_epoch.py` | `5636af61082e78f209edf5a91626e03e813619514955a99d4d3151165aff8738` | `stamp` writes exactly `state_epoch: 1`. Setup verification requires it; the helper does no filesystem or network I/O. |
+| `strata_control/prepared_files.py` | `b33ecff7dd850267fa623e6b26903f284a56b66696c7c2d8460634767d0a2e08` | Imported by setup; only GGUF views, generic packs and GGUF drafter runtimes receive its stamps, not the `.strata` path. |
+| `tools/download_source.py` | `9928a1fed767b2f5e43042ae1888006362eecbb895e91efca15a0c30eb12725f` | Imported by setup. Its mirror probes only run in download branches; the settings write is opt-in and unused. |
+| `strata_control/atomic.py` | `694ccad37b34150c747c4bd54baef8bd4c5f751b8dc31b54d2abeee9afc8bd01` | Adds an optional notification on the existing Windows rename wait; setup's neighbouring-file replace is unchanged. |
+| `strata_control/runtime.py` | `1ec915a0f2eee06895083302dbf67d942cdab2e9a5a612dc717a554dfcf033ce` | Direct serve still takes the activity lease. Only the managed start path invokes the new updater action. |
+| `strata_control/presets.py` | `c803e8207bb92a9431df5cb0d0f00ed980404e4a8c4fef98b6bd4d5421a777eb` | Server startup looks for saved tuning under the redirected `APPDATA`. The fresh root has no preset store; the changed engine-staleness rule is not reached. |
+
+Stock setup writes the same model/PLE/KV argv shape and does not write a Qwen4 slot count. Every v0.2.28
+profile pins `strata.setup_args.parallel`, including `1`, and install writes that choice to the config through
+stock `write_config`. The standalone argv retains `--mtp … --spec 2 --vram-reserve 1536`; the engine can raise the
+effective reserve. Concurrent slots do not promise a kept conversation or MTP on overlapping requests.
+
+### Windows CUDA 13 engine 0.1.75.1
+
+The v0.2.28 release asset `strata-q4-lite-0.1.75.1-windows-x86_64-cuda-cuda13.tar.gz` and its
+`engine-component.json` pin SHA-256 `09c07620d847c1baa2b82956fbd83fad15fd3d1831e06f42c0945c7934c5ab10`
+and `88c1672f600cb39c937aad4e8f1650341429a460cfb89294616ceb8b5e03a68b`. Public build `ecd2427a19c2+cuda13.0`
+is newer than the tag. The [tag-to-build diff](https://github.com/Niko1221/Strata/compare/e654c31512de7dce66cd767c210ffb28d8e26fb9...ecd2427a19c2)
+covers 38 `engine/` paths: CUDA architecture and reserve changes, opt-in vision and host draft code, the fatal
+serve exit, HIP/SYCL/Metal changes, and local tests. None adds networking. The expert-usage profile read/write
+predates the build and is already at the tag. The server sets `STRATA_HOME` under its own root so this profile
+cannot be shared across installations.
+
+The draft checks the archive, manifest and exact literal counts in `strata-q4-lite.exe`: one each of
+`mixers state arena`, `VRAM reserve`, `q4lite-usage`, `batch_slots=`, `PLE table: %s in RAM`,
+`chunks from free card memory`, `MTP drafter off`, `stay in the model file` and
+`forward_spec: speculative windows run in slot 0 only`, and no `chunks taken from the experts` (the old K/V
+message). This is not a source-to-binary attestation. Actual slot count, MTP, placement and full-window fit
+still need native Windows observations.
+
+### Drafts
+
+`scripts/upstream_watch.py draft-qwen4` takes `--from` the same card's v0.2.27 Qwen4 131K profile,
+`--strata-tag v0.2.28 --strata-src PATH --engine-archive PATH`, and `--omp-tag v19.4.5`. Use `--context
+1048576` for 1M, `524288` for the 512K alternatives, and `--parallel 4 --studio-route` for the PRO slots-4
+server and its separate G23 ledger. The default is one slot. `--no-github-api` resolves the public OMP tag
+and verifies the downloaded stock OMP binaries against the release's `SHA256SUMS.txt` without saving them.
+Drafts do not copy predecessor receipts or authorize publication.
+
+`report` reviews the Qwen4 component separately. Its remaining v0.2.28 component-review refusal applies
+only to the general `strata-engine` (Flash-Next Qwen3.8/Coder) path, which is not admitted here.
+
 ## Stock Strata v0.2.27
 
 This section records the source and draft admission before hardware qualification; on 2026-12-05 the PRO's four-slot
