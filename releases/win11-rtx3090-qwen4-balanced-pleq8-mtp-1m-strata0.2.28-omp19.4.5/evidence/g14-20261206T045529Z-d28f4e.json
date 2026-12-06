@@ -1,0 +1,148 @@
+{
+  "client_killed_while_generating": {
+    "engine_finish": [
+      "disconnect"
+    ],
+    "engine_output_tokens": [
+      102
+    ],
+    "generated_at_kill": 95,
+    "server_idle": true,
+    "server_idle_after_ms": 179,
+    "was_generating": true
+  },
+  "daemon_socket_in_root": null,
+  "failed_tool_then_valid_turn": {
+    "exit": 0,
+    "reported": true,
+    "stops": [
+      "toolUse",
+      "stop"
+    ]
+  },
+  "gate": "G14",
+  "omp_daemon_survivors": 0,
+  "pass_observed": true,
+  "profile_fingerprint": "c064baea58c8908604da727b80dbbdee5b41cd01bbd502b6c51358d65a7af253",
+  "provider_slot_daemon": {
+    "exit_after_s": 3.013,
+    "observed": true
+  },
+  "queued_client_cancelled": {
+    "engine_records": [
+      {
+        "finish": "disconnect",
+        "output_tokens": 353
+      },
+      {
+        "finish": "stop",
+        "output_tokens": 2
+      },
+      {
+        "finish": "stop",
+        "output_tokens": 3
+      },
+      {
+        "finish": "stop",
+        "output_tokens": 3
+      },
+      {
+        "finish": "stop",
+        "output_tokens": 3
+      },
+      {
+        "finish": "stop",
+        "output_tokens": 2
+      }
+    ],
+    "engine_restarted_during_follow_ups": false,
+    "first_continued_after_queued_drop": true,
+    "first_generating": true,
+    "follow_up_requests": [
+      {
+        "correct": true,
+        "error": null,
+        "status": 200
+      },
+      {
+        "correct": true,
+        "error": null,
+        "status": 200
+      },
+      {
+        "correct": true,
+        "error": null,
+        "status": 200
+      },
+      {
+        "correct": true,
+        "error": null,
+        "status": 200
+      },
+      {
+        "correct": true,
+        "error": null,
+        "status": 200
+      }
+    ],
+    "idle_after_first_dropped": true,
+    "idle_after_ms": 257,
+    "queued_observed": true,
+    "slots": 1
+  },
+  "resource_samples": 43,
+  "resources": {
+    "gpu_used_mib": 23152,
+    "min_available_ram_bytes": 90408083456
+  },
+  "run_id": "g14-20261206T045529Z-d28f4e",
+  "runtime_identity_sha256": "790508f45df35e1194635d257792b61e312039d879cc700f68d33d1e689bd1e4",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 827392,
+      "peak_working_set": 4358144,
+      "private": 786432,
+      "process": "python.exe",
+      "working_set": 4337664
+    },
+    {
+      "peak_private": 1421312,
+      "peak_working_set": 6832128,
+      "private": 1069056,
+      "process": "conhost.exe",
+      "working_set": 6815744
+    },
+    {
+      "peak_private": 40503545856,
+      "peak_working_set": 38039797760,
+      "private": 40495263744,
+      "process": "strata-q4-lite.exe",
+      "working_set": 37471858688
+    },
+    {
+      "peak_private": 204320768,
+      "peak_working_set": 216322048,
+      "private": 204013568,
+      "process": "python.exe",
+      "working_set": 216133632
+    },
+    {
+      "peak_private": 1101824,
+      "peak_working_set": 6967296,
+      "private": 1073152,
+      "process": "conhost.exe",
+      "working_set": 6950912
+    }
+  ],
+  "side_effect_then_client_loss": {
+    "append_runs_in_transcript": 1,
+    "killed_during_generation": true,
+    "log_lines_after_resume": 1,
+    "log_lines_before_resume": 1,
+    "resume_exit": 0,
+    "resume_reports_one_line": true,
+    "side_effect_seen": true
+  },
+  "utc": "2026-12-06T04:56:58Z",
+  "wall_s": 88.8
+}

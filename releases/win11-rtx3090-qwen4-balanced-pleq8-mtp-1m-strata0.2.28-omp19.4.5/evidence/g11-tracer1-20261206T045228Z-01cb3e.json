@@ -1,0 +1,213 @@
+{
+  "all_protocol_pass": true,
+  "all_task_pass": true,
+  "runs": [
+    {
+      "cache": {
+        "omp_cache_read_tokens": 37502,
+        "omp_input_tokens": 9397,
+        "strata_prompt_tokens_delta": 46899,
+        "strata_requests_delta": 5,
+        "strata_reused_tokens_delta": 37502
+      },
+      "engine_spec": "mtp",
+      "protocol": {
+        "all_calls_have_results": true,
+        "apis": [
+          "openai-completions"
+        ],
+        "arguments_are_objects": true,
+        "edit_tool_succeeded": true,
+        "ids_well_formed_unique": true,
+        "models": [
+          "qwen4-35b-a3b-balanced"
+        ],
+        "providers": [
+          "strata-local"
+        ],
+        "session_found": true,
+        "shell_tool_succeeded": true,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop",
+          "stop"
+        ],
+        "timed_out": false,
+        "tool_calls": 5,
+        "tool_names": [
+          "read",
+          "read",
+          "read",
+          "edit",
+          "bash"
+        ],
+        "turn1_exit": 0,
+        "turn2_exit": 0,
+        "turn2_tool_calls": 0
+      },
+      "protocol_pass": true,
+      "reasoning_effort": {
+        "basis": "reviewed stock template mapping; no per-request effort in /metrics",
+        "omp_requested": "high",
+        "stock_template_level": "high",
+        "wire_observed": false
+      },
+      "run_id": "tracer1-20261206T045228Z-01cb3e",
+      "task": {
+        "tests_file_unchanged": true,
+        "turn2_has_original_nonce": true,
+        "turn2_has_rotated_nonce": false,
+        "verifier": {
+          "exit_code": 0,
+          "passed": true,
+          "tests_ran": 2
+        }
+      },
+      "task_pass": true,
+      "timing_ms": {
+        "turn1_wall": 19577.4,
+        "turn2_wall": 1494.0
+      }
+    },
+    {
+      "cache": {
+        "omp_cache_read_tokens": 37557,
+        "omp_input_tokens": 9395,
+        "strata_prompt_tokens_delta": 46952,
+        "strata_requests_delta": 5,
+        "strata_reused_tokens_delta": 37557
+      },
+      "engine_spec": "mtp",
+      "protocol": {
+        "all_calls_have_results": true,
+        "apis": [
+          "openai-completions"
+        ],
+        "arguments_are_objects": true,
+        "edit_tool_succeeded": true,
+        "ids_well_formed_unique": true,
+        "models": [
+          "qwen4-35b-a3b-balanced"
+        ],
+        "providers": [
+          "strata-local"
+        ],
+        "session_found": true,
+        "shell_tool_succeeded": true,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop",
+          "stop"
+        ],
+        "timed_out": false,
+        "tool_calls": 5,
+        "tool_names": [
+          "read",
+          "read",
+          "read",
+          "edit",
+          "bash"
+        ],
+        "turn1_exit": 0,
+        "turn2_exit": 0,
+        "turn2_tool_calls": 0
+      },
+      "protocol_pass": true,
+      "reasoning_effort": {
+        "basis": "reviewed stock template mapping; no per-request effort in /metrics",
+        "omp_requested": "high",
+        "stock_template_level": "high",
+        "wire_observed": false
+      },
+      "run_id": "tracer2-20261206T045249Z-6aa154",
+      "task": {
+        "tests_file_unchanged": true,
+        "turn2_has_original_nonce": true,
+        "turn2_has_rotated_nonce": false,
+        "verifier": {
+          "exit_code": 0,
+          "passed": true,
+          "tests_ran": 2
+        }
+      },
+      "task_pass": true,
+      "timing_ms": {
+        "turn1_wall": 18893.4,
+        "turn2_wall": 1436.1
+      }
+    },
+    {
+      "cache": {
+        "omp_cache_read_tokens": 37578,
+        "omp_input_tokens": 9400,
+        "strata_prompt_tokens_delta": 46978,
+        "strata_requests_delta": 5,
+        "strata_reused_tokens_delta": 37578
+      },
+      "engine_spec": "mtp",
+      "protocol": {
+        "all_calls_have_results": true,
+        "apis": [
+          "openai-completions"
+        ],
+        "arguments_are_objects": true,
+        "edit_tool_succeeded": true,
+        "ids_well_formed_unique": true,
+        "models": [
+          "qwen4-35b-a3b-balanced"
+        ],
+        "providers": [
+          "strata-local"
+        ],
+        "session_found": true,
+        "shell_tool_succeeded": true,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop",
+          "stop"
+        ],
+        "timed_out": false,
+        "tool_calls": 5,
+        "tool_names": [
+          "read",
+          "read",
+          "read",
+          "edit",
+          "bash"
+        ],
+        "turn1_exit": 0,
+        "turn2_exit": 0,
+        "turn2_tool_calls": 0
+      },
+      "protocol_pass": true,
+      "reasoning_effort": {
+        "basis": "reviewed stock template mapping; no per-request effort in /metrics",
+        "omp_requested": "high",
+        "stock_template_level": "high",
+        "wire_observed": false
+      },
+      "run_id": "tracer3-20261206T045310Z-c3b0c0",
+      "task": {
+        "tests_file_unchanged": true,
+        "turn2_has_original_nonce": true,
+        "turn2_has_rotated_nonce": false,
+        "verifier": {
+          "exit_code": 0,
+          "passed": true,
+          "tests_ran": 2
+        }
+      },
+      "task_pass": true,
+      "timing_ms": {
+        "turn1_wall": 19823.5,
+        "turn2_wall": 1520.1
+      }
+    }
+  ]
+}

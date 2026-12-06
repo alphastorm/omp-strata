@@ -1,0 +1,126 @@
+{
+  "auxiliary_calls": [
+    {
+      "model": "qwen4-35b-a3b-balanced",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-balanced",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-balanced",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-balanced",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-balanced",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-balanced",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-balanced",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-balanced",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-balanced",
+      "provider": "strata-local"
+    }
+  ],
+  "calls_without_results": 0,
+  "compaction_tokens_before": [
+    13030,
+    13917,
+    13354,
+    13528,
+    13426,
+    13970
+  ],
+  "compactions": 6,
+  "daemon_socket_in_root": null,
+  "final": {
+    "calc_fixed": true,
+    "exit": 0,
+    "fact_retained": true,
+    "wall_ms": 5887.0
+  },
+  "gate": "G18",
+  "keep_recent_tokens": 2000,
+  "omp_daemon_survivors": 0,
+  "pass_observed": true,
+  "profile_fingerprint": "c064baea58c8908604da727b80dbbdee5b41cd01bbd502b6c51358d65a7af253",
+  "provider_slot_daemon": {
+    "exit_after_s": 2.883,
+    "observed": true
+  },
+  "providers": [
+    "strata-local"
+  ],
+  "resource_samples": 182,
+  "resources": {
+    "gpu_used_mib": 23144,
+    "min_available_ram_bytes": 90367963136
+  },
+  "run_id": "g18-20261206T053132Z-011dd8",
+  "runtime_identity_sha256": "790508f45df35e1194635d257792b61e312039d879cc700f68d33d1e689bd1e4",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 860160,
+      "peak_working_set": 4374528,
+      "private": 786432,
+      "process": "python.exe",
+      "working_set": 4337664
+    },
+    {
+      "peak_private": 1404928,
+      "peak_working_set": 6832128,
+      "private": 1052672,
+      "process": "conhost.exe",
+      "working_set": 6811648
+    },
+    {
+      "peak_private": 40168460288,
+      "peak_working_set": 38039814144,
+      "private": 40153890816,
+      "process": "strata-q4-lite.exe",
+      "working_set": 37472047104
+    },
+    {
+      "peak_private": 301027328,
+      "peak_working_set": 311414784,
+      "private": 209661952,
+      "process": "python.exe",
+      "working_set": 221913088
+    },
+    {
+      "peak_private": 1114112,
+      "peak_working_set": 6987776,
+      "private": 1085440,
+      "process": "conhost.exe",
+      "working_set": 6971392
+    }
+  ],
+  "threshold_tokens": 13000,
+  "tool_count": 15,
+  "turn_exits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "utc": "2026-12-06T05:37:48Z",
+  "wall_s": 376.0
+}

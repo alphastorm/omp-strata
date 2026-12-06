@@ -1,0 +1,43 @@
+{
+  "after": {
+    "available_ram_gib": 119.7,
+    "console_session": "none",
+    "gpu_used_mib": [
+      180,
+      0
+    ],
+    "strata_processes": 0,
+    "user_sessions": 0
+  },
+  "before": {
+    "available_ram_gib": 120.1,
+    "console_session": "none (no logoff needed)",
+    "gpu_used_mib": [
+      180,
+      0
+    ],
+    "strata_runtime": "nothing serving"
+  },
+  "covers": [
+    "win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5 (first qualification on the RTX 3090 alone: measurement with the capacity ladder to 1,048,056 tokens 03:01-04:29Z; paired comparison with the 131K Qwen4 profile 04:29-04:46Z, report only; requalify chain 04:48-08:11Z, every gate passed)"
+  ],
+  "date": "2026-12-06",
+  "host": "rtx3090-win-a",
+  "method": "host lock around the window; strict no-session idle census at its start and end (processes from any omp-strata root or other engine, GPU memory per card, user sessions, available RAM)",
+  "notes": [
+    "Owner direction 2026-12-05: a new Qwen4 tuple on Strata v0.2.28 with engine 0.1.75.1 and OMP 19.4.5, 1M context where it fits and parallel request slots, measured at 1, 2 and 4 concurrent requests on the RTX PRO 6000; owner window decision 2026-12-06: all three hosts at once.",
+    "The 1M start with the MTP drafter succeeded on the 24 GB card, so the 512K fallback profile was not needed. Against the 131K profile, prompt reading is level (0.92-1.05x) and decoding 66-68% slower at every shared depth (a 1M window moves most experts to RAM).",
+    "The requalify chain took 3 h 24 min: G17's cold read 29 min, G18L 62 min and the scored evaluation 65 min.",
+    "No session existed before or after the window; the RTX 4090 is not used by this lane."
+  ],
+  "schema_version": 1,
+  "strata_runtime_after": "the v0.2.28 Qwen4 root and the 131K comparison root stopped; nothing serving",
+  "tenant": "none; no session before or after the window",
+  "windows": [
+    {
+      "after_utc": "2026-12-06T08:12:46Z",
+      "before_utc": "2026-12-06T02:58:20Z",
+      "work": "Qwen4 Balanced 1M install, measurement, paired comparison with the 131K profile, requalify chain (every gate passed; scored eval 15 of 18)"
+    }
+  ]
+}
