@@ -446,11 +446,11 @@ class SlotTuple(unittest.TestCase):
         install.freeze_shared_settings(layout)
         digest = sha256_file(path)
         reviews = {"v0.2.28": {source: digest}}
-        with patch.object(upstream_watch, "qwen4_source_reviews", reviews.__getitem__, create=True):
+        with patch.object(upstream_watch, "qwen4_source_reviews", lambda tag, *, gguf=False: reviews[tag], create=True):
             identity = install.runtime_identity(layout, cfg)
         self.assertEqual(identity["files"][path.relative_to(layout.root).as_posix()]["sha256"], digest)
 
-        def review(root, tag):
+        def review(root, tag, *, gguf=False):
             if sha256_file(root / source) != reviews[tag][source]:
                 raise upstream_watch.Incomplete("unreviewed Qwen4 state epoch")
 

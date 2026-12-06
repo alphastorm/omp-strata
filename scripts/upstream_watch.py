@@ -4457,6 +4457,26 @@ QWEN4_SOURCE_REVIEWS = {
     },
 }
 
+# The GGUF route's preparation tools and the server's drafter choice at v0.2.28 (omp_strata/qwen4_gguf.py): the tools
+# install runs on the publisher's file, their GGUF reader/writer/quantizer closure, and drafting.apply, which keeps an
+# explicit `--mtp` for a model name outside the Qwen3.8 drafter table when "drafting" is "mtp".
+QWEN4_GGUF_SOURCE_REVIEWS = {
+    "v0.2.28": {
+        "tools/qwen4_split_gguf.py": "47d3336fa88719af5a1954c1d527233ac949ef7c728db4de1f1b996d149d9423",
+        "tools/iq_pack.py": "a90c9c1d31dff9fe6d2a4535b012e44dd3ca353f0b8f6980bd8b1c16cc41073c",
+        "tools/qwen4_mtp_rt.py": "d180f88c12c9ffdfbb18cb553a05664798104bb3b66b4c98058f822fe78f2109",
+        "tools/mtp_pack.py": "f6fc98de80e72c66a16be7a0d0867a8c42875ffdec5de52ed21622f13c241183",
+        "tools/_paths.py": "6c6e3921e47270bbb1587e020448ee27b30c867e7053fb56f635a327ba94f5a6",
+        "tools/strata_gguf.py": "abe8a30fbc4f98e57e7e8f29d1547d13e10361a895ba6016d1792f79b33d82bf",
+        "tools/strata_gguf_core.py": "cfabf1986429dafeac6e063754c4bea4917624dcc11239e0fa7471d1b672a040",
+        "tools/strata_quants.py": "704823de5208470204e58acb348c73f03ec0164b5a5c2adca1cf7754c0c31350",
+        "tools/strata_quant_tables.py": "e3ed459fe41278eb1f152c4cc896331ca79b98a0d45a2824215add271aec4bb5",
+        "tools/gguf_reader.py": "493e01ec5020db5f39397e3d4c99bd25e5c5743710ce56ff22cc21f55d6909e5",
+        "tools/exit_with_parent.py": "fa574ae3b291864d8da3afb28a952d71a298edc2580bb3cab92d75f5c3e57ef6",
+        "strata_control/drafting.py": "3c0705c8995d7880f7c926aa524b5bcc0d1e8d23e3f95beb113cdff01a33e827",
+    },
+}
+
 COMPONENT_ENGINE_SOURCE_REVIEWS[("0.2.27", "strata-q4-lite")] = {
     "kind": "diff", "build_commit": "4b13772d7b0a",
     "allowed": frozenset({"engine/CMakeLists.txt", "engine/src/kernels/cuda/verify_kernels.cu"}),
@@ -4515,16 +4535,22 @@ COMPONENT_ENGINE_SOURCE_REVIEWS[("0.2.28", "strata-q4-lite")] = {
 }
 
 
-def qwen4_source_reviews(tag):
+def qwen4_source_reviews(tag, *, gguf=False):
     try:
-        return QWEN4_SOURCE_REVIEWS[tag]
+        reviews = QWEN4_SOURCE_REVIEWS[tag]
     except KeyError:
         raise Incomplete(f"no reviewed stock Qwen4 sources for {tag}") from None
+    if not gguf:
+        return reviews
+    try:
+        return reviews | QWEN4_GGUF_SOURCE_REVIEWS[tag]
+    except KeyError:
+        raise Incomplete(f"no reviewed stock Qwen4 GGUF-route sources for {tag}") from None
 
 
-def qwen4_source_review(control_root, tag):
+def qwen4_source_review(control_root, tag, *, gguf=False):
     """Full AST, not just the two entry points: includes setup main, all setup helpers and server engine_args."""
-    for name, digest in qwen4_source_reviews(tag).items():
+    for name, digest in qwen4_source_reviews(tag, gguf=gguf).items():
         try:
             actual = reviewed_hash(ast.parse((control_root / name).read_text(encoding="utf-8")))
         except (OSError, SyntaxError, UnicodeError):
@@ -4628,11 +4654,11 @@ def _qwen4_release_files(subject, ledger, capabilities, blockers):
             release + "/qualification.json": ledger_bytes}
 
 
-def _qwen4_studio_route_files(profile):
+def _qwen4_studio_route_files(profile, *, local_port=18191):
     rid = "client-" + profile.id.removeprefix("win11-")
     label = "rtxpro6000-win-a"
     data = {"schema_version": 1, "kind": "client-route", "profile_id": rid, "status": "draft",
-            "members": [{"label": label, "local_port": 18191, "server_profile": profile.id,
+            "members": [{"label": label, "local_port": local_port, "server_profile": profile.id,
                          "server_fingerprint": profile.fingerprint}],
             "roles": dict.fromkeys(CHAT_ROLES, label), "agents": {}}
     route = strata_profile.ClientRoute(Path("routes") / f"{rid}.json", data, {label: profile})
@@ -4649,6 +4675,23 @@ def _qwen4_studio_route_files(profile):
         "G23 has not run: no real-host tunnel, failure or restart proof from a client.",
         "Each referenced server keeps its own independent qualification; this route inherits none of its evidence.",
     ])
+
+
+def qwen4_gguf_draft_files(profile, *, root=ROOT, local_port=18192):
+    """Unqualified ledgers for a reviewed OpenUncensored GGUF profile and its Studio route (all gates not_run)."""
+    from omp_strata import qwen4
+
+    if not qwen4.is_gguf(profile.data):
+        raise Incomplete("not an OpenUncensored GGUF profile")
+    qwen4_source_reviews(profile.data["strata"]["tag"], gguf=True)
+    ledger = read_json(root / "docs/handoff/2026-09-30/acceptance_matrix.json")
+    ledger.update(prepared_date="2026-12-06", profile_id=profile.id, profile_fingerprint=profile.fingerprint,
+                  execution_performed=False)
+    for gate in ledger["gates"]:
+        gate.update(status="not_run", receipts=[], receipt_paths=[], note=None)
+    server = _qwen4_release_files(profile, ledger, profile.data["capabilities"],
+                                  ["Draft: no gate has run on this tuple yet."])
+    return server, _qwen4_studio_route_files(profile, local_port=local_port)
 
 
 def _write_qwen4_drafts(root, *drafts):

@@ -203,8 +203,10 @@ def start_path_sources(engine_version: str) -> tuple[str, ...]:
 
 
 def runtime_build_labels(strata: dict) -> frozenset[str]:
-    from . import dsv41, qwen4
+    from . import dsv41, qwen4, qwen4_gguf
     if strata["setup_args"].get("family") == qwen4.FAMILY:
+        if strata["setup_args"].get("model") in qwen4_gguf.BUILDS:
+            return qwen4_gguf.BUILD_LABELS
         return qwen4.tuple_row(strata["tag"]).build_labels
     if strata["setup_args"].get("family") == dsv41.FAMILY:
         return dsv41.BUILD_LABELS

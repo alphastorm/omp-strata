@@ -108,7 +108,20 @@ def tuple_row(data_or_tag: dict | str) -> TupleRow:
 
 
 def is_pinned(data):
+    """Any reviewed Qwen4-35B-A3B lane: a stock .strata build, or the hash-pinned GGUF route (is_gguf)."""
     return data.get("strata", {}).get("setup_args", {}).get("family") == FAMILY
+
+
+def is_gguf(data):
+    """The publisher-GGUF lane on the component's `strata` program (omp_strata/qwen4_gguf.py)."""
+    from . import qwen4_gguf
+    return qwen4_gguf.is_build(data)
+
+
+def program(data):
+    """The engine program of the lane inside the shared q4_lite component folder."""
+    from . import qwen4_gguf
+    return qwen4_gguf.PROGRAM if is_gguf(data) else PROGRAM
 
 
 def model_name(build):
@@ -145,6 +158,9 @@ def stock_flags(context=CONTEXT):
 
 def validate(data):
     from .profile import _check_engine_component, _check_python_lock
+    if is_gguf(data):
+        from . import qwen4_gguf
+        return qwen4_gguf.validate(data)
     strata, host = data["strata"], data.get("host") or {}
     tag = strata.get("tag")
     try:
