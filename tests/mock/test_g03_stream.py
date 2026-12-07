@@ -2,8 +2,14 @@
 import json
 import unittest
 
+from omp_strata.layout import Layout
+from omp_strata.ompcfg import isolated_env
+from omp_strata.profile import load as load_profile
 from omp_strata.transcript import load, tool_cycles
+from tests.candidate import REPO
 from tests.mock.scripted_server import OmpTestCase, ResponseSpec, ToolCall, wire_fields
+
+QWEN4 = REPO / "profiles" / "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5.json"
 
 
 class StreamGate(OmpTestCase):
@@ -99,6 +105,34 @@ class StreamGate(OmpTestCase):
                 observed[level] = server.posts[0]["body"].get("reasoning_effort")
                 self.assertEqual(observed[level], expected)
         print("G03 reasoning_effort " + json.dumps(observed, sort_keys=True))
+
+
+class DevModeQwen4Gate(OmpTestCase):
+    """launch-omp --dev on a Qwen4 profile: the template's own efforts reach the wire (off as reasoning_effort none),
+    the streamed reasoning_content is the turn's thinking, and a turn may write 64K tokens."""
+    dev = True
+
+    def setUp(self):
+        super().setUp()
+        self.layout = Layout(self.layout.root, load_profile(QWEN4))
+        self.env = isolated_env(self.layout, api_key=self.api_key)
+
+    def test_qwen4_efforts_reasoning_and_output_reach_the_wire(self):
+        observed = {}
+        for level, expected in (("off", "none"), ("low", "low"), ("high", "high"), ("xhigh", "xhigh")):
+            with self.subTest(level=level):
+                server = self.server([ResponseSpec(text="Observed.")])
+                result = self.run_omp(extra=["--thinking", level])
+                self.assert_success(result, "Observed.")
+                self.assertEqual(len(server.posts), 1)
+                fields = wire_fields(server.posts[0])
+                observed[level] = fields["reasoning_effort"]
+                self.assertEqual(observed[level], expected)
+                self.assertEqual(fields["max_tokens"], 65536)
+                if level != "off":
+                    assistant = next(m for m in result["messages"] if m.get("role") == "assistant")
+                    self.assertIn("Checking the fixture.", "".join(b.get("thinking", "") for b in assistant["content"]))
+        print("G03 dev reasoning_effort " + json.dumps(observed, sort_keys=True))
 
 
 if __name__ == "__main__":
