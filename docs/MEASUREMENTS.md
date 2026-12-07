@@ -6,6 +6,14 @@ the pinned model (served model)* on Windows 11 hosts, with receipts and scrubbed
 `releases/<profile>/`. Newest figures come first; sections older than 2026-10-11 are collapsed below their
 headings as dated history.
 
+Since [2026-12-07](DECISION.md), the RTX PRO 6000's current lane and Studio route are the publisher's **OpenUncensored
+Qwen4-35B-A3B Q8_0** GGUF on stock Strata `v0.2.28` (`strata-q4-lite` `0.1.75.1` `strata.exe`, stock's GGUF route) with
+stock OMP `19.4.5`, 1M context and four slots, tuned with three stock settings
+(`win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5` and
+`client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5`; ledgers draft until
+this branch's suite and CI receipts). The Ultra 1M four-slot profile and route described below became their rollback
+([record](#openuncensored-qwen4-lead-on-the-rtx-pro-6000-2026-12-07)).
+
 Since the [2026-12-06 qualifications](DECISION.md), **Qwen4-35B-A3B** runs with a **1,048,576-token (1M) context** on
 all three hosts on stock Strata `v0.2.28` (Windows CUDA 13 engine component `strata-q4-lite` `0.1.75.1`) with stock OMP
 `19.4.5`. On the **RTX PRO 6000**, the new 1M four-slot profile (`parallel: 4`) and its Mac Studio route become
@@ -212,6 +220,7 @@ was written.
 
 | Date | Hosts | Tuple | What it establishes | Same-file anchor |
 |---|---|---|---|---|
+| 2026-12-06–07 | `rtxpro6000-win-a` (OpenUncensored Qwen4 Q8_0 1M four-slot, stock settings and tuned), Mac Studio routes to both | Stock Strata `v0.2.28` (`strata-q4-lite` `0.1.75.1` `strata.exe`, GGUF route), stock OMP `19.4.5` | **Evidence for the tuned OpenUncensored lane that became the PRO's current lead (draft ledgers) and its stock-settings alternate.** Tuning sweep on a diagnostic root, capacity ladders to `1,048,056` tokens against the Ultra 1M lead, 1/2/4-request concurrency and slot retention, G10–G21 and G26 for both, G24 `13/18` (tuned; `tool-loop 0/3`), G23 for both routes, and the `launch-omp --dev` checks. | [OpenUncensored Qwen4 lead](#openuncensored-qwen4-lead-on-the-rtx-pro-6000-2026-12-07) |
 | 2026-12-06 | `rtxpro6000-win-a` (Qwen4 Ultra 1M four-slot current), `rtx5090-win-a` (Qwen4 Ultra 1M alternate), `rtx3090-win-a` (RTX 3090 Qwen4 Balanced 1M alternate), Mac Studio route (Qwen4 1M four-slot current) | Stock Strata `v0.2.28` (`strata-q4-lite` `0.1.75.1`), stock OMP `19.4.5` | **Current evidence for the RTX PRO 6000 Qwen4 1M four-slot profile and Studio route (rolling back to `v0.2.27` 131K), and qualified-alternate evidence for the RTX 5090 and RTX 3090 Qwen4 1M profiles (`v0.2.27` 131K stays current there).** Full capacity ladders to `1,048,056` tokens, paired `A1 B1 B2 A2` comparisons against each host's 131K profile, PRO 1/2/4-request concurrency probes, Studio route `G23`, per-gate figures (G24 `15/18` on all three; `tool-loop 0/3`), and two window fixes (`2107f0c`, `1102888`). | [2026-12-06 Strata v0.2.28 Qwen4 1M](#strata-v0228-windows-2026-12-06-stock-omp-1945-qwen4-1m) |
 | 2026-12-05 | `rtxpro6000-win-a` (Qwen4 Ultra current + four-slot DFlash2 alternate), `rtx5090-win-a` (Qwen4 Ultra current + 262K Coder alternate), `rtx3090-win-a` (RTX 3090 Qwen4 Balanced current + pair `df2conf05` alternate), Mac Studio routes (Qwen4 current + `df2` alternate) | Stock Strata `v0.2.27` (`strata-q4-lite` `0.1.74` for Qwen4; engine `0.1.73` for Qwen3.8), stock OMP `19.4.4` | **Current evidence for Qwen4-35B-A3B on all three hosts (PRO Ultra, RTX 5090 Ultra, RTX 3090 Balanced) and the Qwen4 Mac Studio route, and qualified alternate evidence for the PRO `slots4-df2`, the RTX 5090 262K `kvvram-kvgrow-envg`, the pair `df2conf05-...-env86gt` and the Studio `df2` route (each rolling back to `v0.2.23`); qualified on 2026-12-05.** Qwen4-35B-A3B first qualifications (one card, one live sequence, 131K context, no conversation cache; prefill and decode at `8K / 32K / 100K`): PRO Ultra (`10,240` experts in `23.27 GiB` VRAM, prefill `3,768 / 3,810 / 3,546` tok/s, decode `288.8 / 304.3 / 241.4` tok/s, `G14` rerun passes, `G24` `15/18`, Studio `G23` passes), RTX 5090 Ultra (`10,240` experts in `23.27 GiB` VRAM, prefill `3,415 / 3,444 / 3,324` tok/s, decode `306.2 / 302.3 / 255.8` tok/s, `G14/G14q/G20` rerun passes, `G24` `15/18`), RTX 3090 Balanced (`9,994` experts in `17.85 GiB` VRAM + `246` in `0.35 GiB` pinned host memory, prefill `1,263.5 / 1,270.1 / 1,175.7` tok/s, decode `133.9 / 131.4 / 106.0` tok/s, `G14` rerun passes, `G24` `15/18`). Qwen3.8 paired cold-start A/B (`A` = `v0.2.23`): PRO four-slot DFlash2 misses 4 of 90 (4-request TTFT p50 `1.852`, 2-request TPOT max `1.058`, 4-request gap p95 `1.129` / max `1.257`; throughput `0.9998 / 0.9950 / 0.9985`), overridden under `"Override the 4/90 miss: v0.2.27 PRO and route become current; v0.2.23 becomes the rollback"`, every gate passes (`G24` `14/18`), Studio `df2` `G23` passes on retry (tunnel TTFT `0.138 s`); RTX 5090 262K `envg` misses 5 of 88 (single-request gap p50 `1.222` / p95 `1.432` / max `1.451`, repeated 32K first token `1.081`; throughput `w1` `1.0075` / `w3` `1.0012`), overridden under `"Override the 5/88 miss: v0.2.27 262K becomes current; v0.2.23 262K becomes the rollback; the v0.2.23 131K stays the qualified alternate"`, passes after `G10` logon-client fix and third `G18/G18L` rerun (`G24` `17/18`); pair `--draft-conf 0.5` misses 1 of 96 (single-request gap p50 `1.063`), overridden under `"Override the 1/96 miss: run the v0.2.27 pair main now (about 45–70 min); it becomes current only if every gate passes"`, every gate passes (`G24` `17/18`). PRO first window (`03:08Z`) bugchecked (`0x139`) during `tools/mtp_pack.py` and retried cleanly; RTX 5090 production NInfer down `03:32:29Z–05:58:58Z` and restored. | [2026-12-05 windows](#strata-v0227-windows-2026-12-05-stock-omp-1944) |
 | 2026-11-29 | `rtxpro6000-win-a` (four-slot DFlash2 current), `rtx5090-win-a` (262K Coder current + 131K Coder alternative), `rtx3090-win-a` (pair `df2conf05` current), Mac Studio route (`df2` current) | Stock Strata `v0.2.23` (engine `0.1.70`), stock OMP `19.3.0` | **Rollback evidence for the PRO `slots4-df2`, the RTX 5090 262K `kvvram-kvgrow-envg`, the pair `df2conf05-...-env86gt` and the Mac Studio `df2` route, and qualified alternate evidence for the RTX 5090 131K Coder (rolling back to `v0.2.22`); qualified on 2026-11-29.** Paired cold-start A/B (`A1 B1 B2 A2 A3 B3`, `A` = each lane's current profile): PRO four-slot DFlash2 misses 3 of 90 checks, all in very short prompt reads (a first prompt's prefill tokens/s `0.945`; repeated 32K prompt with 7 new tokens prefill `0.898` and prompt time `1.114`; 1,000-token throughput `1.003 / 0.996 / 0.994`), overridden under `"Override the 3/90 miss: v0.2.23 PRO and Studio route become current. v0.2.22 stays as the rollback."`; RTX 5090 262K `envg` misses 8 of 88, mostly single-pair outliers (largest output gap p95 `1.108` `[0.984, 1.392, 0.993]` and max `1.119`, repeated 32K prompt TTFT `1.291`; throughput `w1` `0.978` / `w3` `0.998`), overridden under `"Override the 8/88 miss: 262K becomes current and 131K a qualified alternate. v0.2.22 262K stays as the rollback."`; pair `--draft-conf 0.5` misses 45 of 96 (cold prompt tokens/s `0.883` / `0.870` / `0.867` / `0.878` at 8K / 32K / 100K / 200K, the same shape as `v0.2.22`; Niko1221/Strata#6583), overridden under `"Override: run the pair's main gates now (about 25 min), then make it current only if every gate passes"`. Every gate of every main chain passes, including G15; every window ran the `f4b82d4` tooling and no defect was found during the windows. `G24` `15/18` on the PRO and the pair, `14/18` on the RTX 5090 262K, `17/18` on the 131K; Studio `df2` G23 passes (RTT `4.96–5.58 ms`, tunnel TTFT `0.138 s`). | [2026-11-29 windows](#strata-v0223-windows-2026-11-29-stock-omp-1930) |
@@ -252,6 +261,98 @@ was written.
 | 2026-10-01 | `rtx3090-win-a` (64 GiB), `rtx4090-win-a` (32 GiB low-RAM) | Stock Strata `v0.1.31`, stock OMP `18.4.8` | **Unqualified historical rollback installations (draft ledgers; OMP `18.4.8` failed G04).** First 24 GB host measurements (Coder IQ1_M G24 17/18 on RTX 3090, 15/18 on RTX 4090 with 0.37 GB minimum RAM during G15 restarts), plus [exploratory RTX 3090 64 GiB IQ3_S run](#exploratory-the-original-model-iq3_s-on-the-rtx-3090-64-gib) (0.72 GB commit spare, G24 15/18, tool-loop 0/3 failing on exact-money precision `12345678901234567890123456790000` vs `12345678901234567890123456789012`). | [2026-10-01 third tuple](#third-tuple-on-24-gb-hosts-2026-10-01-stock-strata-v0131-stock-omp-1848) |
 | 2026-10-01 | `rtx5090-win-a` | Stock Strata `v0.1.30`, stock OMP `18.4.6` | **Unqualified historical candidate (rollback installation).** Second RTX 5090 candidate (G24 scored 15/18, pilot 5/6, tool-loop 0/3; second-root G26 install), plus the 2026-10-10 Issue #3 evidence reconciliation (`test_cross_account_dedup_voids_and_exact_signed_money` named in all four `tool-loop` failures; original Coder causal mechanism unproved without per-attempt `result.json` and `candidate.patch`). | [2026-10-01 Candidate 2](#candidate-2-2026-10-01-stock-strata-v0130-stock-omp-1846) |
 | 2026-09-30 | `rtx5090-win-a` | Stock Strata `v0.1.27`, stock OMP `18.4.0` | **Unqualified historical candidate (rollback installation).** Original `rtx5090-win-a` hardware baseline and measurement-boundary definitions (`wall`, `server`, `sampler`, process-cold/file-cache-warm); 1,024-token OMP window margin (`130,048` vs `131,072`); ETW egress guard (`244` non-loopback events unguarded vs `0` of `3,711` guarded); G24 scored 16/18 (pilot 5/6); G26 clean install in a new root. | [2026-09-30 Candidate 1](#candidate-1-2026-09-30-stock-strata-v0127-stock-omp-1840) |
+
+## OpenUncensored Qwen4 lead on the RTX PRO 6000 (2026-12-07)
+
+Host `rtxpro6000-win-a` under its host lock from `2026-12-06T20:50Z` to `2026-12-07T01:00Z`. Stock Strata `v0.2.28` and
+stock OMP `19.4.5` as in the
+[v0.2.28 windows](#strata-v0228-windows-2026-12-06-stock-omp-1945-qwen4-1m); the model is the publisher's
+`OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF` Q8_0 file and Q8 MTP drafter at revision
+`81a0b3d826fcfb27cdc3a04ee91df94218a451d7` ([decision](DECISION.md#update-2026-12-07-openuncensored-qwen4-35b-a3b-q8_0-becomes-current-on-the-rtx-pro-6000-and-studio-route-tuned-with-three-stock-settings)).
+
+### Start facts (tuned profile, engine lines quoted)
+
+Ready in `64.5 s` (stock settings `66 s`). Expert cache `31.02 GiB` (`9,965` slots); K/V `10.31 GiB` pinned per slot,
+`32,768` resident cells; conversation cache `48,896 MiB`; PLE locked in host RAM; MTP on (`926 MiB` VRAM, spec 3);
+`31.8 GB` VRAM free once loaded. The engine log names the tuned chunking: `strata serve: prompt chunk auto: 32768
+tokens, a 512-slot ring`; run.json records both env groups as delivered.
+
+### Tuning sweep (diagnostic root; one setting at a time against the stock configuration)
+
+Same unique prompts and 512 output tokens per depth, thinking off, three stock baselines agreeing within 1–2%. Ratios
+are speed against stock at 8K / 128K / 512K / 1M.
+
+| Setting | Prompt read (TTFT) | Decode | Kept |
+|---|---|---|---|
+| `--prefill 16384` | `1.31x` at 1M | unchanged | no (32K better) |
+| `--prefill 32768` | `1.09` / `1.28` / `1.36` / `1.39x` | unchanged | as `auto:32768` |
+| `--prefill auto:32768` (stock's printed tip) | identical to fixed `32768` | unchanged | yes |
+| `STRATA_TOPK_SPLIT=1` | unchanged | `0.98` / `1.04–1.06` / `1.18–1.20` / `1.33–1.34x` (two runs) | yes |
+| `STRATA_SELECT_TWO_PASS=1` on top of both | `+6%` at 512K, `+9.5%` at 1M (`118.4 s` → `108.1 s`) | unchanged | yes |
+| `STRATA_KV_PREFETCH=1` on top of 32K chunks | `+2–3%` | unchanged | no |
+| spec 2 / spec 4 (stock 3) | — | `−8%` / `−2–3%` | no |
+| `--batch-mtp` | — | single request `−5%`; two and four requests at 8K `+12–22%`; costs ~1,400 expert slots | no |
+| `--kv-resident 131072` | — | expert cache `10,032` → `8,484` slots | no |
+| `--ple-io direct` | restart `54` → `38 s`, `−20 GiB` RAM | `−1–3%` | no |
+| `nvidia-smi -cc 1` | the driver refused it on this card; no change | — | no |
+
+### Capacity ladder against the Ultra 1M lead (`perf.json`)
+
+Cold unique prompts, 512 output tokens, one request at a time; TTFT / decode tokens/s. Runs `perf-30ae0138783821d3`
+(stock settings) and `perf-6c220d5979a751a6` (tuned); the Ultra column is the published
+[v0.2.28 ladder](#capacity-ladder-perfjson-cold-unique-prompts-512-output-tokens-one-request-at-a-time). MTP acceptance
+`0.86`–`0.90`.
+
+| Input | Ultra 1M (rollback) | OpenUncensored, stock settings | OpenUncensored, tuned (current) |
+|---|---|---|---|
+| 8,192 | `1.4 s` / `304.2` | `0.73 s` / `344.1` | `0.67 s` / `330.3` |
+| 32,768 | `5.6 s` / `308.2` | `2.53 s` / `325.8` | `2.15 s` / `328.0` |
+| 32,768 warm repeat | – | `0.04 s` / `322.2` | `0.03 s` / `330.5` |
+| 102,400 | `18.0 s` / `292.3` | `8.22 s` / `308.0` | `6.69 s` / `314.0` |
+| 204,800 | `36.9 s` / `263.8` | `17.65 s` / `290.5` | `13.57 s` / `311.1` |
+| 409,600 | `78.0 s` / `242.8` | `41.33 s` / `259.2` | `29.85 s` / `301.7` |
+| 819,200 | `174.8 s` / `199.4` | `110.82 s` / `220.3` | `74.41 s` / `276.3` |
+| 1,048,056 | `239.7 s` / `181.3` | `166.38 s` / `196.6` | `110.34 s` / `274.0` |
+
+### Concurrency and slot retention (tuned; `perf_probe --concurrency 1,2,4 --concurrency-depths 8K,32K --slot-probe`)
+
+Aggregate output tokens/s from first dispatch to the last valid SSE end; every batch overlapped. The Ultra 1M lead's
+four-request figures were `136.2` (8K) and `62.7` (32K). Stock drafts with MTP in slot 0 only
+([Niko1221/Strata#8220](https://github.com/Niko1221/Strata/issues/8220)), so two requests run below one.
+
+| Depth | 1 request | 2 requests | 4 requests |
+|---|---|---|---|
+| 8K | `196.2` | `185.2` | `224.3` |
+| 32K | `138.9` | `115.3` | `129.6` |
+
+Slot probe at 32K: cold `2.30 s`; the follow-up alone `0.27 s` with `32,769` of `32,788` tokens cached; after pressure on
+all four slots the next follow-up `0.46 s` with `32,941` of `32,961` cached.
+
+### Gates
+
+| Gate | Stock settings (`2026-12-06T21:34Z`, tooling `25a6fd6`) | Tuned (`2026-12-07T00:13Z`, tooling `8b4e4fe`) |
+|---|---|---|
+| Start | `66 s` | `64.5 s` |
+| G15 | pass, `145 s` | pass, `144.7 s` |
+| G16 | pass, `79 s` | pass, `67.3 s` (server ready `47.6 s`) |
+| G17 | pass, `100 s`; `656,462`-token cold read `82.3 s`, follow-up reused `656,562` | pass, `68.8 s`; `656,859`-token cold read `52.1 s` |
+| G18 / G18L | pass, `109 s` / `296 s` (compaction `694,802` → `21,703`) | pass, `139.2 s` / `195.6 s` (compaction `696,361` → `19,843`) |
+| G19 | pass | pass, `15.4 s` (controlled continuation: `47` uncached tokens) |
+| G10–G14q, G20, G21, G26 | pass | pass |
+| Pilot | `4/6` (bugfix-a, tool-loop) | `5/6` (tool-loop) |
+| G24 | not run | `13/18` (`2026-12-07T00:44Z`, tooling `f0c5bee`): bugfix-a `2/3`, bugfix-b `3/3`, multifile-regression `2/3`, tool-loop `0/3`, long-context `3/3`, continuation `3/3` |
+| G23 (route) | pass (`2026-12-06T22:03Z`) | pass (`2026-12-07T00:40Z`) |
+
+Both routes' tunnel TTFT (`5.31 s` and `5.37 s`) came from the first request after a 1M-token ladder request; the Ultra
+route measured `0.253 s`. Resume through the tunnel: client `0.58 s`, tunnel `0.85 s`, server restart `0.92 s`.
+
+### Development session checks (`launch-omp --dev`)
+
+Stock OMP `19.4.5` against the scripted server (G03 mock): `--thinking off` sends `reasoning_effort: none`, low, high and
+xhigh pass through, `max_tokens` is `65,536`, streamed `reasoning_content` becomes the turn's thinking, and a workspace
+`AGENTS.md` reaches the model only in dev mode. Through the tuned route from the Mac Studio: every effort answered
+(thinking characters off `0`, low `16`, high `213`, xhigh `191`), the workspace rule was followed, write and read tool
+calls round-tripped, `-c` resumed the session, and the LSP tool ran pyright diagnostics.
 
 ## Strata v0.2.28 windows (2026-12-06): stock OMP 19.4.5 (Qwen4 1M)
 

@@ -1,6 +1,6 @@
 {
   "blockers": [
-    "G23 has not run: no real-host tunnel, failure or restart proof from a client.",
+    "G23 passed; the route stays draft until its server profile's ledger is qualified.",
     "Each referenced server keeps its own independent qualification; this route inherits none of its evidence."
   ],
   "candidate_id": "client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-strata0.2.28-omp19.4.5",
