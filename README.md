@@ -48,8 +48,8 @@ stock Strata `v0.2.28`, stock OMP `19.4.5`, **1,048,576-token (1M) context**, **
 its Mac Studio route are **current** (owner's decision of 2026-12-06; ledgers stay `draft` until
 suite/CI receipts G00–G06 and not-applicable receipts G22, G23 server-side and G25 are bound). The qualified
 Qwen4-35B-A3B Ultra 1M four-slot profile (`.strata` quantization, `strata-q4-lite.exe`, which remains the host-free test
-suite's default candidate in `tests/candidate.py` because native-Ultra comparison and lifecycle fixtures cannot run on a
-GGUF candidate) and its Mac Studio route are the **rollback**, rolling back in turn to `v0.2.27` 131K. On the
+suite's default candidate in `tests/candidate.py`) and its Mac Studio route are the **rollback**, rolling back in turn to
+`v0.2.27` 131K. On the
 **RTX 5090** and **RTX 3090**, the `v0.2.27` 131K Qwen4 profiles stay **current** by default because 1M slows decoding
 there, and their `v0.2.28` 1M profiles are **qualified alternates** for long-context work. The Qwen3.8 `v0.2.27` lanes
 stay qualified alternates (rolling back to `v0.2.23`). Every qualified local ledger below has 21 pass and 3 not

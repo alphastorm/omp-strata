@@ -15,8 +15,7 @@
 > receipts G22, G23 server-side and G25 are bound). Its qualified rollback is Qwen4-35B-A3B Ultra 1M four-slot
 > (`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, `.strata` quantization, standalone
 > `strata-q4-lite.exe`, `strata-engine/Qwen4-35B-A3B-Strata` revision `e41f3637798568c4e0f7844bf14c217bbbe0f69e`; stays
-> the host-free test suite's default candidate in `tests/candidate.py` because native-Ultra comparison and lifecycle
-> fixtures cannot run on a GGUF candidate) and its Mac Studio route
+> the host-free test suite's default candidate in `tests/candidate.py`) and its Mac Studio route
 > (`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, port 18191), rolling back in turn to the
 > v0.2.27 131K profile and route. On the RTX 5090 and RTX 3090, the v0.2.27 + OMP 19.4.4 Qwen4 131K profiles
 > (`strata-q4-lite` 0.1.74) stay current because 1M moves experts to pinned host RAM and slows decoding there, and their
