@@ -11,7 +11,7 @@ Qwen4-35B-A3B Q8_0** GGUF on stock Strata `v0.2.28` (`strata-q4-lite` `0.1.75.1`
 stock OMP `19.4.5`, 1M context and four slots, tuned with three stock settings
 (`win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5` and
 `client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5`; ledgers draft until
-this branch's suite and CI receipts). The Ultra 1M four-slot profile and route described below became their rollback
+their suite, CI and not-applicable receipts are bound). The Ultra 1M four-slot profile and route described below became their rollback
 ([record](#openuncensored-qwen4-lead-on-the-rtx-pro-6000-2026-12-07)).
 
 Since the [2026-12-06 qualifications](DECISION.md), **Qwen4-35B-A3B** runs with a **1,048,576-token (1M) context** on
