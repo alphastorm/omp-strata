@@ -617,11 +617,17 @@ def apply_drafting_args(layout: Layout, *, log: Log) -> None:
 def check_setup_stamp(layout: Layout) -> None:
     """Right after a v0.2.x setup: only pinned user options, and setup's recorded args are its args. Checked before
     the pinned steps restamp, so a carried override can never hide behind a later stamp."""
-    deepseek = dsv41.is_pinned(layout.profile.data)
-    if "engine_component" not in layout.profile.data["strata"] and not deepseek:
+    p = layout.profile.data
+    deepseek = dsv41.is_pinned(p)
+    if "engine_component" not in p["strata"] and not deepseek:
         return
     cfg = json.loads(layout.strata_config.read_text(encoding="utf-8-sig"))
-    expected = dsv41.USER_ARGS if deepseek else dflash2.drafting_user_args(layout.profile.data)
+    if deepseek:
+        expected = dsv41.USER_ARGS
+    elif qwen4.is_gguf(p):
+        expected = p["strata"].get("user_args")  # the lane's config builder stamps the profile's own (qwen4_gguf)
+    else:
+        expected = dflash2.drafting_user_args(p)
     carried = "user_args" in cfg and (expected is None or cfg["user_args"] != expected)
     if carried or cfg.get("args_written") != cfg.get("args"):
         raise InstallError("stock setup carried user options into the config (user_args, or args_written != args)")

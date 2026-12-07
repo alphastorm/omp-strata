@@ -345,6 +345,21 @@ class Tuned(unittest.TestCase):
                 else:
                     self.assertEqual(install.verify_generated(self.layout), value)
 
+    def test_setup_stamp_admits_exactly_the_profiles_own_user_args(self):
+        # 2026-12-07: the tuned install stopped at check_setup_stamp, which admitted only dflash2's drafting options.
+        self.layout.control_root.mkdir(parents=True)
+        generated = expected_config(self.layout)
+        for layout, user, admitted in ((self.layout, qwen4_gguf.TUNED_USER_ARGS, True),
+                                       (self.layout, ["--prefill", "16384"], False),
+                                       (layout_at(self.layout.root), qwen4_gguf.TUNED_USER_ARGS, False)):
+            layout.strata_config.write_text(json.dumps({**generated, "user_args": user}))
+            with self.subTest(profile=layout.profile.id, user=user):
+                if admitted:
+                    install.check_setup_stamp(layout)
+                else:
+                    with self.assertRaises(install.InstallError):
+                        install.check_setup_stamp(layout)
+
     def test_start_must_show_the_merged_argv(self):
         self.assertEqual(qwen4_gguf.start_evidence(self.layout, SERVER, "\n".join(start_lines(self.layout)))["parallel"], 4)
         untuned = start_lines(layout_at(self.layout.root))
