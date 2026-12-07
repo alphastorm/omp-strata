@@ -379,7 +379,9 @@ Design and commands: [`REMOTE.md`](REMOTE.md).
   Strata roles, and the refused flags stay refused. A project's extension or MCP server is still local code that the
   egress guard does not sandbox, which is the price of a usable session; qualification launches never take this mode.
   On Qwen4 it also declares the template's own efforts (low, high, xhigh; off sends `reasoning_effort: none`) and
-  reasoning field, raises output to 64K and sets compaction at 85% of the window (`compaction.modelThresholds`).
+  reasoning field, starts the lead at xhigh and gives subagent roles lower levels (`:level` on `modelRoles` and
+  `task.agentModelOverrides`, plus `task.enableEffort`), raises output to 64K and sets compaction at 85% of the window
+  (`compaction.modelThresholds`).
 - **OMP 19 background work disabled.** On OMP 19.0.0 profiles and routes the generated config also sets
   `launch.enabled: false`, so no service-mode daemon outlives OMP; `composer.predictions: false`, so no extra request
   goes to Strata after each interactive answer; and `spelling.autocomplete: off`. It disables the `ssh-json`,

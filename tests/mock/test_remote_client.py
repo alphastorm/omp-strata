@@ -71,11 +71,12 @@ class RemoteClientTests(unittest.TestCase):
                     members=members, roles=roles, agents=agents or {})
         return ClientRoute(self.root / "route.json", data, profiles), bindings
 
-    def run_client(self, route, bindings, *, extra=(), prompt="Reply with REMOTE_OK.", tools="read,write,bash"):
+    def run_client(self, route, bindings, *, extra=(), prompt="Reply with REMOTE_OK.", tools="read,write,bash",
+                   dev=False):
         with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
             with RemoteSession(route, self.root, bindings, ssh=self.ssh) as session:
                 code = session.run(["-p", "--mode", "json", "--max-time", "30s", "--auto-approve", "--tools", tools, *extra, prompt],
-                                   binary=self.binary, cwd=self.root, stdout=out, stderr=err)
+                                   binary=self.binary, cwd=self.root, stdout=out, stderr=err, dev=dev)
             out.seek(0)
             err.seek(0)
             return code, out.read().decode(), err.read().decode()

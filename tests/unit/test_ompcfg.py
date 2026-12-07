@@ -369,12 +369,15 @@ class OmpConfigTests(unittest.TestCase):
         # Remote task.agentModelOverrides is exercised with stock 18.4.6/.8/.10/.12.
         # compaction.asyncEnabled: session/context-settings.ts in every pinned release, 18.4.0 to 18.8.0.
         # update.auto and startup.setupWizard: b5a6b2f7 modes/settings.ts, suppressing interactive update offers.
+        # Dev only, OMP 19.4.5 and 19.4.7: compaction.modelThresholds (config/compaction-threshold.ts) and
+        # task.enableEffort (task/settings.ts).
         registry = {"retry.enabled", "retry.modelFallback", "retry.fallbackRevertPolicy",
                     "update.auto", "startup.checkUpdate", "startup.setupWizard",
                     "providers.maxInFlightRequests", "compaction.asyncEnabled", "modelRoles",
                     "disabledProviders", "mcp.enableProjectConfig",
                     "telemetry.otlpExportEnabled", "dev.autoqa", "dev.autoqaConsent", "task.agentModelOverrides",
-                    "composer.predictions", "launch.enabled", "spelling.autocomplete"}
+                    "composer.predictions", "launch.enabled", "spelling.autocomplete",
+                    "compaction.modelThresholds", "task.enableEffort"}
         if ompcfg.omp_version(self.layout.profile) < (19, 3, 0):
             registry.add("enabledProviders")
         def check(value, prefix=""):
@@ -386,12 +389,13 @@ class OmpConfigTests(unittest.TestCase):
                                 f"unknown pinned setting: {dotted}")
                 self.assertIsInstance(child, dict, f"unknown pinned setting: {dotted}")
                 check(child, dotted)
-        check(json.loads(render_config_yml(self.layout.profile)))
         profile = self.layout.profile
         route = ClientRoute(self.layout.root / "route.json", {
             "members": [{"label": "worker", "local_port": 18091}],
             "roles": {role: "worker" for role in CHAT_ROLES}, "agents": {}}, {"worker": profile})
-        check(json.loads(install_route_config(self.layout, route)["config"].read_text()))
+        for dev in (False, True):
+            check(json.loads(render_config_yml(profile, dev=dev)))
+            check(json.loads(install_route_config(self.layout, route, dev=dev)["config"].read_text()))
 
     def test_inflight_limit_is_each_servers_batch_slots(self):
         # OMP may send a server as many requests at once as it has batch slots (stock setup --parallel), else one.
@@ -417,8 +421,9 @@ class OmpConfigTests(unittest.TestCase):
 
     def test_dev_mode_turns_discovery_and_reasoning_controls_on_and_keeps_the_route_isolated(self):
         # launch-omp --dev is the everyday session: stock discovery (project rules and skills, LSP, extensions,
-        # project MCP, titles, PTY), the model's own reasoning efforts, 85% compaction, 64K output. Roles, retry,
-        # isolation and the refused overrides stay exactly the qualification launch's.
+        # project MCP, titles, PTY), the model's own reasoning efforts, 85% compaction, 64K output. On Qwen4 the lead
+        # starts at xhigh, the task, smol and commit roles carry their own effort and the lead may pick one per spawn.
+        # Models, retry, isolation and the refused overrides stay exactly the qualification launch's.
         binary = self.layout.root / "client"
         self.assertLessEqual(set(DISCOVERY_OFF), set(omp_argv(self.layout, binary=binary, extra=[])))
         self.assertTrue(set(DISCOVERY_OFF).isdisjoint(omp_argv(self.layout, binary=binary, extra=[], dev=True)))
@@ -430,15 +435,23 @@ class OmpConfigTests(unittest.TestCase):
         self.assertEqual(dev["mcp"], {"enableProjectConfig": True})
         model = "strata-local/" + self.layout.profile.data["strata"]["model_name"]
         self.assertEqual(dev["compaction"], {"asyncEnabled": False, "modelThresholds": {model: "85%"}})
-        self.assertEqual({k: v for k, v in dev.items() if k not in ("disabledProviders", "mcp", "compaction")},
-                         {k: v for k, v in base.items() if k not in ("disabledProviders", "mcp", "compaction")})
+        efforts = {"task": ":high", "smol": ":low", "commit": ":low"}
+        self.assertEqual(dev["modelRoles"], {role: model + efforts.get(role, "") for role in CHAT_ROLES})
+        self.assertEqual(base["modelRoles"], {role: model for role in CHAT_ROLES})
+        self.assertEqual(dev["task"], {"enableEffort": True})
+        changed = ("disabledProviders", "mcp", "compaction", "modelRoles", "task")
+        self.assertEqual({k: v for k, v in dev.items() if k not in changed},
+                         {k: v for k, v in base.items() if k not in changed})
+        other = json.loads(render_config_yml(Profile(self.layout.profile.path, single_gpu_data()), dev=True))
+        self.assertNotIn("task", other)  # another family keeps stock efforts
+        self.assertEqual(len(set(other["modelRoles"].values())), 1)
 
         repo = Path(__file__).resolve().parents[2]
         qwen = load(repo / "profiles" /
                     "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5.json")
         url = "http://127.0.0.1:18090/v1"
         entry = json.loads(render_models_yml(qwen, base_url=url, dev=True))["providers"]["strata-local"]["models"][0]
-        self.assertEqual(entry["thinking"], {"mode": "effort", "efforts": ["low", "high", "xhigh"], "defaultLevel": "high"})
+        self.assertEqual(entry["thinking"], {"mode": "effort", "efforts": ["low", "high", "xhigh"], "defaultLevel": "xhigh"})
         self.assertEqual({k: entry["compat"][k] for k in ("reasoningDisableMode", "reasoningContentField")},
                          {"reasoningDisableMode": "none-effort", "reasoningContentField": "reasoning_content"})
         self.assertEqual(entry["maxTokens"], 65536)
@@ -451,11 +464,21 @@ class OmpConfigTests(unittest.TestCase):
 
         route = ClientRoute(self.layout.root / "route.json", {
             "members": [{"label": "worker", "local_port": 18091}],
-            "roles": {role: "worker" for role in CHAT_ROLES}, "agents": {}}, {"worker": qwen})
+            "roles": {role: "worker" for role in CHAT_ROLES}, "agents": {"scout-worker": "worker"}}, {"worker": qwen})
         layout = Layout(self.layout.root, qwen)
-        settings = json.loads(install_route_config(layout, route, dev=True)["config"].read_text())
-        self.assertEqual(settings["compaction"]["modelThresholds"], {route_model(route, "worker"): "85%"})
-        self.assertEqual(set(settings["modelRoles"].values()), {route_model(route, "worker")})
+        worker = route_model(route, "worker")
+        plain = json.loads(install_route_config(layout, route)["config"].read_text())
+        self.assertEqual(plain["modelRoles"], {role: worker for role in CHAT_ROLES})
+        self.assertEqual(plain["task"], {"agentModelOverrides": {"task": worker, "scout": worker}})
+        installed = install_route_config(layout, route, dev=True)
+        settings = json.loads(installed["config"].read_text())
+        self.assertEqual(settings["compaction"]["modelThresholds"], {worker: "85%"})
+        self.assertEqual(settings["modelRoles"], {role: worker + efforts.get(role, "") for role in CHAT_ROLES})
+        # An agentModelOverrides entry replaces the agent's role, so it carries that role's effort.
+        self.assertEqual(settings["task"], {"enableEffort": True,
+                                            "agentModelOverrides": {"task": worker + ":high", "scout": worker + ":low"}})
+        scout = (installed["config"].parent / "agents" / "scout-worker.md").read_text()
+        self.assertIn("\nmodel: " + worker + ":low\n", scout)
         self.assertTrue(set(DISCOVERY_OFF).isdisjoint(route_argv(layout, route, binary=binary, extra=[], dev=True)))
 
 

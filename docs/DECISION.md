@@ -449,6 +449,11 @@ remain earlier qualified history.
 - **Development sessions.** `launch-omp --dev` keeps the route, isolation and refused flags and turns on stock discovery
   (project rules, skills, extensions, LSP, project MCP) and, on Qwen4, the template's efforts (low, high, xhigh; off as
   `reasoning_effort: none`), 64K output and compaction at 85% of the window. Qualification launches never use it.
+  Efforts follow the owner (`2026-12-07`): `"We want the lead to be on the highest level, subagents can use different
+  levels if more appropriate"`. A new lead session, the reviewers and any agent without a level of its own start at
+  xhigh, the model's default; task workers run at high in place of stock's per-prompt `auto` judgment; scout, sonic and
+  quick commit messages run at low; the lead may ask for low, high or xhigh per spawn (`task.enableEffort`). The Qwen4
+  template opens every prompt with its effort, so a conversation that changes level re-reads its whole prompt.
 - **Rollback and open items.** Rollback is the Ultra 1M profile and route (whose own rollback stays `v0.2.27` 131K). The
   suite's default candidate stays the Ultra 1M profile; with a GGUF candidate the G25 comparison subjects build their
   synthetic installations on it. The new ledgers stay draft until their suite, CI and not-applicable receipts are bound.

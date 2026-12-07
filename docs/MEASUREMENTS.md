@@ -354,6 +354,12 @@ xhigh pass through, `max_tokens` is `65,536`, streamed `reasoning_content` becom
 (thinking characters off `0`, low `16`, high `213`, xhigh `191`), the workspace rule was followed, write and read tool
 calls round-tripped, `-c` resumed the session, and the LSP tool ran pyright diagnostics.
 
+Efforts (`2026-12-07`, scripted server, stock OMP `19.4.5` and `19.4.7`): a new dev lead with no `--thinking` sends
+`reasoning_effort: xhigh`; from its task call a default `task` worker sends `high`, a scout `low` and a worker spawned
+with `effort: "hi"` `xhigh`, and no effort-judgment request is made. Through a route the same levels reach the worker
+via `task.agentModelOverrides`. The previous rendering sent `high` for the lead, and the route's task worker sent
+whatever the extra `auto` judgment request returned.
+
 ## Strata v0.2.28 windows (2026-12-06): stock OMP 19.4.5 (Qwen4 1M)
 
 This section records the `2026-12-06` host measurements (all times UTC) for stock Strata `v0.2.28` (annotated tag
