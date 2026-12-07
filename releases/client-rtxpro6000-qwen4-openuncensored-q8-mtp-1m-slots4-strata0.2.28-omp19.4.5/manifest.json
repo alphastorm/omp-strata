@@ -31,7 +31,7 @@
   "publication_authorized": false,
   "qualification": {
     "ledger": "qualification.json",
-    "ledger_sha256": "a1e8e6f3d3e0a249d4438de91757815e861a4add18bdf7fac794bc1e5634f721"
+    "ledger_sha256": "0556ce894333e8e477c6b34102068d706b1f5f8d707cee090821a86cbebebe2e"
   },
   "schema_version": 1,
   "status": "draft"
