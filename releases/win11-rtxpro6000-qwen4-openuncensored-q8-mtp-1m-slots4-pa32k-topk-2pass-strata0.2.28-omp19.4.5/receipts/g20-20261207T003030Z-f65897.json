@@ -1,0 +1,51 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g20-20261207T003030Z-f65897.json",
+      "scrubbed": true,
+      "sha256": "73edfb69216c1637fb80880947858f918c4731dc382a5cea14b6aba204335741"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Controlled start/stop/restart/cleanup; unrelated state unchanged or explicitly restored; no orphan workers.",
+  "gate_id": "G20",
+  "gate_key": "real_lifecycle",
+  "gate_title": "Real lifecycle and preservation",
+  "identity_fingerprint": "c565b47aa4cbacfb165b8676b84308d4aae772d6756faf4da790b5254a8ef43e",
+  "implementation_commit": "8b4e4febedb2a3b34a5af86eb70a991950f84383",
+  "limitations": [
+    "Scheduled task names are private; only their recorded counts and equality are exported.",
+    "Display-attached GPU; 20 graphics clients recorded by G10."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "restart_ready",
+      "unit": "s",
+      "value": 44.0
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "restart_wall",
+      "unit": "s",
+      "value": 46.5
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "resource_sampler",
+      "name": "gpu_memory_after_stop",
+      "unit": "MiB",
+      "value": 1422
+    }
+  ],
+  "observed": "Lifecycle: port released: true; orphans: []; repeated stop: \"stopped\"; second start refusal: \"integration-owned processes already running (descendant[26428], engine, server, server_tree[0], server_tree[1], server_t\"; restart: {\"engine_found\": true, \"ready_s\": 44.0, \"wall_s\": 46.5}; smoke nonce: {\"exit\": 0, \"has_nonce\": true}; GPU after stop: {\"compute_apps\": 0, \"memory_used_mib\": 1422}; scheduled task states unchanged: unavailable; unrelated host state: {\"scheduled_task_states\": [\"OMP-ContainerHostSupervisor=Disabled\", \"OMP-HWiNFO-Log=Disabled\", \"OMP-ThermalSoftwareUpdate=Disabled\", \"OMP-VideoPipeline=Disabled\"], \"stock_strata_appdata_absent\": true, \"user_omp_baseline\": {\"source\": \"requalify run start\", \"utc\": \"2026-12-07T00:13:43Z\"}, \"user_omp_dir_untouched_since_baseline\": true}. Runner: g20 rc=0, pass_observed=True.",
+  "profile_id": "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5",
+  "retry_history": [],
+  "run_id": "g20-20261207T003030Z-f65897",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-07T00:31:40Z"
+}

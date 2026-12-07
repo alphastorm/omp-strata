@@ -1,0 +1,95 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g21-20261207T003421Z-a2ac53.json",
+      "scrubbed": true,
+      "sha256": "66ef9ef5d7e21773e6c77a3780b5f8a89a88afabcda69775ba910ddd9f549668"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Measured peak RAM/VRAM/disk, startup and failures; conservative reproducible fit.",
+  "gate_id": "G21",
+  "gate_key": "resources",
+  "gate_title": "Resource and stability record",
+  "identity_fingerprint": "c565b47aa4cbacfb165b8676b84308d4aae772d6756faf4da790b5254a8ef43e",
+  "implementation_commit": "8b4e4febedb2a3b34a5af86eb70a991950f84383",
+  "limitations": [
+    "Lifetime process peaks describe the surviving tree; sampling can miss transient peaks.",
+    "Fault-probe disconnects and deliberate engine kills are retained, not an indefinite stability claim.",
+    "Display-attached GPU; 20 graphics clients recorded by G10."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "resource_sampler",
+      "name": "engine_peak_working_set",
+      "unit": "bytes",
+      "value": 117478285312
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "resource_sampler",
+      "name": "engine_peak_private_commit",
+      "unit": "bytes",
+      "value": 145444376576
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "resource_sampler",
+      "name": "gpu_memory_used_peak",
+      "unit": "MiB",
+      "value": 48172
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "resource_sampler",
+      "name": "min_available_ram_serving",
+      "unit": "bytes",
+      "value": 47450992640
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "resource_sampler",
+      "name": "disk_root_total",
+      "unit": "bytes",
+      "value": 104699216645
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "unavailable",
+      "name": "completed_requests_logged",
+      "unit": "count",
+      "value": null
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "unavailable",
+      "name": "first_ready",
+      "unit": "s",
+      "value": null
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "current_ready",
+      "unit": "s",
+      "value": 44.6
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "unavailable",
+      "name": "expert_load_rate",
+      "unit": "GB/s",
+      "value": null
+    }
+  ],
+  "observed": "Resource and failure record: engine lifetime peaks: [{\"peak_private\": 819200, \"peak_working_set\": 4177920, \"private\": 790528, \"process\": \"python.exe\", \"working_set\": 4165632}, {\"peak_private\": 1495040, \"peak_working_set\": 7196672, \"private\": 1101824, \"process\": \"conhost.exe\", \"working_set\": 7180288}, {\"peak_private\": 145444376576, \"peak_working_set\": 117478285312, \"private\": 145444343808, \"process\": \"strata.exe\", \"working_set\": 117478285312}, {\"peak_private\": 203554816, \"peak_working_set\": 217870336, \"private\": 203272192, \"process\": \"python.exe\", \"working_set\": 214708224}, {\"peak_private\": 1146880, \"peak_working_set\": 7348224, \"private\": 1110016, \"process\": \"conhost.exe\", \"working_set\": 7331840}]; root disk bytes: 104699216645; current readiness seconds: 44.6; first startup: unavailable; engine failure counts: {\"engine_error_lines\": 0, \"found_dead_and_restarted\": 2, \"requests_ended_disconnect\": 14, \"requests_ended_error\": 1, \"stopped_mid_request\": 1}; log scan: unavailable. Cross-gate samples: GPU peak MiB: 48172; minimum available RAM bytes: 47450992640. Runner: g21 rc=0, pass_observed=None.",
+  "profile_id": "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5",
+  "reason": "Measurement-only probe: pass requires recorded resource peaks, startup and engine-failure counts, not pass_observed.",
+  "retry_history": [],
+  "run_id": "g21-20261207T003421Z-a2ac53",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-07T00:34:23Z"
+}

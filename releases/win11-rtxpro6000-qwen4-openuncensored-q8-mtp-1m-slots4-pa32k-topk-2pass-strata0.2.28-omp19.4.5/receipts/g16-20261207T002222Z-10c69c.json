@@ -1,0 +1,59 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g16-20261207T002222Z-10c69c.json",
+      "scrubbed": true,
+      "sha256": "5d743a83d7c30f2484662d4292ce171fb8b4c991b195f1c4bb717a148a7fd742"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Actual intended transcript resumes without re-executing completed tools to reconstruct history.",
+  "gate_id": "G16",
+  "gate_key": "client_resume",
+  "gate_title": "Client and combined restart",
+  "identity_fingerprint": "c565b47aa4cbacfb165b8676b84308d4aae772d6756faf4da790b5254a8ef43e",
+  "implementation_commit": "8b4e4febedb2a3b34a5af86eb70a991950f84383",
+  "limitations": [
+    "Strata v0.2.12+ server prompt_ms sums yielded prefill legs; decode_ms includes slot-admission DONE time. Unknown or draining admission legs are unavailable, not zero.",
+    "Restart readiness and transcript replay are distinct timing boundaries.",
+    "Display-attached GPU; 20 graphics clients recorded by G10."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "server_restart_ready",
+      "unit": "s",
+      "value": 47.6
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "client_restart_recall",
+      "unit": "ms",
+      "value": 968.3
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "combined_restart_recall",
+      "unit": "ms",
+      "value": 1507.3
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "server_reported",
+      "name": "combined_restart_prefill",
+      "unit": "ms",
+      "value": 791.5
+    }
+  ],
+  "observed": "Session resume: client-only: {\"exit\": 0, \"has_nonce\": true, \"wall_ms\": 968.3}; combined restart: {\"engine_records\": [{\"decode_ms\": 69.7, \"decode_tok_s\": 272.6, \"duration_s\": 0.9, \"finish\": \"stop\", \"output_tokens\": 19, \"prompt_ms\": 791.5, \"prompt_tokens\": 9154, \"reused\": 0}], \"exit\": 0, \"has_nonce\": true, \"wall_ms\": 1507.3}; server ready seconds: 47.6; append runs: 1; remaining log lines: 1. Runner: g16 rc=0, pass_observed=True.",
+  "profile_id": "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5",
+  "retry_history": [],
+  "run_id": "g16-20261207T002222Z-10c69c",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-07T00:23:29Z"
+}
