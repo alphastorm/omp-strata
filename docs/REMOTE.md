@@ -200,6 +200,11 @@ client platform's pinned OMP binary. It never downloads the engine or model.
 `--bindings FILE` selects a private binding file instead of the default
 `<root>/state/bindings.json`.
 
+For everyday work add `--dev` to `launch-omp`: OMP then loads the project's rules, skills, extensions, LSP and MCP
+servers, offers the model's own reasoning efforts, writes up to 64K tokens per turn and compacts at 85% of the window.
+The route, isolation and pinned roles are unchanged; [SECURITY.md](SECURITY.md#client-isolation-launch-omp) lists what
+the mode trades. Qualification gates never use it.
+
 ### Qualified 0.2.27 Qwen4 131K rollback route
 
 <details>

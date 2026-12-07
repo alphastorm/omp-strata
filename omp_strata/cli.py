@@ -171,13 +171,13 @@ def cmd_launch_omp(args: argparse.Namespace) -> int:
         bindings = remote.load_bindings(Path(args.fleet or args.bindings or root / "state" / "bindings.json"), route, alias=args.remote)
         extra = args.omp_args[1:] if args.omp_args[:1] == ["--"] else args.omp_args
         stdin = None if sys.stdin is not None and sys.stdin.isatty() else subprocess.DEVNULL
-        return remote.launch(route, root, bindings, extra, stdin=stdin)
+        return remote.launch(route, root, bindings, extra, stdin=stdin, dev=args.dev)
     layout = _layout(args)
     key = lifecycle.ensure_healthy(layout)
-    ompcfg.install_profile_config(layout)
+    ompcfg.install_profile_config(layout, dev=args.dev)
     env = ompcfg.isolated_env(layout, api_key=key)
     extra = args.omp_args[1:] if args.omp_args[:1] == ["--"] else args.omp_args
-    argv = ompcfg.omp_argv(layout, extra=extra)
+    argv = ompcfg.omp_argv(layout, extra=extra, dev=args.dev)
     stdin = None if sys.stdin is not None and sys.stdin.isatty() else subprocess.DEVNULL
     return subprocess.call(argv, env=env, stdin=stdin)
 
@@ -282,6 +282,9 @@ def build_parser() -> argparse.ArgumentParser:
     route.add_argument("--remote", help="single-member private SSH alias (requires a client-route profile)")
     route.add_argument("--fleet", help="private fleet bindings JSON (requires a client-route profile)")
     p.add_argument("--bindings", help="private single-route bindings JSON; defaults to <root>/state/bindings.json")
+    p.add_argument("--dev", action="store_true",
+                   help="everyday development session: project rules, skills, LSP, extensions and MCP on, the model's "
+                        "full reasoning controls, 85%% compaction and 64K output; same Strata-only route and isolation")
     p.add_argument("omp_args", nargs=argparse.REMAINDER, help="-- then arguments for omp")
     p.set_defaults(func=cmd_launch_omp)
 

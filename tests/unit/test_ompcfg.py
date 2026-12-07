@@ -18,9 +18,9 @@ from pathlib import Path
 from omp_strata import ompcfg, procs
 from omp_strata.common import release_version
 from omp_strata.layout import Layout
-from omp_strata.ompcfg import (EGRESS_GUARD_NO_PROXY, EGRESS_GUARD_PROXY, LauncherError, install_profile_config,
-                               CHAT_ROLES, drop_native_cache, install_route_config, isolated_env, omp_argv,
-                               render_config_yml, render_models_yml, route_argv)
+from omp_strata.ompcfg import (DISCOVERY_OFF, EGRESS_GUARD_NO_PROXY, EGRESS_GUARD_PROXY, LauncherError,
+                               install_profile_config, CHAT_ROLES, drop_native_cache, install_route_config, isolated_env,
+                               omp_argv, render_config_yml, render_models_yml, route_argv, route_model)
 from omp_strata.profile import ClientRoute, Profile, load, load_route
 
 from tests.candidate import PROFILE
@@ -414,6 +414,49 @@ class OmpConfigTests(unittest.TestCase):
             {"lead": plain, "worker": slotted})
         self.assertEqual({"strata-lead": 1, "strata-worker": 4},
                          limits(install_route_config(self.layout, route)["config"].read_text()))
+
+    def test_dev_mode_turns_discovery_and_reasoning_controls_on_and_keeps_the_route_isolated(self):
+        # launch-omp --dev is the everyday session: stock discovery (project rules and skills, LSP, extensions,
+        # project MCP, titles, PTY), the model's own reasoning efforts, 85% compaction, 64K output. Roles, retry,
+        # isolation and the refused overrides stay exactly the qualification launch's.
+        binary = self.layout.root / "client"
+        self.assertLessEqual(set(DISCOVERY_OFF), set(omp_argv(self.layout, binary=binary, extra=[])))
+        self.assertTrue(set(DISCOVERY_OFF).isdisjoint(omp_argv(self.layout, binary=binary, extra=[], dev=True)))
+        with self.assertRaises(LauncherError):
+            omp_argv(self.layout, binary=binary, extra=["--provider", "anthropic"], dev=True)
+        base = json.loads(render_config_yml(self.layout.profile))
+        dev = json.loads(render_config_yml(self.layout.profile, dev=True))
+        self.assertEqual(set(base["disabledProviders"]) - set(dev["disabledProviders"]), {"agents-md", "claude-md"})
+        self.assertEqual(dev["mcp"], {"enableProjectConfig": True})
+        model = "strata-local/" + self.layout.profile.data["strata"]["model_name"]
+        self.assertEqual(dev["compaction"], {"asyncEnabled": False, "modelThresholds": {model: "85%"}})
+        self.assertEqual({k: v for k, v in dev.items() if k not in ("disabledProviders", "mcp", "compaction")},
+                         {k: v for k, v in base.items() if k not in ("disabledProviders", "mcp", "compaction")})
+
+        repo = Path(__file__).resolve().parents[2]
+        qwen = load(repo / "profiles" /
+                    "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5.json")
+        url = "http://127.0.0.1:18090/v1"
+        entry = json.loads(render_models_yml(qwen, base_url=url, dev=True))["providers"]["strata-local"]["models"][0]
+        self.assertEqual(entry["thinking"], {"mode": "effort", "efforts": ["low", "high", "xhigh"], "defaultLevel": "high"})
+        self.assertEqual({k: entry["compat"][k] for k in ("reasoningDisableMode", "reasoningContentField")},
+                         {"reasoningDisableMode": "none-effort", "reasoningContentField": "reasoning_content"})
+        self.assertEqual(entry["maxTokens"], 65536)
+        qualified = json.loads(render_models_yml(qwen, base_url=url))["providers"]["strata-local"]["models"][0]
+        self.assertEqual((qualified["thinking"]["efforts"], qualified["maxTokens"]), (["low", "medium", "high"], 32768))
+        # OMP 19.4.5 models-config-schema-bundle.ts: thinking.defaultLevel and compat reasoningDisableMode /
+        # reasoningContentField; config/compaction-threshold.ts: compaction.modelThresholds.
+        self.assertLessEqual(entry["thinking"].keys(), {"mode", "efforts", "defaultLevel"})
+        self.assertLessEqual(entry["compat"].keys() - qualified["compat"].keys(), {"reasoningDisableMode", "reasoningContentField"})
+
+        route = ClientRoute(self.layout.root / "route.json", {
+            "members": [{"label": "worker", "local_port": 18091}],
+            "roles": {role: "worker" for role in CHAT_ROLES}, "agents": {}}, {"worker": qwen})
+        layout = Layout(self.layout.root, qwen)
+        settings = json.loads(install_route_config(layout, route, dev=True)["config"].read_text())
+        self.assertEqual(settings["compaction"]["modelThresholds"], {route_model(route, "worker"): "85%"})
+        self.assertEqual(set(settings["modelRoles"].values()), {route_model(route, "worker")})
+        self.assertTrue(set(DISCOVERY_OFF).isdisjoint(route_argv(layout, route, binary=binary, extra=[], dev=True)))
 
 
 if __name__ == "__main__":

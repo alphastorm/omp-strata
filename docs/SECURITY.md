@@ -373,6 +373,13 @@ Design and commands: [`REMOTE.md`](REMOTE.md).
   off, and the generated config pins `update: {auto: false}` and `startup: {checkUpdate: false, setupWizard: false}` so
   OMP 18.17.0+'s setup wizard and background self-update stay off (`8c2af4b`); flags that would override the provider,
   model, profile, config or extensions are refused by the launcher.
+- **Everyday development mode (`launch-omp --dev`).** For daily work the launcher leaves stock discovery on: the
+  project's rule files (`AGENTS.md`, `CLAUDE.md`), skills, extensions, LSP, titles and project MCP servers
+  (`mcp.enableProjectConfig: true`). They run with the same isolated home, environment allowlist, egress guard and pinned
+  Strata roles, and the refused flags stay refused. A project's extension or MCP server is still local code that the
+  egress guard does not sandbox, which is the price of a usable session; qualification launches never take this mode.
+  On Qwen4 it also declares the template's own efforts (low, high, xhigh; off sends `reasoning_effort: none`) and
+  reasoning field, raises output to 64K and sets compaction at 85% of the window (`compaction.modelThresholds`).
 - **OMP 19 background work disabled.** On OMP 19.0.0 profiles and routes the generated config also sets
   `launch.enabled: false`, so no service-mode daemon outlives OMP; `composer.predictions: false`, so no extra request
   goes to Strata after each interactive answer; and `spelling.autocomplete: off`. It disables the `ssh-json`,

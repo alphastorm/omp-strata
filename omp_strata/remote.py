@@ -800,14 +800,14 @@ class RemoteSession:
                 raise RemoteCleanupError(failures)
 
     def run(self, extra: list[str], *, binary: Path | None = None, cwd: Path | None = None,
-            stdout=None, stderr=None, stdin=subprocess.DEVNULL, timeout: float | None = None) -> int:
+            stdout=None, stderr=None, stdin=subprocess.DEVNULL, timeout: float | None = None, dev: bool = False) -> int:
         for tunnel in self.tunnels:
             tunnel.verify_listener()
-        ompcfg.install_route_config(self.layout, self.route)
+        ompcfg.install_route_config(self.layout, self.route, dev=dev)
         main_label = self.route.data["roles"]["default"]
         env = ompcfg.isolated_env(self.layout, api_key=self.keys[main_label])
         env.update({ompcfg.route_key_env(label): key for label, key in self.keys.items()})
-        argv = ompcfg.route_argv(self.layout, self.route, extra=extra, binary=binary)
+        argv = ompcfg.route_argv(self.layout, self.route, extra=extra, binary=binary, dev=dev)
         deadline = time.monotonic() + timeout if timeout is not None else None
         try:
             with defer_interrupts(), self._process_lock:
@@ -850,7 +850,8 @@ def guard_client_root(layout: Layout, route: ClientRoute, *, record: bool = Fals
         atomic_write_json(identity_path, identity)
 
 
-def launch(route: ClientRoute, root: Path, bindings: dict[str, Binding], extra: list[str], *, stdin=None) -> int:
+def launch(route: ClientRoute, root: Path, bindings: dict[str, Binding], extra: list[str], *, stdin=None,
+           dev: bool = False) -> int:
     layout = Layout(root, route.main)
     guard_client_root(layout, route)
     with interrupt_scope(), lifecycle.FileLock(layout.state / "client.lock"):
@@ -861,4 +862,4 @@ def launch(route: ClientRoute, root: Path, bindings: dict[str, Binding], extra: 
         verify_client_binary(layout)
         guard_client_root(layout, route, record=True)
         with RemoteSession(route, root, bindings) as session:
-            return session.run(extra, stdin=stdin)
+            return session.run(extra, stdin=stdin, dev=dev)
