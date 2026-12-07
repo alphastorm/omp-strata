@@ -1,0 +1,26 @@
+{
+  "gates": [
+    {
+      "execution_boundary": "real_host",
+      "id": "G23",
+      "key": "remote_route",
+      "note": null,
+      "pass_condition": "Every route member passes auth, tunnel failure, transcript resume and client/server restart checks; server qualification remains independent.",
+      "receipt_paths": [
+        "receipts/f22a4b3c88834bc69035a9c341dc0ada.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/f22a4b3c88834bc69035a9c341dc0ada.json",
+          "sha256": "a10393da6c631508db459b7d9870b46af429b8ad9cd68c966f52f496029569ce"
+        }
+      ],
+      "required": "always",
+      "status": "pass",
+      "title": "Authenticated remote OMP route"
+    }
+  ],
+  "profile_fingerprint": "9d2986202786498e336935b689c4ef644b3c0966431305a3e4f40cd0972c414c",
+  "profile_id": "client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-strata0.2.28-omp19.4.5",
+  "schema_version": 1
+}

@@ -1,0 +1,843 @@
+{
+  "checkout": {
+    "commit": "8b4e4febedb2a3b34a5af86eb70a991950f84383",
+    "kind": "tooling commit supplied by operator"
+  },
+  "fresh_root": "New integration root on a host that keeps earlier integration roots; not a fresh OS.",
+  "host": "rtxpro6000-win-a",
+  "install_record": {
+    "engine_build": {
+      "archs": [
+        75,
+        86,
+        89,
+        120
+      ],
+      "commit": "ecd2427a19c2",
+      "cuda": "13.0",
+      "portable": true,
+      "ptx": true,
+      "source": "packaging/build_cuda_windows.py",
+      "version": "0.1.75.1",
+      "vision": "gpu-cuda13",
+      "vision_archs": "75;86;89;120"
+    },
+    "identity": {
+      "config": {
+        "arch": "qwen4exp_q4_lite",
+        "args": [
+          "--pack",
+          "<root>\\data\\packs\\qwen4-35b-a3b-openuncensored-q8_0",
+          "--native",
+          "<root>\\data\\models\\qwen4-35b-a3b\\prepared\\OpenUncensored-Q8_0\\trunk40-ou-q8_0.gguf",
+          "--native-dense-gguf",
+          "<root>\\data\\models\\qwen4-35b-a3b\\prepared\\OpenUncensored-Q8_0\\trunk40-ou-q8_0.gguf",
+          "--ple-gguf",
+          "<root>\\models\\qwen4-35b-a3b-openuncensored-Q8_0\\Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
+          "--expert-profile",
+          "<root>\\data\\models\\qwen4-35b-a3b\\prepared\\OpenUncensored-Q8_0\\expert-profile-40x256.bin",
+          "--expert-cache",
+          "auto",
+          "--prefill",
+          "4096",
+          "--vram-reserve-mib",
+          "512",
+          "--kv",
+          "int8",
+          "--mtp",
+          "<root>\\data\\models\\qwen4-35b-a3b\\prepared\\OpenUncensored-Q8_0\\mtp-rt",
+          "--spec",
+          "3",
+          "--spec-min-p",
+          "0.5",
+          "--max-context",
+          "1048576",
+          "--kv-resident",
+          "32768"
+        ],
+        "args_written": [
+          "--pack",
+          "<root>\\data\\packs\\qwen4-35b-a3b-openuncensored-q8_0",
+          "--native",
+          "<root>\\data\\models\\qwen4-35b-a3b\\prepared\\OpenUncensored-Q8_0\\trunk40-ou-q8_0.gguf",
+          "--native-dense-gguf",
+          "<root>\\data\\models\\qwen4-35b-a3b\\prepared\\OpenUncensored-Q8_0\\trunk40-ou-q8_0.gguf",
+          "--ple-gguf",
+          "<root>\\models\\qwen4-35b-a3b-openuncensored-Q8_0\\Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
+          "--expert-profile",
+          "<root>\\data\\models\\qwen4-35b-a3b\\prepared\\OpenUncensored-Q8_0\\expert-profile-40x256.bin",
+          "--expert-cache",
+          "auto",
+          "--prefill",
+          "4096",
+          "--vram-reserve-mib",
+          "512",
+          "--kv",
+          "int8",
+          "--mtp",
+          "<root>\\data\\models\\qwen4-35b-a3b\\prepared\\OpenUncensored-Q8_0\\mtp-rt",
+          "--spec",
+          "3",
+          "--spec-min-p",
+          "0.5",
+          "--max-context",
+          "1048576",
+          "--kv-resident",
+          "32768"
+        ],
+        "cwd": "<root>\\runtime\\strata\\terminal",
+        "drafting": "mtp",
+        "effort": "high",
+        "env": {
+          "STRATA_SELECT_TWO_PASS": "1",
+          "STRATA_TOPK_SPLIT": "1"
+        },
+        "exe": "component:strata-q4-lite",
+        "gpu": 0,
+        "gpus_asked": true,
+        "host": "127.0.0.1",
+        "lib_dirs": [],
+        "log": "<root>\\runtime\\strata\\terminal\\strata-qwen4-35b-a3b-openuncensored-q8_0.log",
+        "model_name": "qwen4-35b-a3b-openuncensored-q8_0",
+        "parallel": 4,
+        "port": 18090,
+        "shape_title": "Qwen Qwen4-35B-A3B",
+        "state_epoch": 1,
+        "thinking": "on",
+        "tokenizer": "<root>\\data\\packs\\qwen4-35b-a3b-openuncensored-q8_0\\tokenizer",
+        "undeclared_tool_calls": "call",
+        "user_args": [
+          "--prefill",
+          "auto:32768"
+        ]
+      },
+      "config_file_sha256": "41bd28f0b2b04ee585f219eddd27521f5d0a0fa9d8bffbf6eb79902e8b2e051a",
+      "files": {
+        "data/models/qwen4-35b-a3b/prepared/OpenUncensored-Q8_0/expert-profile-40x256.bin": {
+          "bytes": 81944,
+          "sha256": "2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c"
+        },
+        "data/models/qwen4-35b-a3b/prepared/OpenUncensored-Q8_0/mtp-rt/dense.bin": {
+          "bytes": 67713024,
+          "sha256": "7d17fdf733ad443c54a986f203799f801f24c268563131068c7be267a1f50ad6"
+        },
+        "data/models/qwen4-35b-a3b/prepared/OpenUncensored-Q8_0/mtp-rt/dense.txt": {
+          "bytes": 1660,
+          "sha256": "e6be583a122872803dd3c02b476ca5a31de32e9c3a882c254b43a5d8830aad83"
+        },
+        "data/models/qwen4-35b-a3b/prepared/OpenUncensored-Q8_0/mtp-rt/experts.bin": {
+          "bytes": 855638016,
+          "sha256": "1a5c664e05796ecb46cf2dccf53f0c8b7725862798f740b88df5fae4ee9b067b"
+        },
+        "data/models/qwen4-35b-a3b/prepared/OpenUncensored-Q8_0/mtp-rt/experts.txt": {
+          "bytes": 93,
+          "sha256": "a691c21d8f93d6a5474799799bcf17c1cfa7002dab09d00da1227d9b2cd9c8fc"
+        },
+        "data/models/qwen4-35b-a3b/prepared/OpenUncensored-Q8_0/trunk40-ou-q8_0.gguf": {
+          "bytes": 37642231360,
+          "sha256": "d0021feaf02187678f70ccf94b6f958e195b9e8fa8a4176c236cf52a59bc5825"
+        },
+        "data/packs/qwen4-35b-a3b-openuncensored-q8_0/conversions.json": {
+          "bytes": 28075,
+          "sha256": "01d85562fdc58224c082eb41c3ba8a74b0b5d93172b9e20a1506d3fbcbee7d99"
+        },
+        "data/packs/qwen4-35b-a3b-openuncensored-q8_0/dense.bin": {
+          "bytes": 776098304,
+          "sha256": "e8a353db02838c4bb18e71bf0de24d13dac915ad2ec953e3ba46d2d6a9154500"
+        },
+        "data/packs/qwen4-35b-a3b-openuncensored-q8_0/index.txt": {
+          "bytes": 77064,
+          "sha256": "19ebbbc97ca39c26694bbc9c2a15dcdcfa72cfd672930e004ce0afbfde475a91"
+        },
+        "data/packs/qwen4-35b-a3b-openuncensored-q8_0/native_experts.txt": {
+          "bytes": 2667,
+          "sha256": "f9d46459d8782549c8b0d7f07445373d12985c7fdad5da4dbe3e0a74a2e0ba82"
+        },
+        "data/packs/qwen4-35b-a3b-openuncensored-q8_0/tokenizer/chat_template.jinja": {
+          "bytes": 11670,
+          "sha256": "fa5c7fb06ab489f810663114f507c0473460162d89721c3b6b85081a1b65da4f"
+        },
+        "data/packs/qwen4-35b-a3b-openuncensored-q8_0/tokenizer/merges.txt": {
+          "bytes": 3600844,
+          "sha256": "080cf95432173729d160346b7882bd2a644b07f7a3813a3eb73f4e66787bfde9"
+        },
+        "data/packs/qwen4-35b-a3b-openuncensored-q8_0/tokenizer/token_type.json": {
+          "bytes": 744960,
+          "sha256": "4b6efcb1612066847b5ad7522d44908d311484f022bd521f470daa621c29db36"
+        },
+        "data/packs/qwen4-35b-a3b-openuncensored-q8_0/tokenizer/tokenizer.json": {
+          "bytes": 536,
+          "sha256": "3fb7a67360ce4d41c7092eb6411f8f4925bed65ea99cbe57ed19f2ffe4ae7ea5"
+        },
+        "data/packs/qwen4-35b-a3b-openuncensored-q8_0/tokenizer/vocab.json": {
+          "bytes": 5737005,
+          "sha256": "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/BUILD.json": {
+          "bytes": 264,
+          "sha256": "941a8e90758c9c2b11a45fb8238595d110a40e65e45079086e700599aa4ed49c"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/MSVCP140.dll": {
+          "bytes": 557496,
+          "sha256": "20076bc0e3fcb1842cab77dfe8ef816bc099b887c25329847a83e71c98765639"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/VCRUNTIME140.dll": {
+          "bytes": 124272,
+          "sha256": "b23a5c9ee132fbb72d970165de052f332209992eb4568616b7802052edc4f398"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/VCRUNTIME140_1.dll": {
+          "bytes": 49592,
+          "sha256": "c3feb5700b1cbe6ace93e64e286b6394970e52d36b3b643d8243a1771077d210"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/cublas64_13.dll": {
+          "bytes": 51776624,
+          "sha256": "b5846446f2a151ca24b74b8113d4ca32c52105ad89d4c2f1bc56a4ccffa9ea61"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/cublasLt64_13.dll": {
+          "bytes": 478140016,
+          "sha256": "680561bdc5d8a8c921e9ae974e6b60a6608c9d9fca8c0fd125e9da08c5c33ff1"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/engine-component.json": {
+          "bytes": 2386,
+          "sha256": "88c1672f600cb39c937aad4e8f1650341429a460cfb89294616ceb8b5e03a68b"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/licenses/microsoft-vc-runtime.txt": {
+          "bytes": 1270,
+          "sha256": "e02e451759799a067911e6212514f734ed00f4a9b42d6808614f6b836b732725"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/licenses/nvidia-cuda-runtime.txt": {
+          "bytes": 137241,
+          "sha256": "119821dbcfec261b8874373d9110615e93c0409aab5526fecdda0b0078289d9e"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/licenses/strata-static-components.txt": {
+          "bytes": 4867,
+          "sha256": "f97bbda06aaa8aac6160b93afbbf02f92b7982e02f837d5dcea71d8481e88107"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/strata-q4-lite.exe": {
+          "bytes": 204927488,
+          "sha256": "af1872b84fdc3b372bcf4bffacc71ea1a866d510a95266d012186f2255c32e34"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/strata-vision.exe": {
+          "bytes": 1271808,
+          "sha256": "25e8a4c772842efb8a0d186bbb8a1138ccb9cde7ae5dcc7fc30562c35f1ccb5a"
+        },
+        "localappdata/Strata/components/shapes/q4_lite/engine/0.1.75.1-windows-x86_64-cuda-cuda13/strata.exe": {
+          "bytes": 222637568,
+          "sha256": "9a128aa075d3e06d4f945ba4dfb87f05a2b6a46a6d87e0f49aad984b68151e0d"
+        },
+        "models/qwen4-35b-a3b-openuncensored-Q8_0/Qwen4-35B-A3B-Uncensored-Q8_0.gguf": {
+          "bytes": 59402710592,
+          "sha256": "5bfd1e957ebb901c1737ba6253f1fa1aa4bf1047355a06c4903d48028eb3580f"
+        },
+        "models/qwen4-35b-a3b-openuncensored-Q8_0/mtp-Qwen4-35B-A3B-Uncensored-Q8_0.gguf": {
+          "bytes": 2018664608,
+          "sha256": "44d2cfd56bbfc06edadb1252c1cac610a91fd341d169e42ee2e3b831b3d599c3"
+        },
+        "runtime/strata/terminal/serve/appendlog.py": {
+          "bytes": 3560,
+          "sha256": "54a99a3f8bc65d60c28e8ceef5969dbd0ac32a9c871ebe8d8a0850b510f76a31"
+        },
+        "runtime/strata/terminal/serve/frontend.py": {
+          "bytes": 186004,
+          "sha256": "86c1483345a71ad2f599f37ac74ef951f19b8ef9be496c7e5ec0f209df562a21"
+        },
+        "runtime/strata/terminal/serve/hy4_dialect.py": {
+          "bytes": 8148,
+          "sha256": "51e9e2d27fef2bf7819127fd6a6f9fc6f3ebc8f48ec75e6522de4dfa8cca4263"
+        },
+        "runtime/strata/terminal/serve/hy4_flash_pictures.py": {
+          "bytes": 3341,
+          "sha256": "54e2a4c5e7265845485bc200c26f61e643e477f2da2bc1649c72cf0fdb4dc865"
+        },
+        "runtime/strata/terminal/serve/hy4_kind.py": {
+          "bytes": 11583,
+          "sha256": "bf4d8f4d226c01d82cddfe43bbcaf430eae80c6f9d779542c1026675f9cdff31"
+        },
+        "runtime/strata/terminal/serve/inkling_dialect.py": {
+          "bytes": 28898,
+          "sha256": "834b7ae26b65b6779d05ea5a0c80ea7a835a938f2ec71bb68ca86d56e928eaf6"
+        },
+        "runtime/strata/terminal/serve/inkling_kind.py": {
+          "bytes": 34153,
+          "sha256": "dd9b5267b6ba0b7c21f6e6f23340b609aa2193531aff0dbee42145e0b815b3f0"
+        },
+        "runtime/strata/terminal/serve/ling32_dialect.py": {
+          "bytes": 8594,
+          "sha256": "af4c96bbd3e3713e498c79e140c5ed9a3145eca71a94eec4641c5fdb1aa0c9f3"
+        },
+        "runtime/strata/terminal/serve/ling32_kind.py": {
+          "bytes": 20906,
+          "sha256": "af8ac2b53ef593bfb751f0b9b81d1cc26cfc0508e4a9e3525c3d6a6272e2bf11"
+        },
+        "runtime/strata/terminal/serve/nonblocking_out.py": {
+          "bytes": 4969,
+          "sha256": "05e3d46c38eeeaac4975591d4c2854d53db125f442e9fb6e5ac5529ade821c10"
+        },
+        "runtime/strata/terminal/serve/qwen4_dialect.py": {
+          "bytes": 4654,
+          "sha256": "700a53a0d7f7a235bdf15145c1e6e68d997a5c95247c5e1c19525822723380e6"
+        },
+        "runtime/strata/terminal/serve/qwen4_kind.py": {
+          "bytes": 28579,
+          "sha256": "c60455dc2849895f2578d3f7dfb47bdf718b5111db40e9c00aefd91740a4b840"
+        },
+        "runtime/strata/terminal/serve/server.py": {
+          "bytes": 682052,
+          "sha256": "38cc968d15d7cae6b3dc0b4037299a9eb9c3a4b42a1b9cd199760dcf2222b807"
+        },
+        "runtime/strata/terminal/serve/server_parts/__init__.py": {
+          "bytes": 81,
+          "sha256": "bf2c1b8f3309f2f3a8748f57e9c19feac5bb6fbd98250e9d21e312413fd206cd"
+        },
+        "runtime/strata/terminal/serve/server_parts/anthropic_api.py": {
+          "bytes": 2238,
+          "sha256": "a72bc84aa24010f9556a83269ee06563bfc10874e6f8a61500e8beb626cd5b56"
+        },
+        "runtime/strata/terminal/serve/server_parts/base.py": {
+          "bytes": 16876,
+          "sha256": "cbed7f84234c6f167d036af1f00afbcf2ab6ed483136762712f064c7034ab839"
+        },
+        "runtime/strata/terminal/serve/server_parts/core.py": {
+          "bytes": 24095,
+          "sha256": "02a6a76446608b29f2dd0afbc97af4cb071712abd164c37676dadf353c999d5b"
+        },
+        "runtime/strata/terminal/serve/server_parts/end_tokens.py": {
+          "bytes": 1262,
+          "sha256": "2ab6c70fd15b1af6a418f40fb5dfaa6985ff9993a60eca63749d96115764bd41"
+        },
+        "runtime/strata/terminal/serve/server_parts/engines.py": {
+          "bytes": 63504,
+          "sha256": "984361079f696ef9b58319a474026c4e4800a5546d5b74b0cd09621988a2f886"
+        },
+        "runtime/strata/terminal/serve/server_parts/http_api.py": {
+          "bytes": 53555,
+          "sha256": "325f88a0b91fc2fde8970871dc018de8e87c7bba085a22abea1f0aedaf714174"
+        },
+        "runtime/strata/terminal/serve/server_parts/openai_api.py": {
+          "bytes": 14138,
+          "sha256": "a364629271e3d1d8e9dc4d2dd2f4e162084e9349e3cf54d1023c03d2369479fc"
+        },
+        "runtime/strata/terminal/serve/toolformat.py": {
+          "bytes": 3017,
+          "sha256": "2bd63326a122ea447ff91ad4de7bef0742a693bd22df0e4af8ffe9cbc3bb0730"
+        },
+        "runtime/strata/terminal/setup.py": {
+          "bytes": 973282,
+          "sha256": "9cbb24fa755724152ee36951f01d5910944ff3527ca1b0560be5f970970af600"
+        },
+        "runtime/strata/terminal/strata_cli/update_cmd.py": {
+          "bytes": 34059,
+          "sha256": "e8105636e5ef682152e78abc8bf423d39b836a5d0ac6f68ac3d1cc3dc6e753de"
+        },
+        "runtime/strata/terminal/strata_control/atomic.py": {
+          "bytes": 2261,
+          "sha256": "67214c8cfec92b898e4ed940f57c2218c6a578d970b0a676f252782b459e3972"
+        },
+        "runtime/strata/terminal/strata_control/cgroup_memory.py": {
+          "bytes": 6841,
+          "sha256": "55e366a8ab5bf0c019a4c38503c822fbb744eba077c540e5481532b790cdfee6"
+        },
+        "runtime/strata/terminal/strata_control/childenv.py": {
+          "bytes": 3688,
+          "sha256": "3518e23b81bb57f1f699cabfdd472990365af1e2493c77a0802f190a92de8821"
+        },
+        "runtime/strata/terminal/strata_control/conversation_cache_size.py": {
+          "bytes": 5367,
+          "sha256": "7dfe8ba893828bac759a9eae35753f4735c8d92094b302e5469e6adb2492b17e"
+        },
+        "runtime/strata/terminal/strata_control/custom_models.py": {
+          "bytes": 9851,
+          "sha256": "c3113c74cb8f0892ab50e89b9d51a36bf67da6d6daf397f1721286a01138b5e6"
+        },
+        "runtime/strata/terminal/strata_control/draft_layer.py": {
+          "bytes": 2842,
+          "sha256": "6cce070e84d97fc81a03a53b7235e121018973ca220b81407cc5774fee202dc8"
+        },
+        "runtime/strata/terminal/strata_control/drafting.py": {
+          "bytes": 144677,
+          "sha256": "922c39269c757bedfc5d8d822c1e60dd4101c09d72f1a614d21778b847728dd2"
+        },
+        "runtime/strata/terminal/strata_control/engine_component.py": {
+          "bytes": 79311,
+          "sha256": "72c7723cb4f5feeaba0023e95a892d702f5528eee7c0affbcad3763872db95e3"
+        },
+        "runtime/strata/terminal/strata_control/feed.py": {
+          "bytes": 46237,
+          "sha256": "c0df5973103a36884e47d87847175ecb4aa692ebc562f3437d010d4f8ef352eb"
+        },
+        "runtime/strata/terminal/strata_control/gpu_roles.py": {
+          "bytes": 28749,
+          "sha256": "f21cb60bb48a72eefd6c8c96ac4acd53df3fc5c300cde48d98eede081ffcbf70"
+        },
+        "runtime/strata/terminal/strata_control/ling32_family.py": {
+          "bytes": 29937,
+          "sha256": "4ce0ad9b40853524bbc4c880e7fe8f8ff3809aab3f76aa22da345bd8f8bfff22"
+        },
+        "runtime/strata/terminal/strata_control/ling32_fit.py": {
+          "bytes": 54660,
+          "sha256": "bdb6f1dbc55a44c0af72a4cb4aafdb3735d3856b5a87e6315e57f14663961969"
+        },
+        "runtime/strata/terminal/strata_control/own_path_fit.py": {
+          "bytes": 8875,
+          "sha256": "26a085cddba5e21cea4b3f54947b9abdf0c613632c6027dafeb5f66f52f79fcb"
+        },
+        "runtime/strata/terminal/strata_control/paths.py": {
+          "bytes": 944,
+          "sha256": "b6451c373304c5a0e32512234a24ee6748d864d2a550ec488dd9aa065746487a"
+        },
+        "runtime/strata/terminal/strata_control/prepared_files.py": {
+          "bytes": 2865,
+          "sha256": "df23a20e404a3b54a3fb606f8537cda727024d3b91c18d7732de927f638e489d"
+        },
+        "runtime/strata/terminal/strata_control/presets.py": {
+          "bytes": 29249,
+          "sha256": "85cb5292ddb831e89ed6f598b00fb4097d27afa4b75b425805c570794e10fc80"
+        },
+        "runtime/strata/terminal/strata_control/qwen4_family.py": {
+          "bytes": 92772,
+          "sha256": "de29c791eaed05ca1dfd7d4c94b15e0f896c521321ef9bd058a12ca4583c36ba"
+        },
+        "runtime/strata/terminal/strata_control/qwen4_fit.py": {
+          "bytes": 49107,
+          "sha256": "f7337ca8b535b0853ff9ed48fe731fadab5ef3a56cf52764b04b6347e4b1b761"
+        },
+        "runtime/strata/terminal/strata_control/retired.py": {
+          "bytes": 14581,
+          "sha256": "1f25cea9e836c896d117a45f6d11785626a78f2638e62e38fe7fe104a99a1559"
+        },
+        "runtime/strata/terminal/strata_control/runtime.py": {
+          "bytes": 95278,
+          "sha256": "5390071ff6fd47626bb2d997778c88762547fc0375f3a408368f6d74caa38d4a"
+        },
+        "runtime/strata/terminal/strata_control/shape_engine.py": {
+          "bytes": 39456,
+          "sha256": "dc920dd162e712ca66bdb9a1876b19f7b9c4c91ced02ed1151850d6b81b45ace"
+        },
+        "runtime/strata/terminal/strata_control/speed_switches.py": {
+          "bytes": 17227,
+          "sha256": "0edb6da0be0176534ba273fb60af0ffab3a7a859026cc2963e40c4b55ce7d184"
+        },
+        "runtime/strata/terminal/strata_control/split_engine.py": {
+          "bytes": 46591,
+          "sha256": "c54476d16e5f5be3ea4fd009e78b5b2a0d5a61a16b7e19fde86f7a8fb7babbb1"
+        },
+        "runtime/strata/terminal/strata_control/state_epoch.py": {
+          "bytes": 2745,
+          "sha256": "d8295b923f00794f10a976f83ffa4d51ac720726fc741bfccbb15c9408b0480b"
+        },
+        "runtime/strata/terminal/strata_control/sysinfo.py": {
+          "bytes": 5717,
+          "sha256": "4a9a2fe67422d9698e28e18a587401ba2af5cf71cfafb01472b76747756a4c27"
+        },
+        "runtime/strata/terminal/strata_control/targets.py": {
+          "bytes": 3752,
+          "sha256": "ca5e31412b5287eacf808341728367c8b8d1d90b1fd2ea7ed0a7feeaef25dd15"
+        },
+        "runtime/strata/terminal/strata_control/transfer.py": {
+          "bytes": 26619,
+          "sha256": "c9e2560388419583744041b2bfbc77238db8309f77f12f8360744c167c059411"
+        },
+        "runtime/strata/terminal/strata_control/updater.py": {
+          "bytes": 143186,
+          "sha256": "a0e143c10dac18e62750aae9d551dbf840dedb3c343a4f7d17e3df451472b4db"
+        },
+        "runtime/strata/terminal/strata_control/user_args.py": {
+          "bytes": 6643,
+          "sha256": "a464ae51388cd869f8c00335f8437290d43b1b20c31b5f79f707c0ec4663f1d4"
+        },
+        "runtime/strata/terminal/strata_control/vision_reader.py": {
+          "bytes": 19340,
+          "sha256": "e4495c6830583dbcf231dd2f393f50e9f3a88f31b3cb5b8b7b92d073b38bc07c"
+        },
+        "runtime/strata/terminal/strata_control/vram_fit.py": {
+          "bytes": 25547,
+          "sha256": "e045847752efdeb1a7e71d1947a78320a0414565a2c1c1ab696a677ae72281d2"
+        },
+        "runtime/strata/terminal/tools/_paths.py": {
+          "bytes": 3366,
+          "sha256": "d5b26a047c527de372224715b1b9507f50d69f19e36de88f24d2c81739b1c75e"
+        },
+        "runtime/strata/terminal/tools/download_source.py": {
+          "bytes": 8319,
+          "sha256": "1395af2caf501cedec534e931f027687584405f3d86e29fac5168e19a6eff0ea"
+        },
+        "runtime/strata/terminal/tools/exit_with_parent.py": {
+          "bytes": 2912,
+          "sha256": "23692e9570d6378146caf7f71dc6364884282d8fe7246df99038e095499bfa7d"
+        },
+        "runtime/strata/terminal/tools/gguf_reader.py": {
+          "bytes": 8677,
+          "sha256": "9e87f1fc96ddb45cfc4f21b244e552d363ca253f8da90658e3e2674cdbba3f8b"
+        },
+        "runtime/strata/terminal/tools/iq_pack.py": {
+          "bytes": 48322,
+          "sha256": "b9f9f956aa375f1c1e8c615f2c3abe2d62aa434251e72a13b46358f2d842faf1"
+        },
+        "runtime/strata/terminal/tools/mtp_pack.py": {
+          "bytes": 11682,
+          "sha256": "8c0f6ad71f61a1dae69a044b3bcf532d13f2856869984245cda67073591f8c5e"
+        },
+        "runtime/strata/terminal/tools/qwen4_mtp_rt.py": {
+          "bytes": 15403,
+          "sha256": "7e23e365cabae08cbd41b47a39ca4a6917f240d7ad6ef276b7ec29bc4fe21a3f"
+        },
+        "runtime/strata/terminal/tools/qwen4_split_gguf.py": {
+          "bytes": 6671,
+          "sha256": "bc6a70dd92accb9ead821f3248762c205fc595f7c9a758777090c32da7984831"
+        },
+        "runtime/strata/terminal/tools/strata_gguf.py": {
+          "bytes": 17566,
+          "sha256": "f16d80023d8ee4e547ac03a20a7fcaef17a4e9c61ec19bb5597f59acd38a4547"
+        },
+        "runtime/strata/terminal/tools/strata_gguf_core.py": {
+          "bytes": 9495,
+          "sha256": "fdcafed489d9ab6dee9c3ebe8f73ed8b7d94768370decc0f123cd234d04dc1e6"
+        },
+        "runtime/strata/terminal/tools/strata_quant_tables.py": {
+          "bytes": 12309,
+          "sha256": "e2393f86a98696a11fa8365635653709af2627732030f65a94629053b56b95b3"
+        },
+        "runtime/strata/terminal/tools/strata_quants.py": {
+          "bytes": 19987,
+          "sha256": "7adc2e0e2c490a25f661173c432a774130c65cf89efbe87471cacf9edbbba729"
+        },
+        "runtime/strata/terminal/tools/strata_tokenizer.py": {
+          "bytes": 38583,
+          "sha256": "d6718ae30c29242ab73c86e7e33d89370c010b3e39534aad3900bebf703b215c"
+        }
+      },
+      "shared_settings_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    "installed_utc": "2026-12-07T00:16:08Z",
+    "mtp_tensor_manifest_sha256": null,
+    "profile_fingerprint": "c565b47aa4cbacfb165b8676b84308d4aae772d6756faf4da790b5254a8ef43e",
+    "profile_id": "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5",
+    "python": {
+      "lock_sha256": "18d23ab8ce4cfa72e07a39227260f443ce6b1dc13ea04502d121c3853b9e10d4",
+      "pip_freeze_sha256": "535988984170d1c6fb018f70a4e56ad6bbd303b27337ecc34c9f43d3a3e44c97",
+      "python": "3.13.15"
+    },
+    "runtime_identity_sha256": "da05222f146597ff8f55a08a5e7bb53b8d90a3f41d110f98a5534a8175d9ce2c",
+    "schema_version": 1,
+    "strata_commit": "e654c31512de7dce66cd767c210ffb28d8e26fb9"
+  },
+  "runner_steps": [
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 144.834,
+      "started_utc": "2026-12-07T00:13:43.441315Z",
+      "step": "install"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.126,
+      "started_utc": "2026-12-07T00:16:08.282192Z",
+      "step": "keygen"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 64.539,
+      "started_utc": "2026-12-07T00:16:08.409164Z",
+      "step": "start"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.311,
+      "started_utc": "2026-12-07T00:17:12.951104Z",
+      "step": "status-before-g10"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g10-20261207T001713Z-fbe743",
+      "seconds": 48.367,
+      "started_utc": "2026-12-07T00:17:13.263643Z",
+      "step": "g10"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.315,
+      "started_utc": "2026-12-07T00:18:01.632632Z",
+      "step": "status-before-tracer"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": [
+        "tracer1-20261207T001802Z-4e4d2f",
+        "tracer2-20261207T001807Z-a62d54",
+        "tracer3-20261207T001811Z-cdf4e5"
+      ],
+      "seconds": 13.005,
+      "started_utc": "2026-12-07T00:18:01.948710Z",
+      "step": "tracer"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.249,
+      "started_utc": "2026-12-07T00:18:14.955052Z",
+      "step": "status-before-g12"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g12-20261207T001815Z-985e6a",
+      "seconds": 0.395,
+      "started_utc": "2026-12-07T00:18:15.204644Z",
+      "step": "g12"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.268,
+      "started_utc": "2026-12-07T00:18:15.600613Z",
+      "step": "status-before-g13"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g13-20261207T001816Z-623f9b",
+      "seconds": 49.115,
+      "started_utc": "2026-12-07T00:18:15.869610Z",
+      "step": "g13"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.343,
+      "started_utc": "2026-12-07T00:19:04.986271Z",
+      "step": "status-before-g14"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g14-20261207T001905Z-a6e79b",
+      "seconds": 38.986,
+      "started_utc": "2026-12-07T00:19:05.330292Z",
+      "step": "g14"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.261,
+      "started_utc": "2026-12-07T00:19:44.317910Z",
+      "step": "status-before-g14q"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g14q-20261207T001944Z-2e2cea",
+      "seconds": 12.783,
+      "started_utc": "2026-12-07T00:19:44.579746Z",
+      "step": "g14q"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.324,
+      "started_utc": "2026-12-07T00:19:57.383644Z",
+      "step": "status-before-g15"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g15-20261207T001957Z-ffe42b",
+      "seconds": 144.684,
+      "started_utc": "2026-12-07T00:19:57.711744Z",
+      "step": "g15"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.305,
+      "started_utc": "2026-12-07T00:22:22.401280Z",
+      "step": "status-before-g16"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g16-20261207T002222Z-10c69c",
+      "seconds": 67.277,
+      "started_utc": "2026-12-07T00:22:22.707069Z",
+      "step": "g16"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.248,
+      "started_utc": "2026-12-07T00:23:29.986302Z",
+      "step": "status-before-g17"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g17-20261207T002330Z-d93620",
+      "seconds": 68.817,
+      "started_utc": "2026-12-07T00:23:30.235025Z",
+      "step": "g17"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.303,
+      "started_utc": "2026-12-07T00:24:39.054532Z",
+      "step": "status-before-g18"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g18-20261207T002439Z-5e1b8a",
+      "seconds": 139.238,
+      "started_utc": "2026-12-07T00:24:39.358222Z",
+      "step": "g18"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.336,
+      "started_utc": "2026-12-07T00:26:58.599363Z",
+      "step": "status-before-g18l"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g18l-20261207T002659Z-7ffafb",
+      "seconds": 195.56,
+      "started_utc": "2026-12-07T00:26:58.935717Z",
+      "step": "g18l"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.266,
+      "started_utc": "2026-12-07T00:30:14.499705Z",
+      "step": "status-before-g19"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g19-20261207T003015Z-ca34c9",
+      "seconds": 15.405,
+      "started_utc": "2026-12-07T00:30:14.766579Z",
+      "step": "g19"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.301,
+      "started_utc": "2026-12-07T00:30:30.173553Z",
+      "step": "status-before-g20"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": "g20-20261207T003030Z-f65897",
+      "seconds": 69.68,
+      "started_utc": "2026-12-07T00:30:30.475106Z",
+      "step": "g20"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.254,
+      "started_utc": "2026-12-07T00:31:40.157624Z",
+      "step": "status-before-pilot"
+    },
+    {
+      "pass_observed": false,
+      "rc": 1,
+      "run_id": null,
+      "seconds": 154.763,
+      "started_utc": "2026-12-07T00:31:40.412654Z",
+      "step": "pilot"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.299,
+      "started_utc": "2026-12-07T00:34:16.767044Z",
+      "step": "status-before-quickstart"
+    },
+    {
+      "pass_observed": true,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 4.043,
+      "started_utc": "2026-12-07T00:34:17.066853Z",
+      "step": "quickstart",
+      "tests_pass_after": true
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.072,
+      "started_utc": "2026-12-07T00:34:21.111745Z",
+      "step": "quickstart-tests"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": null,
+      "seconds": 0.304,
+      "started_utc": "2026-12-07T00:34:21.185075Z",
+      "step": "status-before-g21"
+    },
+    {
+      "pass_observed": null,
+      "rc": 0,
+      "run_id": "g21-20261207T003421Z-a2ac53",
+      "seconds": 2.177,
+      "started_utc": "2026-12-07T00:34:21.489822Z",
+      "step": "g21"
+    }
+  ],
+  "steps": {
+    "install": {
+      "exit": 0,
+      "wall_s": 144.834
+    },
+    "launch_omp_example": {
+      "exit": 0,
+      "project_tests_pass_after": true,
+      "wall_s": 4.043
+    },
+    "quickstart_tests": {
+      "exit": 0,
+      "wall_s": 0.072
+    },
+    "start": {
+      "exit": 0,
+      "wall_s": 64.539
+    },
+    "tracer": {
+      "protocol_pass": 3,
+      "runs": 3,
+      "task_pass": 3
+    }
+  }
+}

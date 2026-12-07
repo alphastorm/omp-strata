@@ -1,0 +1,29 @@
+{
+  "rtxpro6000-win-a": {
+    "client_restart_recall": true,
+    "cold_replay_allowed": true,
+    "daemon_socket_in_root": false,
+    "health_rtt_seconds": [
+      0.005460042040795088,
+      0.004954959033057094,
+      0.005395208019763231
+    ],
+    "missing_key_refused_before_launch": true,
+    "omp_daemon_survivors": 0,
+    "provider_slot_daemon": {
+      "exit_after_s": 3.127,
+      "observed": true
+    },
+    "resume_seconds": {
+      "client": 0.5842255419702269,
+      "server": 0.9186186250299215,
+      "tunnel": 0.8533870420069434
+    },
+    "server_instance_changed": true,
+    "server_restart_recall": true,
+    "transcript_preserved": true,
+    "ttft_seconds": 5.372759249992669,
+    "tunnel_drop_failed_turn": true,
+    "wrong_key_http_status": 401
+  }
+}

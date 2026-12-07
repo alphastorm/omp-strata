@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 from typing import Callable, Mapping
 
-from . import dflash2, dsv41, engine_component, nvfp4, qwen4
+from . import dflash2, dsv41, engine_component, nvfp4, qwen4, qwen4_gguf
 from . import fetch as fetch_mod
 from .common import IntegrityError, atomic_write_bytes, atomic_write_json, canonical_json, engine_labels, flag_pairs, \
     read_json, release_version, sha256_bytes, sha256_file, utc_now, verify_file
@@ -617,11 +617,17 @@ def apply_drafting_args(layout: Layout, *, log: Log) -> None:
 def check_setup_stamp(layout: Layout) -> None:
     """Right after a v0.2.x setup: only pinned user options, and setup's recorded args are its args. Checked before
     the pinned steps restamp, so a carried override can never hide behind a later stamp."""
-    deepseek = dsv41.is_pinned(layout.profile.data)
-    if "engine_component" not in layout.profile.data["strata"] and not deepseek:
+    p = layout.profile.data
+    deepseek = dsv41.is_pinned(p)
+    if "engine_component" not in p["strata"] and not deepseek:
         return
     cfg = json.loads(layout.strata_config.read_text(encoding="utf-8-sig"))
-    expected = dsv41.USER_ARGS if deepseek else dflash2.drafting_user_args(layout.profile.data)
+    if deepseek:
+        expected = dsv41.USER_ARGS
+    elif qwen4.is_gguf(p):
+        expected = p["strata"].get("user_args")  # the lane's config builder stamps the profile's own (qwen4_gguf)
+    else:
+        expected = dflash2.drafting_user_args(p)
     carried = "user_args" in cfg and (expected is None or cfg["user_args"] != expected)
     if carried or cfg.get("args_written") != cfg.get("args"):
         raise InstallError("stock setup carried user options into the config (user_args, or args_written != args)")
@@ -650,7 +656,7 @@ def verify_generated(layout: Layout) -> dict:
         raise InstallError(f"setup.py did not write {cfg_path.name}")
     cfg = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
     if qwen4.is_pinned(p):
-        problems = qwen4.verify_generated(layout, cfg)
+        problems = (qwen4_gguf if qwen4.is_gguf(p) else qwen4).verify_generated(layout, cfg)
         if problems:
             raise InstallError("generated Qwen4 config rejected:\n  " + "\n  ".join(problems))
         return cfg
@@ -826,7 +832,8 @@ def runtime_sources(profile) -> tuple[str, ...]:
     if qwen4.is_pinned(profile.data):
         from scripts.upstream_watch import qwen4_source_reviews
         tag = profile.data["strata"]["tag"]
-        return tuple(dict.fromkeys((*sources, *(stock_relpath(tag, rel) for rel in qwen4_source_reviews(tag)))))
+        reviewed = qwen4_source_reviews(tag, gguf=qwen4.is_gguf(profile.data))
+        return tuple(dict.fromkeys((*sources, *(stock_relpath(tag, rel) for rel in reviewed))))
     return tuple(stock_relpath(profile.data["strata"]["tag"], rel) for rel in sources)
 
 
@@ -852,8 +859,17 @@ def runtime_identity(layout: Layout, cfg: dict) -> dict:
     for relative in runtime_sources(layout.profile):
         source = layout.strata / relative
         files[source.resolve().relative_to(root).as_posix()] = {"bytes": source.stat().st_size, "sha256": sha256_file(source)}
-    files.update(_hash_tree(qwen4.tokenizer_dir(layout) if standalone else Path(pairs["--pack"]), root,
-                            exclude=dsv41.PACK_MUTABLE_FILES if deepseek else frozenset()))
+    gguf = qwen4.is_gguf(layout.profile.data)
+    if gguf:
+        # The pack's compat-bf16.json names the trunk view's absolute path; qwen4_gguf.verify_prepared checks it by
+        # content, so the hashed entries stay the same in any root.
+        files.update(_hash_tree(qwen4_gguf.pack_dir(layout), root, exclude=frozenset({qwen4_gguf.COMPAT_BF16})))
+        files.update(_hash_tree(qwen4_gguf.mtp_rt_dir(layout), root))
+        for f in (qwen4_gguf.trunk_path(layout), qwen4_gguf.profile_path(layout)):
+            files[f.resolve().relative_to(root).as_posix()] = {"bytes": f.stat().st_size, "sha256": sha256_file(f)}
+    else:
+        files.update(_hash_tree(qwen4.tokenizer_dir(layout) if standalone else Path(pairs["--pack"]), root,
+                                exclude=dsv41.PACK_MUTABLE_FILES if deepseek else frozenset()))
     if not deepseek and not standalone:
         files.update(_hash_tree(Path(pairs["--mtp"]), root))
     if dflash2.is_pinned(layout.profile.data):
@@ -892,8 +908,9 @@ def install(layout: Layout, *, log: Log) -> dict:
     else:
         if standalone:
             from scripts.upstream_watch import qwen4_source_review
-            qwen4_source_review(layout.control_root, layout.profile.data["strata"]["tag"])
-            qwen4.verify_inputs(layout, log=log)
+            qwen4_source_review(layout.control_root, layout.profile.data["strata"]["tag"],
+                                gguf=qwen4.is_gguf(layout.profile.data))
+            (qwen4_gguf if qwen4.is_gguf(layout.profile.data) else qwen4).verify_inputs(layout, log=log)
         stage_engine(layout, log=log)
     py = install_python(layout, log=log)
     if not deepseek and not layout.terminal_layout:
@@ -915,7 +932,12 @@ def install(layout: Layout, *, log: Log) -> dict:
         mtp_digest = sha256_bytes(canonical_json({k: v for k, v in receipt["files"].items() if k.startswith("mtp/")}))
     else:
         mtp_digest = mtp_pinned(layout, log=log)
-    run_setup(layout, log=log)
+    if qwen4.is_gguf(layout.profile.data):
+        # No stock setup run: setup's GGUF builds are Unsloth's pinned files; this lane runs stock's own preparation
+        # tools and config builder on the publisher's pinned file (qwen4_gguf.prepare).
+        qwen4_gguf.prepare(layout, run=run, env=build_env(layout), log=log)
+    else:
+        run_setup(layout, log=log)
     check_setup_stamp(layout)
     if deepseek:
         dsv41.apply_user_args(layout, run=run, env=build_env(layout), log=log)

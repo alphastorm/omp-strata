@@ -27,11 +27,16 @@ _PINS = json.loads(PROFILE.read_text(encoding="utf-8"))
 # A subject that constructs a Flash-Next split, calibration, DFlash or GGUF option needs a Flash-Next model.
 # Client, lifecycle, receipt and rendering subjects still exercise PROFILE.
 QWEN38_BASE = REPO / "profiles" / f"{QWEN38_CURRENT}.json" if qwen4.is_pinned(_PINS) else PROFILE
+# The G25 comparison fixtures build synthetic installations by replacing the model's files; a publisher-GGUF candidate
+# admits exactly its pinned files, so those subjects use the PRO's native Qwen4 profile instead.
+NATIVE_BASE = REPO / "profiles" / f"{CURRENT}.json" if qwen4.is_gguf(_PINS) else PROFILE
 
 
 def protocol_engine(data):
-    """The engine's INFO word (the standalone q4_lite program does not advertise its package version)."""
-    return "strata-q4-lite-serve-0" if qwen4.is_pinned(data) else data["strata"]["engine_version"]
+    """The engine's INFO word: the standalone q4_lite program does not advertise its package version; the component's
+    `strata` program that serves the publisher-GGUF lane does (`Strata 0.1.75.1`, qwen4_gguf.BUILD_LABELS)."""
+    native_q4 = qwen4.is_pinned(data) and not qwen4.is_gguf(data)
+    return "strata-q4-lite-serve-0" if native_q4 else data["strata"]["engine_version"]
 
 
 MULTI_GPU = len(gpu_requirements(_PINS["host"])) > 1

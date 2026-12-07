@@ -98,9 +98,10 @@ Every status note below is bounded by the check date recorded in its entry:
   [stock OMP 19.4.5](#stock-omp-1945-surface) cover tag object `ea6895db0092dc6fbc6c08c2b8fe5e8cab3fee30`
   (`e654c31512de7dce66cd767c210ffb28d8e26fb9`, Control `0.1.75.0`, published `2026-12-05T09:01:02Z`), Windows CUDA 13
   `strata-q4-lite` `0.1.75.1` (`ecd2427a19c2+cuda13.0`, `613,451,733` bytes) and stock OMP `19.4.5`
-  (`0c829830874b67f7e2a7759126e42890ca4d44c3`, published `2026-12-05T20:09:08Z`), qualified on the **current** RTX PRO
-  6000 1M four-slot profile (`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, rolling back to
-  `v0.2.27` 131K) and Studio route (`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, rolling
+  (`0c829830874b67f7e2a7759126e42890ca4d44c3`, published `2026-12-05T20:09:08Z`), qualified on the RTX PRO 6000 1M
+  four-slot profile (`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, current until
+  2026-12-07 and now the rollback of the tuned OpenUncensored GGUF lane, which runs the same component's `strata.exe`)
+  and Studio route (`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, rolling
   back to `v0.2.27` 131K), and on the **qualified alternate** 1M profiles for the RTX 5090
   (`win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5`) and RTX 3090
   (`win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5`, RTX 3090 alone). Qwen3.8 lanes were not

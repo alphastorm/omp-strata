@@ -1,0 +1,73 @@
+{
+  "evidence": [
+    {
+      "kind": "redacted_log",
+      "path_or_ref": "evidence/g15-20261206T214028Z-decfbc.json",
+      "scrubbed": true,
+      "sha256": "bb4aa0fd7ac4b342b3fddba040cc5591acc0cbd56abd61b8bb9797ed014d2a93"
+    }
+  ],
+  "execution_boundary": "real_host",
+  "expected": "Transcript-based continuation retains required facts/tool results; replay allowed; no state-restore claim.",
+  "gate_id": "G15",
+  "gate_key": "engine_restart",
+  "gate_title": "Engine restart with surviving client",
+  "identity_fingerprint": "430517184c73e518207331f0f746b1dd286f20035463c1d6dde415a90c0d3de1",
+  "implementation_commit": "25a6fd6d7116c5f4ab9f1ba3d1541cdf4177a7a1",
+  "limitations": [
+    "Strata v0.2.12+ server prompt_ms sums yielded prefill legs; decode_ms includes slot-admission DONE time. Unknown or draining admission legs are unavailable, not zero.",
+    "Transcript replay rebuilds live state; durable engine-state restoration is not claimed.",
+    "Display-attached GPU; 20 graphics clients recorded by G10."
+  ],
+  "metrics": [
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "idle_kill_recall_wall",
+      "unit": "ms",
+      "value": 65417.0
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "server_reported",
+      "name": "idle_kill_prompt_tokens",
+      "unit": "tokens",
+      "value": 8996
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "server_reported",
+      "name": "idle_kill_prompt_ms",
+      "unit": "ms",
+      "value": 1125.2
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "monotonic_wall_clock",
+      "name": "mid_generation_kill_recall_wall",
+      "unit": "ms",
+      "value": 58424.7
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "server_reported",
+      "name": "mid_generation_kill_prompt_tokens",
+      "unit": "tokens",
+      "value": 9250
+    },
+    {
+      "boundary": "real_host rtxpro6000-win-a",
+      "method": "server_reported",
+      "name": "mid_generation_kill_prompt_ms",
+      "unit": "ms",
+      "value": 925.8
+    }
+  ],
+  "observed": "Surviving-client recovery: same session: true; idle kill: {\"engine_killed\": true, \"engine_records\": [{\"decode_ms\": 141.9, \"decode_tok_s\": 225.5, \"duration_s\": 1.3, \"finish\": \"stop\", \"output_tokens\": 32, \"prompt_ms\": 1125.2, \"prompt_tokens\": 8996, \"reused\": 0}], \"engine_restarted\": true, \"recall_has_nonce\": true, \"recall_stop\": \"stop\", \"recall_wall_ms\": 65417.0}; mid-generation kill: {\"cut_turn_not_completed\": true, \"cut_turn_stop\": \"the engine stopped unexpectedly (process exited; status unav\", \"engine_killed\": true, \"engine_records\": [{\"decode_ms\": 139.9, \"decode_tok_s\": 243.0, \"duration_s\": 1.1, \"finish\": \"stop\", \"output_tokens\": 34, \"prompt_ms\": 925.8, \"prompt_tokens\": 9250, \"reused\": 0}, {\"decode_ms\": 174.9, \"decode_tok_s\": 303.0, \"duration_s\": 0.3, \"finish\": \"stop\", \"output_tokens\": 53, \"prompt_ms\": 130.7, \"prompt_tokens\": 9336, \"reused\": 9283}], \"recall_has_nonce\": true, \"recall_stop\": \"stop\", \"recall_wall_ms\": 58424.7, \"second_recall_has_nonce\": true, \"second_recall_stop\": \"stop\", \"was_generating\": true}; explicit client abort: {\"aborted_turn_stop\": \"Interrupted by user\", \"recall_has_nonce\": true, \"recall_stop\": \"stop\", \"was_generating\": true}. Runner: g15 rc=0, pass_observed=True.",
+  "profile_id": "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-strata0.2.28-omp19.4.5",
+  "retry_history": [],
+  "run_id": "g15-20261206T214028Z-decfbc",
+  "schema_version": 1,
+  "status": "pass",
+  "timestamp_utc": "2026-12-06T21:42:52Z"
+}

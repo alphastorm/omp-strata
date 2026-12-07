@@ -62,7 +62,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from omp_strata import dsv41, lifecycle, qwen4
+from omp_strata import dsv41, lifecycle, qwen4, qwen4_gguf
 from omp_strata.common import atomic_write_json, utc_now
 from omp_strata.layout import Layout
 from omp_strata.profile import load
@@ -506,7 +506,9 @@ def run(layout, depths, warm_depth, max_tokens, timeout, *, capacity_ladder=Fals
         concurrency=(), concurrency_depths=(8192, 32768), slot_probe=False):
     profile = layout.profile
     standalone = qwen4.is_pinned(profile.data)
-    mtp_counters = not (standalone or dsv41.is_pinned(profile.data))
+    gguf = qwen4.is_gguf(profile.data)
+    # The GGUF route's `strata` program reports draft counters in /metrics totals; the standalone .strata host does not.
+    mtp_counters = gguf or not (standalone or dsv41.is_pinned(profile.data))
     window = profile.data["strata"]["setup_args"]["context"]
     budget = window - max_tokens - 8
     url, key = lifecycle.base_url(layout), lifecycle.read_key(layout)
@@ -514,11 +516,18 @@ def run(layout, depths, warm_depth, max_tokens, timeout, *, capacity_ladder=Fals
     family_evidence = {}
     if standalone:
         client.effort = "off"
-        spec = (client.request("/metrics").get("engine") or {}).get("spec")
-        if spec != "mtp":
+        engine = client.request("/metrics").get("engine") or {}
+        spec = engine.get("spec")
+        if gguf:
+            # `spec` is the verify window there; the drafter depth is mtp_max (`--spec 3` with `--mtp <runtime>`).
+            if engine.get("mtp_max") != qwen4_gguf.SPEC_K:
+                raise ProtocolError("Qwen4 GGUF engine did not report its MTP drafter depth")
+        elif spec != "mtp":
             raise ProtocolError("standalone Qwen4 engine did not report spec=mtp")
         family_evidence = {"model_family": qwen4.FAMILY, "engine_spec": spec, "requested_effort": client.effort,
-                           "draft_acceptance_reported": False}
+                           "draft_acceptance_reported": gguf}
+        if gguf:
+            family_evidence["engine_mtp_max"] = engine["mtp_max"]
     elif not mtp_counters:
         family_evidence = {"model_family": dsv41.FAMILY}
     health = client.request("/health")
@@ -673,7 +682,8 @@ def main(argv=None):
         rc = 1
     atomic_write_json(args.root.resolve() / "evidence" / record["run_id"] / "result.json", record)
     print(json.dumps(record, allow_nan=False))
-    has_counters = record.get("model_family") not in (qwen4.FAMILY, dsv41.FAMILY)
+    has_counters = (record.get("model_family") not in (qwen4.FAMILY, dsv41.FAMILY)
+                    or record.get("draft_acceptance_reported") is True)
     print("scenario       input   TTFT ms   prefill tok/s   decode tok/s" + ("   MTP acceptance" if has_counters else ""),
           file=sys.stderr)
     for row in record.get("samples", []):

@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Callable
 from xml.etree import ElementTree
 
-from . import dflash2, dsv41, fetch, nvfp4, procs, qwen4
+from . import dflash2, dsv41, fetch, nvfp4, procs, qwen4, qwen4_gguf
 from .common import (IntegrityError, atomic_write_bytes, atomic_write_json, canonical_json, flag_pairs, read_json,
                      release_version, sha256_bytes, sha256_file, utc_now, verified_ok)
 from .install import InstallError, SECRET_ENV_MARKERS, check_stock_layout, stock_state_env, verify_generated
@@ -1178,6 +1178,9 @@ def verify_install_fast(layout: Layout) -> dict:
     root = layout.root.resolve()
     shards = {layout.model_file(f).resolve().relative_to(root).as_posix(): f for f in
               layout.profile.data["model"]["files"]}
+    if qwen4.is_gguf(layout.profile.data):
+        # The large prepared files carry the same cached full-hash proof as the model files (qwen4_gguf.verify_prepared).
+        shards.update({p.resolve().relative_to(root).as_posix(): None for p in qwen4_gguf.proof_paths(layout)})
     drift = []
     for rel, want in rec["identity"]["files"].items():
         path = root / rel
@@ -1265,7 +1268,7 @@ def serve(layout: Layout, *, log_path: Path, launch_id: str) -> int:
                 atomic_write_json(layout.run_record, record)
                 flags = CREATE_NO_WINDOW if WINDOWS else 0
                 argv, env = server_argv(layout), server_env(layout, key)
-                if "STRATA_HOME" in env:
+                if "STRATA_HOME" in env and not qwen4.is_gguf(layout.profile.data):
                     build = layout.profile.data["strata"]["setup_args"]["model"]
                     usage = Path(env["STRATA_HOME"]) / "q4lite-usage" / (qwen4.model_file(build) + ".bin")
                     try:
@@ -1727,13 +1730,16 @@ def runtime_checks(layout: Layout, key: str, *, deadline: float | None = None) -
         problems.append(f"/props build_info {build!r}")
     model_path = props.get("model_path")
     native = nvfp4.is_local(p["model"])
+    gguf = qwen4.is_gguf(p)
     expected_path = (dsv41.pack_dir(layout) if deepseek else nvfp4.engine_paths(layout)["--native"] if native
+                     else qwen4_gguf.trunk_path(layout) if gguf
                      else layout.model_file(p["model"]["files"][0])).resolve()
     if (native or deepseek or standalone) and (not isinstance(model_path, str) or not model_path.strip()):
         problems.append("/props model_path is missing or invalid")
     elif model_path and Path(model_path).resolve() != expected_path:
         problems.append("/props model_path is not the pinned DeepSeek pack" if deepseek else
                         "/props model_path is not the pinned prepared dense GGUF" if native
+                        else "/props model_path is not the pinned trunk view" if gguf
                         else "/props model_path is not the pinned first shard")
     st, shared = request(url + "/settings", key=key)
     if st != 200 or shared != {"shared": False, "defaults": {}}:
@@ -2028,8 +2034,8 @@ def _check_family_start(layout: Layout) -> None:
         run = read_json(layout.run_record)
         server_text, server_interval = _startup_log_interval(layout, run, "log", layout.logs)
         engine_text, engine_interval = _startup_log_interval(layout, run, "engine_log", layout.root)
-        observation = (qwen4.start_evidence(layout, server_text, engine_text) if standalone
-                       else dsv41.start_evidence(server_text, engine_text))
+        observation = ((qwen4_gguf if qwen4.is_gguf(layout.profile.data) else qwen4).start_evidence(
+            layout, server_text, engine_text) if standalone else dsv41.start_evidence(server_text, engine_text))
     except (OSError, ValueError, KeyError) as exc:
         raise LifecycleError(f"stock {'Qwen4' if standalone else 'DeepSeek'} start: {exc}") from exc
     run["qwen4_start" if standalone else "dsv41_start"] = {
@@ -2525,8 +2531,8 @@ def _finish_start(layout: Layout, *, launch_id: str, key: str, t0: float,
             raise LifecycleError("Strata did not become ready: " + "; ".join(result.get("problems", ["exited"])))
         engines = [e for e in tree if Path(e.exe).name.lower().startswith("strata")]
         if qwen4.is_pinned(p) and ([Path(e.exe).resolve() for e in engines]
-                                   != [(qwen4.engine_dir(layout) / qwen4.PROGRAM).resolve()]):
-            raise LifecycleError("expected the single owned standalone Qwen4 component program")
+                                   != [(qwen4.engine_dir(layout) / qwen4.program(p)).resolve()]):
+            raise LifecycleError("expected the single owned Qwen4 component program")
         if experiment_token and len(engines) != 1:
             raise LifecycleError("owned candidate engine identity unavailable after readiness")
         engine = engines[0] if engines else None

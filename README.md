@@ -10,7 +10,7 @@
 
 **Stock Oh My Pi on a stock, local Strata server. Nothing forked, everything pinned.**
 
-**Current, qualified: stock OMP `19.4.5` with stock Strata `v0.2.28` (`strata-q4-lite` `0.1.75.1`) running Qwen4-35B-A3B Ultra at 1,048,576-token (1M) context with four batch slots on the RTX PRO 6000 and Mac Studio route (rolling back to `v0.2.27` 131K), while `v0.2.27` + OMP `19.4.4` Qwen4 131K stays current on the RTX 5090 (Ultra) and RTX 3090 (Balanced) with their `v0.2.28` 1M profiles qualified as long-context alternates. The qualified Qwen3.8 `v0.2.27` lanes (PRO four-slot DFlash2 and Studio route, RTX 5090 262K Coder, RTX 4090 + RTX 3090 pair `--draft-conf 0.5` DFlash2; `v0.2.23` rollbacks) plus the `v0.2.23` 131K Coder alternate (`v0.2.22` rollback) and `v0.2.13` alternates (`df2tuned` PRO profile and route, RTX 5090 IQ3_S 131K low-RAM) stay qualified. No fork, no proxy, no cloud fallback.**
+**Current: stock OMP `19.4.5` with stock Strata `v0.2.28` (`strata-q4-lite` `0.1.75.1`) running the tuned OpenUncensored Qwen4-35B-A3B `Q8_0` GGUF profile at 1,048,576-token (1M) context with four batch slots on the RTX PRO 6000 and Mac Studio route (owner's decision of 2026-12-06; ledgers draft until suite/CI and not-applicable receipts are bound; rolling back to the qualified Qwen4-35B-A3B Ultra 1M four-slot profile and route), while qualified `v0.2.27` + OMP `19.4.4` Qwen4 131K stays current on the RTX 5090 (Ultra) and RTX 3090 (Balanced) with their `v0.2.28` 1M profiles qualified as long-context alternates. The qualified Qwen3.8 `v0.2.27` lanes (PRO four-slot DFlash2 and Studio route, RTX 5090 262K Coder, RTX 4090 + RTX 3090 pair `--draft-conf 0.5` DFlash2; `v0.2.23` rollbacks) plus the `v0.2.23` 131K Coder alternate (`v0.2.22` rollback) and `v0.2.13` alternates (`df2tuned` PRO profile and route, RTX 5090 IQ3_S 131K low-RAM) stay qualified. No fork, no proxy, no cloud fallback.**
 
 Keep using [Oh My Pi](https://github.com/can1357/oh-my-pi) in your terminal. OMP Strata pins and verifies every
 download, installs [Strata](https://github.com/Niko1221/Strata) with its own unmodified `setup.py` from verified
@@ -42,19 +42,23 @@ no cloud fallback · every byte hash-pinned</sub>
 
 ## Qualified now
 
-Qualified on 2026-12-06 ([decision](docs/DECISION.md); [Qwen4 1M results](docs/QWEN4_CONTEXT.md)). Qwen4-35B-A3B
-(stock Strata's own `.strata` quantization) now runs with a **1,048,576-token (1M) context** on all three hosts on
-stock Strata `v0.2.28` (`strata-q4-lite` `0.1.75.1`) with stock OMP `19.4.5`. On the **RTX PRO 6000**, the 1M profile
-also serves **four requests at once** (`parallel: 4`, so OMP subagents run concurrently) and is **current** together
-with its Mac Studio route, rolling back to `v0.2.27` 131K. On the **RTX 5090** and **RTX 3090**, the `v0.2.27` 131K
-Qwen4 profiles stay **current** by default because 1M slows decoding there, and their `v0.2.28` 1M profiles are
-**qualified alternates** for long-context work. The Qwen3.8 `v0.2.27` lanes stay qualified alternates (rolling back to
-`v0.2.23`). Every local ledger below has 21 pass and 3 not applicable; the route ledgers passed their own G23.
+Updated on 2026-12-07 ([decision](docs/DECISION.md); [Qwen4 1M results](docs/QWEN4_CONTEXT.md)). On the **RTX PRO 6000**,
+the tuned OpenUncensored Qwen4-35B-A3B `Q8_0` GGUF profile (`strata.exe` GGUF route on `strata-q4-lite` `0.1.75.1`,
+stock Strata `v0.2.28`, stock OMP `19.4.5`, **1,048,576-token (1M) context**, **four batch slots** `parallel: 4`) and
+its Mac Studio route are **current** (owner's decision of 2026-12-06; ledgers stay `draft` until
+suite/CI receipts G00–G06 and not-applicable receipts G22, G23 server-side and G25 are bound). The qualified
+Qwen4-35B-A3B Ultra 1M four-slot profile (`.strata` quantization, `strata-q4-lite.exe`, which remains the host-free test
+suite's default candidate in `tests/candidate.py`) and its Mac Studio route are the **rollback**, rolling back in turn to
+`v0.2.27` 131K. On the
+**RTX 5090** and **RTX 3090**, the `v0.2.27` 131K Qwen4 profiles stay **current** by default because 1M slows decoding
+there, and their `v0.2.28` 1M profiles are **qualified alternates** for long-context work. The Qwen3.8 `v0.2.27` lanes
+stay qualified alternates (rolling back to `v0.2.23`). Every qualified local ledger below has 21 pass and 3 not
+applicable; the route ledgers passed their own G23.
 
 | Host | Model and context | Strata · OMP | Ledger | Rollback |
 |---|---|---|---|---|
-| RTX PRO 6000, **current** | Qwen4-35B-A3B Ultra (`strata-engine/Qwen4-35B-A3B-Strata`, `.strata` quantization), 1,048,576 tokens (1M), **4 batch slots** (`parallel: 4`; OMP subagents run concurrently; overlapping requests decode without the MTP drafter per [#8220](https://github.com/Niko1221/Strata/issues/8220)), all 10,240 experts in VRAM (23.27 GiB), PLE table `Q8_0` locked in RAM (20.3 GiB), int8 K/V, stock MTP Auto (`--spec 2`), Loop and vision off, no conversation cache, standalone `strata-q4-lite.exe` (`strata-q4-lite` `0.1.75.1`), `--vram-reserve 1536` asked (engine raises to 3420 MiB for the drafter) | v0.2.28 · 19.4.5 | [21 pass, 3 n/a](releases/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/qualification.json) | [v0.2.27 Qwen4 131K](releases/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/qualification.json) |
-| Mac Studio → RTX PRO 6000, **current** | SSH local forward to the PRO's Qwen4-35B-A3B Ultra 1M four-slot profile ([`docs/REMOTE.md`](docs/REMOTE.md)) | v0.2.28 · 19.4.5 | [G23 pass](releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/qualification.json), 2026-12-06 | [v0.2.27 Qwen4 131K route](releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/qualification.json) |
+| RTX PRO 6000, **current** | OpenUncensored Qwen4-35B-A3B `Q8_0` GGUF (`OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF` + Q8 MTP drafter; `strata.exe` GGUF route on `strata-q4-lite` `0.1.75.1`), 1,048,576 tokens (1M), **4 batch slots** (`parallel: 4`; OMP subagents run concurrently; overlapping requests decode without the MTP drafter per [#8220](https://github.com/Niko1221/Strata/issues/8220)), int8 K/V, MTP (`--spec 3`), effort high, thinking on, vision off, tuned with `--prefill auto:32768`, `STRATA_TOPK_SPLIT=1` and `STRATA_SELECT_TWO_PASS=1` (1M cold read 110.3 s, 274.0 tokens/s decode at 1M, G24 13/18) | v0.2.28 · 19.4.5 | [draft (G10–G21, G24 13/18, G26 pass)](releases/win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5/qualification.json) | [v0.2.28 Qwen4 Ultra 1M 4-slot](releases/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/qualification.json) |
+| Mac Studio → RTX PRO 6000, **current** | SSH local forward (port 18193) to the PRO's tuned OpenUncensored Qwen4-35B-A3B `Q8_0` 1M four-slot profile ([`docs/REMOTE.md`](docs/REMOTE.md)). Use `launch-omp --dev` for everyday coding with project rules, skills, extensions, LSP and MCP enabled. | v0.2.28 · 19.4.5 | [draft (G23 pass, 2026-12-07)](releases/client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5/qualification.json) | [v0.2.28 Qwen4 Ultra 1M 4-slot route](releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/qualification.json) |
 | RTX 5090, **current** | Qwen4-35B-A3B Ultra, 131,072 tokens, all 10,240 experts resident in VRAM (23.27 GiB), int8 K/V, PLE table `Q8_0`, stock MTP Auto (`--spec 2`), Loop and vision off, one live sequence (no conversation cache), standalone `strata-q4-lite.exe` (`strata-q4-lite` `0.1.74`), `--vram-reserve 1536` on WDDM | v0.2.27 · 19.4.4 | [21 pass, 3 n/a](releases/win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4/qualification.json) | first qualification (no rollback) |
 | RTX 5090, qualified alternate (Qwen4 1M) | Qwen4-35B-A3B Ultra, 1,048,576 tokens (1M), 1 slot, 9,468 experts in VRAM (21.89 GiB) and 772 in pinned host memory (1.38 GiB), PLE table `Q8_0` locked in RAM (20.3 GiB), int8 K/V, stock MTP Auto (`--spec 2`), Loop and vision off, no conversation cache, `strata-q4-lite` `0.1.75.1`, `--vram-reserve 1536` asked (engine raises to 2906 MiB); 131K stays current because 1M slows decoding here | v0.2.28 · 19.4.5 | [21 pass, 3 n/a](releases/win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5/qualification.json) | alternate (131K stays current) |
 | RTX 3090 (on the pair host), **current** | Qwen4-35B-A3B Balanced on the RTX 3090 alone (the RTX 4090 is not used by this lane), 131,072 tokens, 9,994 experts in VRAM (17.85 GiB) and 246 in pinned host memory (0.35 GiB), int8 K/V, PLE table `Q8_0`, stock MTP Auto (`--spec 2`), Loop and vision off, one live sequence (no conversation cache), standalone `strata-q4-lite.exe` (`strata-q4-lite` `0.1.74`), `--vram-reserve 1536` on WDDM | v0.2.27 · 19.4.4 | [21 pass, 3 n/a](releases/win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4/qualification.json) | first qualification (no rollback) |
@@ -68,10 +72,11 @@ Qwen4 profiles stay **current** by default because 1M slows decoding there, and 
 Profiles and route, with the host labels the ledgers use:
 
 - RTX PRO 6000, `rtxpro6000-win-a`:
-  [`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`](profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json)
-  (**current**; Qwen4-35B-A3B Ultra on stock `v0.2.28` with `strata-q4-lite` `0.1.75.1` and OMP `19.4.5`, 1,048,576 tokens, 4 batch slots, int8 K/V, PLE `Q8_0`, MTP Auto `--spec 2`, Loop and vision off, no conversation cache, `--vram-reserve 1536` asked; qualified 2026-12-06; rollback
-  [`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`](profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json),
-  the previous current 131K profile from 2026-12-05),
+  [`win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5`](profiles/win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5.json)
+  (**current** by owner's decision of 2026-12-06; ledger `draft` until suite/CI receipts G00–G06 and not-applicable receipts G22, G23 server-side and G25 are bound; OpenUncensored Qwen4-35B-A3B `Q8_0` GGUF + Q8 MTP drafter on `strata.exe` / `strata-q4-lite` `0.1.75.1` and OMP `19.4.5`, 1,048,576 tokens, 4 batch slots, int8 K/V, MTP `--spec 3`, `--prefill auto:32768`, `STRATA_TOPK_SPLIT=1`, `STRATA_SELECT_TWO_PASS=1`; 1M cold read 110.3 s, 274.0 tokens/s decode at 1M, G24 13/18; stock-settings alternate candidate [`win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-strata0.2.28-omp19.4.5`](profiles/win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json) also passed real-host G10–G21, G26 and stays `draft`; rollback
+  [`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`](profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json),
+  the qualified Qwen4-35B-A3B Ultra 1M four-slot profile from 2026-12-06 — which remains the host-free test suite's default candidate in `tests/candidate.py` — rolling back in turn to
+  [`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`](profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json)),
   [`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4`](profiles/win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4.json)
   (**qualified alternate** for four concurrent slots and 262K context; the `v0.2.23` four-slot DFlash2 choices on stock `v0.2.27` and engine `0.1.73` — `strata.drafting: "dflash2"` on all four batch slots, packed offline from pinned `incoai/Qwen3.8-Flash-Next-DFlash2` files, `strata.ple_io: "direct"`, `--ple-io direct`, `setup_args.kv_streaming: "off"`, `--kv-streaming off`, `strata.engine_env` `parallel_stack` + `gdn_stack` and `"undeclared_tool_calls": "call"`; qualified on 2026-12-05 under the owner's override (`"Override the 4/90 miss: v0.2.27 PRO and route become current; v0.2.23 becomes the rollback"`) of its 4/90 A/B misses against `v0.2.23`, with every gate of its requalify chain passing, then placed as qualified alternate when the owner made Qwen4 current; rollback
   [`win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0`](profiles/win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.23-omp19.3.0.json),
@@ -134,10 +139,13 @@ Profiles and route, with the host labels the ledgers use:
   [`win11-rtx3090-rtx4090-iq3s-262k-df2-disp4090-roles-split24-trimweights-pledirect-env86gw-strata0.2.12-omp18.18.0`](profiles/win11-rtx3090-rtx4090-iq3s-262k-df2-disp4090-roles-split24-trimweights-pledirect-env86gw-strata0.2.12-omp18.18.0.json)
   and the `v0.2.8` stock-residency roles draft.
 - Mac Studio client:
-  [`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`](routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json)
-  (**current**; qualified 2026-12-06; rollback
-  [`client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`](routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json),
-  the previous current route from 2026-12-05),
+  [`client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5`](routes/client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5.json)
+  (**current** by owner's decision of 2026-12-06; local port 18193; G23 passed 2026-12-07; ledger `draft` until its server profile's suite/CI and not-applicable receipts are bound; stock-settings route
+  [`client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-strata0.2.28-omp19.4.5`](routes/client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json)
+  on local port 18192 also passed G23 on 2026-12-06 and stays `draft`; rollback
+  [`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`](routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json),
+  qualified 2026-12-06 on local port 18191, rolling back in turn to
+  [`client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`](routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4.json)),
   [`client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4`](routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4.json)
   (**qualified alternate** for the PRO's four-slot 262K DFlash2 profile; rollback
   [`client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0`](routes/client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.23-omp19.3.0.json);
@@ -182,7 +190,7 @@ What these ledgers establish, and what they do not:
   rows; the next campaign drafts each lane from the newest qualified profile across its listed variant families in
   `scripts/campaign.py` `LANES` (`610be03`, `f3fed60`, `c7ba6c4`, `d10e538`, `01b4d9b`, `916f1d9`). See the
   [campaign lifecycle and prepared host commands](docs/OPERATIONS.md#release-campaigns-op10-discovery--op11-host-owned-qualification).
-- **Ledger counts and receipts.** Each current and qualified-alternate local ledger has 21 pass and 3 not applicable;
+- **Ledger counts and receipts.** Each qualified local ledger has 21 pass and 3 not applicable (the OpenUncensored Qwen4 server ledgers stay `draft` until suite/CI receipts G00–G06 and not-applicable receipts G22, G23 server-side and G25 are bound; their route ledgers stay `draft` until those server ledgers qualify);
   G22 (images), G23 (remote clients) and G25 (runtime comparison) are not applicable to these local, text-only
   profiles. The `v0.2.28` + `19.4.5` Qwen4 1M commits (`9a3bb75`, `216147a`, `b5044c4`, `e735e78`, `6e1f858`,
   `83e1c1e`, `397b170`, `3b51488`, `b09a3c4`, `10f556e`, window fixes `2107f0c` and `1102888`, `c661605` campaign,
@@ -477,8 +485,13 @@ What these ledgers establish, and what they do not:
   For `v0.2.27`, engine `0.1.73`'s stage order and start lines were measured first (2026-12-05 03:24-03:41Z; admitted
   at `1905be2`): configured order kept, layers 0-23 / 24-47, with the stock line `"cards in stage order: GPU 1, then
   GPU 0"`.
-- **Remote use.** Through the tunnel on the current `v0.2.27` Qwen4 Studio route
-  (`client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`; G23 passed on 2026-12-05,
+- **Remote use.** Through the tunnel on the current tuned OpenUncensored Qwen4 Studio route
+  (`client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5`, port 18193; G23
+  passed on 2026-12-07 at 00:40Z, tunnel TTFT (time to first token) 5.37 s for the first request right after a 1M ladder request, resume 0.58 s client / 0.85 s tunnel /
+  0.92 s server restart; ledger `draft`), on its qualified `v0.2.28` Qwen4 Ultra 1M four-slot rollback route
+  (`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, port 18191; G23 passed on 2026-12-06,
+  04:02:43-04:04:16Z, tunnel TTFT 0.253 s, `launch-omp` smoke rc 0), on the Ultra 1M route's `v0.2.27` 131K Qwen4
+  rollback route (`client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`; G23 passed on 2026-12-05,
   06:08:32-06:09:16Z, `launch-omp` smoke rc 0) and on the qualified `v0.2.27` Qwen3.8 four-slot DFlash2 alternate route
   (`client-rtxpro6000-262k-df2-pledirect-kvvram-envpg-strata0.2.27-omp19.4.4`; first attempt at 04:22Z failed in 36 s
   because the client root had no pinned OMP client; after fetching it, G23 passed 04:35:52-04:36:47Z with tunnel TTFT
@@ -539,7 +552,7 @@ complete-gate reruns where those ran).
 
 #### Qwen4 1M (`v0.2.28` + OMP `19.4.5`, 2026-12-06)
 
-| Area | RTX PRO 6000, Qwen4 Ultra 1M 4-slot (`v0.2.28`; **current**) | RTX 5090, Qwen4 Ultra 1M (`v0.2.28`; qualified alternate) | RTX 3090, Qwen4 Balanced 1M (`v0.2.28`; qualified alternate) |
+| Area | RTX PRO 6000, Qwen4 Ultra 1M 4-slot (`v0.2.28`; rollback) | RTX 5090, Qwen4 Ultra 1M (`v0.2.28`; qualified alternate) | RTX 3090, Qwen4 Balanced 1M (`v0.2.28`; qualified alternate) |
 |---|---|---|---|
 | Typed tool loop (read/glob/edit/bash) through stock OMP → stock Strata | pass | pass | pass |
 | Live prefix reuse in a session (lost on engine restart) | pass: 13 continuations with engine-reported reuse | pass: 12 continuations with engine-reported reuse | pass: 12 continuations with engine-reported reuse |
@@ -556,7 +569,7 @@ complete-gate reruns where those ran).
 
 #### Qwen4 131K (`v0.2.27` + OMP `19.4.4`, 2026-12-05)
 
-| Area | RTX PRO 6000, Qwen4-35B-A3B Ultra (`v0.2.27`; rollback) | RTX 5090, Qwen4-35B-A3B Ultra (`v0.2.27`; **current**) | RTX 3090, Qwen4-35B-A3B Balanced (`v0.2.27`; **current**) |
+| Area | RTX PRO 6000, Qwen4-35B-A3B Ultra (`v0.2.27`; rollback of Ultra 1M) | RTX 5090, Qwen4-35B-A3B Ultra (`v0.2.27`; **current**) | RTX 3090, Qwen4-35B-A3B Balanced (`v0.2.27`; **current**) |
 |---|---|---|---|
 | Typed tool loop (read/glob/edit/bash) through stock OMP → stock Strata | pass | pass | pass |
 | Live prefix reuse in a session (lost on engine restart) | pass: 12 continuations with engine-reported reuse | pass: 12 continuations with engine-reported reuse | pass: 12 continuations with engine-reported reuse |
@@ -1104,7 +1117,7 @@ Real-client/frontend tests require the documented `dev-env` prerequisites below;
 ## How it works
 
 *Oh My Pi (coding-agent client) → OMP Strata (profile, lifecycle tool, evidence) → Strata (inference engine) →
-Qwen4-35B-A3B (current on all three hosts: Ultra on the RTX PRO 6000 and RTX 5090, Balanced on the RTX 3090) or
+Qwen4-35B-A3B (current on all three hosts: tuned OpenUncensored `Q8_0` GGUF on the RTX PRO 6000 with Ultra 1M as rollback, Ultra 131K on the RTX 5090, Balanced 131K on the RTX 3090) or
 Qwen3.8-Flash-Next (qualified alternates: IQ3_S on the RTX PRO 6000 and the RTX 4090 + RTX 3090 pair, Coder IQ1_M on
 the RTX 5090 and the fourth tuple's GPUs).* Stock OMP talks directly to stock Strata over OpenAI Chat Completions on
 `127.0.0.1:18090`. OMP owns transcripts, tools, compaction and resume; Strata owns inference, templating and its

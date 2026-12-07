@@ -29,6 +29,18 @@ FOREIGN_PROVIDERS = (
 )
 DISCOVERY_OFF = ("--no-extensions", "--no-skills", "--no-rules",
                  "--no-lsp", "--no-title", "--no-prewalk", "--no-pty")
+# Everyday development mode (`launch-omp --dev`): the same Strata-only roles, isolated home, egress guard and key
+# handling, with stock discovery left on (project rules and skills, LSP, extensions, project MCP, titles, PTY) and the
+# model's own reasoning controls. Qualification launches never take it, so their rendered bytes stay pinned.
+DEV_RULE_PROVIDERS = ("agents-md", "claude-md")  # the project's AGENTS.md / CLAUDE.md rule files
+DEV_MAX_TOKENS = 65536
+DEV_COMPACTION_THRESHOLD = "85%"
+# Stock Strata v0.2.28 terminal/serve/qwen4_dialect.py EFFORT: low, high (medium maps to it), xhigh; "none" turns the
+# Qwen4 template's thinking off. OMP 19.4.5 models-config-schema-bundle.ts: thinking.defaultLevel, compat
+# reasoningDisableMode ("none-effort" sends reasoning_effort "none") and reasoningContentField; the server streams
+# reasoning as reasoning_content (server_parts/openai_api.py:175-193).
+QWEN4_THINKING = {"mode": "effort", "efforts": ["low", "high", "xhigh"], "defaultLevel": "high"}
+QWEN4_COMPAT = {"reasoningDisableMode": "none-effort", "reasoningContentField": "reasoning_content"}
 FORBIDDEN_OMP_OPTIONS = frozenset({
     "--model", "--models", "--profile", "--alias", "--provider", "--api-key", "--base-url",
     "--config", "--config-file", "--config-dir", "--models-file", "--models-config",
@@ -74,30 +86,40 @@ def direct_daemon_socket(directory: Path) -> Path | None:
 CONTEXT_SAFETY_TOKENS = 1024
 
 
-def render_models_yml(profile, *, base_url: str) -> str:
+def render_models_yml(profile, *, base_url: str, dev: bool = False) -> str:
     url = urlsplit(base_url)
     if (url.scheme != "http" or url.hostname not in ("127.0.0.1", "::1")
             or url.username is not None or url.password is not None
             or url.query or url.fragment or url.path.rstrip("/") != "/v1"):
         raise LauncherError("Strata base URL must be an authenticated loopback HTTP /v1 endpoint")
     model = profile.data["strata"]["model_name"]
+    window = profile.data["omp"]["context_window"] - CONTEXT_SAFETY_TOKENS
+    entry = {
+        "id": model, "name": model, "reasoning": True,
+        "thinking": {"mode": "effort", "efforts": ["low", "medium", "high"]},
+        "input": ["text"], "supportsTools": True,
+        "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0},
+        "contextWindow": window,
+        "maxTokens": profile.data["omp"]["max_tokens"],
+        "compat": {
+            "supportsStore": False, "supportsDeveloperRole": False,
+            "supportsMultipleSystemMessages": False, "maxTokensField": "max_tokens",
+            "supportsUsageInStreaming": True, "supportsReasoningEffort": True,
+            "thinkingFormat": "openai", "supportsStrictMode": False,
+        },
+    }
+    if dev:
+        from . import qwen4
+        # A long lead turn may write more than the qualified 32K; OMP still fits each request to the remaining window.
+        if window >= 4 * DEV_MAX_TOKENS:
+            entry["maxTokens"] = max(entry["maxTokens"], DEV_MAX_TOKENS)
+        if qwen4.is_pinned(profile.data):
+            entry["thinking"] = dict(QWEN4_THINKING)
+            entry["compat"].update(QWEN4_COMPAT)
     return _yaml({"providers": {"strata-local": {
         "baseUrl": base_url.rstrip("/"), "api": "openai-completions",
         "apiKey": "STRATA_API_KEY", "authHeader": True,
-        "models": [{
-            "id": model, "name": model, "reasoning": True,
-            "thinking": {"mode": "effort", "efforts": ["low", "medium", "high"]},
-            "input": ["text"], "supportsTools": True,
-            "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0},
-            "contextWindow": profile.data["omp"]["context_window"] - CONTEXT_SAFETY_TOKENS,
-            "maxTokens": profile.data["omp"]["max_tokens"],
-            "compat": {
-                "supportsStore": False, "supportsDeveloperRole": False,
-                "supportsMultipleSystemMessages": False, "maxTokensField": "max_tokens",
-                "supportsUsageInStreaming": True, "supportsReasoningEffort": True,
-                "thinkingFormat": "openai", "supportsStrictMode": False,
-            },
-        }],
+        "models": [entry],
     }}})
 
 
@@ -114,7 +136,7 @@ def inflight_limit(profile) -> int:
     return profile.data["strata"]["setup_args"].get("parallel") or 1
 
 
-def render_config_yml(profile, *, overrides: dict | None = None) -> str:
+def render_config_yml(profile, *, overrides: dict | None = None, dev: bool = False) -> str:
     model = "strata-local/" + profile.data["strata"]["model_name"]
     version = omp_version(profile)
     v19 = version >= (19, 0, 0)
@@ -145,6 +167,11 @@ def render_config_yml(profile, *, overrides: dict | None = None) -> str:
             launch={"enabled": False},  # print/RPC force persist on; disallow named services, not foreground bash
             spelling={"autocomplete": "off"},  # interactive typing must not open a daemon prediction unit
         )
+    if dev:
+        settings["disabledProviders"] = sorted(set(settings["disabledProviders"]) - set(DEV_RULE_PROVIDERS))
+        settings["mcp"] = {"enableProjectConfig": True}
+        # OMP 19.4.5 config/compaction-threshold.ts: an explicit per-model percentage replaces the default ceiling.
+        settings["compaction"]["modelThresholds"] = {model: DEV_COMPACTION_THRESHOLD}
     if overrides is not None:
         _merge(settings, overrides)
     return _yaml(settings)
@@ -156,12 +183,13 @@ def render_config_yml(profile, *, overrides: dict | None = None) -> str:
 _PROFILE_CONFIG_LOCK = threading.Lock()
 
 
-def install_profile_config(layout, *, base_url: str | None = None, overrides: dict | None = None) -> dict:
+def install_profile_config(layout, *, base_url: str | None = None, overrides: dict | None = None,
+                           dev: bool = False) -> dict:
     if base_url is None:
         base_url = f"http://127.0.0.1:{layout.profile.data['server']['port']}/v1"
     directory = layout.omp_home / ".omp" / "profiles" / OMP_PROFILE / "agent"
-    config = render_config_yml(layout.profile, overrides=overrides).encode("utf-8")
-    models = render_models_yml(layout.profile, base_url=base_url).encode("utf-8")
+    config = render_config_yml(layout.profile, overrides=overrides, dev=dev).encode("utf-8")
+    models = render_models_yml(layout.profile, base_url=base_url, dev=dev).encode("utf-8")
     paths = {"config": directory / "config.yml", "models": directory / "models.yml"}
     with _PROFILE_CONFIG_LOCK:
         for path, data in ((paths["config"], config), (paths["models"], models)):
@@ -305,7 +333,7 @@ def drop_native_cache(omp_home: Path, *, version: str, binary: Path | None = Non
 
 
 def omp_argv(layout, *, extra: Sequence[str], platform: str | None = None,
-             binary: Path | None = None, supervise_print: bool = True) -> list[str]:
+             binary: Path | None = None, supervise_print: bool = True, dev: bool = False) -> list[str]:
     printing = False
     for token in extra:
         if token == "--":
@@ -315,7 +343,7 @@ def omp_argv(layout, *, extra: Sequence[str], platform: str | None = None,
         printing |= token in ("-p", "--print")
     executable = binary if binary is not None else layout.omp_binary(platform)
     argv = [str(executable), "--profile", OMP_PROFILE, "--model",
-            "strata-local/" + layout.profile.data["strata"]["model_name"], *DISCOVERY_OFF, *extra]
+            "strata-local/" + layout.profile.data["strata"]["model_name"], *(() if dev else DISCOVERY_OFF), *extra]
     if printing and supervise_print:
         from .hostrun import attempt_argv
         return attempt_argv(argv, omp_version(layout.profile))
@@ -330,17 +358,21 @@ def route_model(route, label: str) -> str:
     return "strata-" + label + "/" + route.servers[label].data["strata"]["model_name"]
 
 
-def install_route_config(layout, route) -> dict:
+def install_route_config(layout, route, *, dev: bool = False) -> dict:
     """Render only the public route. Existing local rendering remains unchanged."""
     providers = {}
     for member in route.data["members"]:
         label = member["label"]
-        template = json.loads(render_models_yml(route.servers[label], base_url=f"http://127.0.0.1:{member['local_port']}/v1"))
+        template = json.loads(render_models_yml(route.servers[label], base_url=f"http://127.0.0.1:{member['local_port']}/v1",
+                                                dev=dev))
         provider = template["providers"]["strata-local"]
         provider["apiKey"] = route_key_env(label)
         providers["strata-" + label] = provider
-    settings = json.loads(render_config_yml(route.main))
+    settings = json.loads(render_config_yml(route.main, dev=dev))
     settings["modelRoles"] = {role: route_model(route, label) for role, label in route.data["roles"].items()}
+    if dev:
+        settings["compaction"]["modelThresholds"] = {route_model(route, member["label"]): DEV_COMPACTION_THRESHOLD
+                                                     for member in route.data["members"]}
     settings["providers"]["maxInFlightRequests"] = {"strata-" + m["label"]: inflight_limit(route.servers[m["label"]])
                                                     for m in route.data["members"]}
     # Override only model selection; keep the stock prompts, tools, schema and thinking level.
@@ -361,13 +393,13 @@ def install_route_config(layout, route) -> dict:
     return {**paths, "config_sha256": sha256_bytes(config), "models_sha256": sha256_bytes(models)}
 
 
-def route_argv(layout, route, *, extra: Sequence[str], binary: Path | None = None) -> list[str]:
+def route_argv(layout, route, *, extra: Sequence[str], binary: Path | None = None, dev: bool = False) -> list[str]:
     if omp_version(route.main) >= (19, 0, 0):
         for token in extra:
             if token == "--":
                 break
             if token.split("=", 1)[0] == "--offline":
                 raise LauncherError("--offline would restrict subagents to the active provider on a client route")
-    argv = omp_argv(layout, extra=extra, binary=binary, supervise_print=False)  # RemoteSession owns this launch.
+    argv = omp_argv(layout, extra=extra, binary=binary, supervise_print=False, dev=dev)  # RemoteSession owns this launch.
     argv[argv.index("--model") + 1] = route_model(route, route.data["roles"]["default"])
     return argv

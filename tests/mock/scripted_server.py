@@ -310,6 +310,8 @@ def wire_fields(request):
 
 
 class OmpTestCase(unittest.TestCase):
+    dev = False  # launch-omp --dev rendering and argv
+
     @classmethod
     def setUpClass(cls):
         value = os.environ.get("OMP_STRATA_OMP_BINARY")
@@ -342,13 +344,13 @@ class OmpTestCase(unittest.TestCase):
     def server(self, scenario):
         server = ScriptedServer(scenario, model=self.layout.profile.data["strata"]["model_name"])
         self.addCleanup(server.close)
-        install_profile_config(self.layout, base_url=server.base_url)
+        install_profile_config(self.layout, base_url=server.base_url, dev=self.dev)
         return server
 
     def start_omp(self, *, extra=(), env=None, max_time="25s", prompt="Complete the fixture task.",
                   tools="read,write,bash"):
         """`tools=None` passes no `--tools`, as launch-omp does: stock OMP's own declared and mounted tools."""
-        argv = omp_argv(self.layout, binary=self.binary, supervise_print=False,
+        argv = omp_argv(self.layout, binary=self.binary, supervise_print=False, dev=self.dev,
                         extra=["-p", "--mode", "json", "--max-time", max_time, "--auto-approve",
                                *(("--tools", tools) if tools else ()), *extra, prompt])
         process = subprocess.Popen(argv, cwd=self.repo, env=self.env if env is None else env,

@@ -1910,14 +1910,22 @@ class MultiGpuLifecycleTests(LifecycleFixture):
         self.layout = Layout(self.layout.root, Profile(PROFILE, data))
         strata = data["strata"]
         if qwen4.is_pinned(data):
-            from tests.unit.test_qwen4 import start_lines
-            self.engine = procs.ProcInfo(101, 100, "engine-created", str(qwen4.engine_dir(self.layout) / qwen4.PROGRAM))
+            gguf = qwen4.is_gguf(data)
+            from tests.unit import test_qwen4, test_qwen4_gguf
+            start_lines = (test_qwen4_gguf if gguf else test_qwen4).start_lines
+            self.engine = procs.ProcInfo(101, 100, "engine-created",
+                                         str(qwen4.engine_dir(self.layout) / qwen4.program(data)))
             old = "SSD tier: stale start\n"
-            self.prepare_start(engine_prefix=old, engine_text="\n".join(start_lines(self.layout)))
+            self.prepare_start(engine_prefix=old, engine_text="\n".join(start_lines(self.layout)),
+                               server_text=test_qwen4_gguf.SERVER if gguf else "")
             self.assertEqual("healthy", lifecycle.start(self.layout, tool_argv=["python"], log=self.messages.append)["state"])
             run = common.read_json(self.layout.run_record)
             self.assertEqual(self.engine.as_dict(), run["engine"])
-            self.assertEqual("hybrid", run["qwen4_start"]["placement"])
+            if gguf:
+                self.assertEqual((qwen4.program(data), strata["setup_args"]["parallel"]),
+                                 (run["qwen4_start"]["program"], run["qwen4_start"]["parallel"]))
+            else:
+                self.assertEqual("hybrid", run["qwen4_start"]["placement"])
             self.assertEqual(len(old.encode()), run["qwen4_start"]["engine_log_interval"]["start"])
             self.assertNotIn("drafting", run)
             return

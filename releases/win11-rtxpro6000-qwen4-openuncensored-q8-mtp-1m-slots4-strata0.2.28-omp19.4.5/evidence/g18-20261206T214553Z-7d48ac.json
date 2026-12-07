@@ -1,0 +1,179 @@
+{
+  "auxiliary_calls": [
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    },
+    {
+      "model": "qwen4-35b-a3b-openuncensored-q8_0",
+      "provider": "strata-local"
+    }
+  ],
+  "calls_without_results": 0,
+  "compaction_tokens_before": [
+    13093,
+    13259,
+    13882,
+    13260,
+    14118,
+    14235,
+    14385
+  ],
+  "compactions": 7,
+  "daemon_socket_in_root": null,
+  "final": {
+    "calc_fixed": true,
+    "exit": 0,
+    "fact_retained": true,
+    "wall_ms": 2951.5
+  },
+  "gate": "G18",
+  "keep_recent_tokens": 2000,
+  "omp_daemon_survivors": 0,
+  "pass_observed": true,
+  "profile_fingerprint": "430517184c73e518207331f0f746b1dd286f20035463c1d6dde415a90c0d3de1",
+  "provider_slot_daemon": {
+    "exit_after_s": 2.977,
+    "observed": true
+  },
+  "providers": [
+    "strata-local"
+  ],
+  "resource_samples": 54,
+  "resources": {
+    "gpu_used_mib": 48126,
+    "min_available_ram_bytes": 60321722368
+  },
+  "run_id": "g18-20261206T214553Z-7d48ac",
+  "runtime_identity_sha256": "2a5507856ef5cd7054ad70ffaf1b2a834392892af2f0805a843b3bb1b9889d30",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 819200,
+      "peak_working_set": 4182016,
+      "private": 794624,
+      "process": "python.exe",
+      "working_set": 4169728
+    },
+    {
+      "peak_private": 1495040,
+      "peak_working_set": 7200768,
+      "private": 1110016,
+      "process": "conhost.exe",
+      "working_set": 7184384
+    },
+    {
+      "peak_private": 156211859456,
+      "peak_working_set": 128240181248,
+      "private": 145891954688,
+      "process": "strata.exe",
+      "working_set": 117910204416
+    },
+    {
+      "peak_private": 299315200,
+      "peak_working_set": 308518912,
+      "private": 207900672,
+      "process": "python.exe",
+      "working_set": 218308608
+    },
+    {
+      "peak_private": 1138688,
+      "peak_working_set": 7340032,
+      "private": 1101824,
+      "process": "conhost.exe",
+      "working_set": 7323648
+    }
+  ],
+  "threshold_tokens": 13000,
+  "tool_count": 11,
+  "turn_exits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "utc": "2026-12-06T21:47:41Z",
+  "wall_s": 108.4
+}

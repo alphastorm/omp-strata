@@ -6,28 +6,35 @@ There is no daemon: `start` launches a detached wrapper (`serve`), and the files
 
 ## Current profiles and rollbacks
 
-| Host | Current qualified profile | Qualified alternates | Rollback |
+| Host | Current profile | Qualified alternates | Rollback |
 |---|---|---|---|
-| RTX PRO 6000 (`rtxpro6000-win-a`) | `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5` (Qwen4-35B-A3B Ultra, 1M context, 4 batch slots) | `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4` (Qwen3.8 IQ3_S, 4 batch slots, 262K context; rollback stays `v0.2.23`); `win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3` (v0.2.13 tuned-pack alternate, unchanged) | `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` (the previous current) |
+| RTX PRO 6000 (`rtxpro6000-win-a`) | `win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5` (tuned OpenUncensored Qwen4-35B-A3B `Q8_0` GGUF on `strata.exe` / `strata-q4-lite` `0.1.75.1`, 1M context, 4 batch slots; current by owner's decision of 2026-12-06; ledger `draft` until suite/CI and not-applicable receipts bind) | `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4` (Qwen3.8 IQ3_S, 4 batch slots, 262K context; rollback stays `v0.2.23`); `win11-rtxpro6000-iq3s-262k-slots4-df2tuned-pledirect-kvvram-envpg-parking-strata0.2.13-omp18.18.3` (v0.2.13 tuned-pack alternate, unchanged) | `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5` (qualified Qwen4-35B-A3B Ultra 1M 4-slot, the previous current and suite default candidate; rolls back in turn to `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`) |
 | RTX 5090 (`rtx5090-win-a`) | `win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` (Qwen4-35B-A3B Ultra, one sequence, 131K context; unchanged) | `win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5` (Qwen4-35B-A3B Ultra, 1M context, 1 slot); 262K Coder `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.27-omp19.4.4` (262K context); 131K Coder `win11-rtx5090-coder-iq1m-131k-strata0.2.23-omp19.3.0` (not requalified on v0.2.27); `win11-rtx5090-iq3s-131k-lowram-strata0.2.13-omp18.18.3` (v0.2.13 IQ3_S 131K low-RAM, unchanged) | `win11-rtx5090-coder-iq1m-262k-kvvram-kvgrow-envg-strata0.2.23-omp19.3.0` (`win11-rtx5090-coder-iq1m-131k-strata0.2.22-omp19.2.1` for the 131K Coder alternate; no Qwen4 rollback for the 131K current) |
 | RTX 3090 + RTX 4090 (`rtx3090-win-a`) | `win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4` (Qwen4-35B-A3B Balanced on the RTX 3090 alone — the 4090 is not used by this lane; one sequence, 131K context; unchanged) | `win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5` (Qwen4-35B-A3B Balanced on the RTX 3090 alone, 1M context, 1 slot); `win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.27-omp19.4.4` (Qwen3.8 IQ3_S on the RTX 4090 + RTX 3090, `--draft-conf 0.5` DFlash2, 262K context) | `win11-rtx3090-rtx4090-iq3s-262k-df2conf05-disp4090-roles-split24-trimweights-pledirect-env86gt-strata0.2.23-omp19.3.0` (no Qwen4 rollback for the 131K current) |
 
 ### Choosing a lane and running it
 
-- **RTX PRO 6000 (`rtxpro6000-win-a`, current):** `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`
-  runs Qwen4-35B-A3B Ultra on stock Strata `v0.2.28` (`strata-q4-lite` `0.1.75.1`) and stock OMP `19.4.5` with a
-  **1,048,576-token (1M) context** and **four batch slots** (`parallel: 4`). OMP's in-flight limit equals the slot
-  count, so subagents run concurrently (overlapping requests decode without the MTP drafter per
-  [Niko1221/Strata#8220](https://github.com/Niko1221/Strata/issues/8220); one request alone is faster than on 131K).
-  The `v0.2.27` 131K profile (`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`) is its rollback.
+- **RTX PRO 6000 (`rtxpro6000-win-a`, current):** `win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5`
+  (owner's decision of 2026-12-06; ledger `draft` until suite/CI receipts G00–G06 and not-applicable
+  receipts G22, G23 server-side and G25 are bound) runs OpenUncensored Qwen4-35B-A3B `Q8_0` GGUF
+  (`OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF` + Q8 MTP drafter) on stock Strata `v0.2.28` (`strata.exe` GGUF route
+  on `strata-q4-lite` `0.1.75.1`) and stock OMP `19.4.5` with a **1,048,576-token (1M) context**, **four batch slots**
+  (`parallel: 4`), int8 K/V, MTP (`--spec 3`), `--prefill auto:32768`, `STRATA_TOPK_SPLIT=1` and
+  `STRATA_SELECT_TWO_PASS=1`. OMP's in-flight limit equals the slot count, so subagents run concurrently (overlapping
+  requests decode without the MTP drafter per [Niko1221/Strata#8220](https://github.com/Niko1221/Strata/issues/8220)).
+  The qualified Qwen4-35B-A3B Ultra 1M four-slot profile
+  (`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, which remains the host-free test suite's
+  default candidate in `tests/candidate.py`) is its rollback, rolling back in turn to
+  `win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`.
 - **RTX 5090 and RTX 3090 (current 131K vs qualified 1M alternates):** the `v0.2.27` 131K Qwen4 profiles stay current
   by default on `rtx5090-win-a` and `rtx3090-win-a` because a 1M window moves experts to pinned host RAM and slows
   decoding there; each serves one request at a time with 131,072-token context (`strata-q4-lite` `0.1.74`, OMP
   `19.4.4`). Switch to `win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5` or
   `win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5` (`strata-q4-lite` `0.1.75.1`, OMP `19.4.5`, 1 slot,
-  1,048,576-token context) for long-context work ([QWEN4_CONTEXT.md](QWEN4_CONTEXT.md)). On every Qwen4 1M profile,
-  OMP sees `1,047,552` tokens, compacts a default session at `690,000` tokens, caps output at `32,768` tokens, and
-  claims no kept conversations; the engine keeps its expert usage profile under the integration root (`STRATA_HOME`).
+  1,048,576-token context) for long-context work ([QWEN4_CONTEXT.md](QWEN4_CONTEXT.md)). On every Qwen4 1M profile in
+  default qualification launches, OMP sees `1,047,552` tokens, compacts a default session at `690,000` tokens, and caps
+  output at `32,768` tokens (native `.strata` profiles claim no kept conversations; the PRO GGUF profile allocates a
+  `48,896 MiB` conversation cache); the engine keeps its expert usage profile under the integration root (`STRATA_HOME`).
 - **Qualified Qwen3.8 alternates (`v0.2.27` + OMP `19.4.4`, `v0.2.23` rollbacks):**
   - On `rtxpro6000-win-a`, use
     `win11-rtxpro6000-iq3s-262k-slots4-df2-pledirect-kvvram-envpg-parking-strata0.2.27-omp19.4.4` when you want
@@ -44,9 +51,9 @@ Each profile requires its own integration root. Stop any running lane before sta
 refuses a busy GPU). From PowerShell on the Windows host:
 
 ```powershell
-# Example: current Qwen4 1M four-slot lane on rtxpro6000-win-a
-$PROFILE = "profiles\win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json"
-$ROOT = "$env:USERPROFILE\omp-strata-qwen4-pro-1m-0.2.28"
+# Example: current tuned OpenUncensored Qwen4 1M four-slot lane on rtxpro6000-win-a
+$PROFILE = "profiles\win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5.json"
+$ROOT = "$env:USERPROFILE\omp-strata-qwen4-pro-ou-1m-0.2.28"
 
 python scripts\omp_strata.py fetch --profile $PROFILE --root $ROOT
 python scripts\omp_strata.py install --profile $PROFILE --root $ROOT
@@ -66,7 +73,28 @@ exits only after the owned process tree is gone.
 
 ### Per-host notes and published figures
 
-**RTX PRO 6000 (`rtxpro6000-win-a`):** the current profile is the `v0.2.28` + OMP `19.4.5` Qwen4 Ultra 1M four-slot
+**RTX PRO 6000 (`rtxpro6000-win-a`):** the current profile (owner's decision of 2026-12-06; ledger `draft` until
+suite/CI receipts G00–G06 and not-applicable receipts G22, G23 server-side and G25 are bound) is the tuned
+OpenUncensored Qwen4-35B-A3B `Q8_0` GGUF 1M four-slot lane
+(`win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5`, `strata.exe` GGUF
+route on `strata-q4-lite` `0.1.75.1`, OMP `19.4.5`, 110 GiB available-RAM start floor, served model
+`qwen4-35b-a3b-openuncensored-q8_0`). It pins `OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF` at revision
+`81a0b3d826fcfb27cdc3a04ee91df94218a451d7` (`Qwen4-35B-A3B-Uncensored-Q8_0.gguf`, 59.40 GB, plus
+`mtp-Qwen4-35B-A3B-Uncensored-Q8_0.gguf`, prepared with stock tools `iq_pack.py --compat-bf16`, expert profile and
+`qwen4_mtp_rt`; hash-pinned admission in `omp_strata/qwen4_gguf.py`), and adds `--prefill auto:32768` (stock
+`user_args` merge), `STRATA_TOPK_SPLIT=1` (`topk_split`) and `STRATA_SELECT_TWO_PASS=1` (`select_two_pass`), admitted
+for engine `0.1.75.1` only. At start it reaches ready in `64.5 s` with expert cache `31.02 GiB` (`9,965` slots), KV
+`10.31 GiB` pinned per slot, conversation cache `48,896 MiB`, PLE locked, MTP on (`926 MiB` VRAM), `31.8 GB` VRAM free
+and engine log `prompt chunk auto: 32768 tokens`. Real-host figures (requalify `2026-12-07T00:13Z`, tooling `8b4e4fe`;
+G24 `2026-12-07T00:44Z`, tooling `f0c5bee`): `install` `144.8 s`, `start` `64.5 s`, G10–G21 and G26 pass (G15
+`144.7 s`, G16 `67.3 s` with server ready `47.6 s`, G17 `68.8 s` with 656,859-token cold read `52.1 s` and
+100,041-token boundary cold read `6.4 s`, G18 `139.2 s`, G18L `195.6 s` with one production compaction `696,361 ->
+19,843` tokens, G19 `15.4 s` with `47` uncached tokens on the controlled continuation), G24 `13/18` (pilot `5/6`,
+`tool-loop` `0/3`), capacity ladder 1M cold read `110.34 s` and `274.0` tokens/s decode. The stock-settings
+OpenUncensored candidate (`win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-strata0.2.28-omp19.4.5`) also passed
+real-host G10–G21 and G26 (`2026-12-06T21:34Z`, pilot `4/6`, G24 not run; ledger `draft`).
+
+The tuned OpenUncensored profile's immediate rollback is the qualified `v0.2.28` + OMP `19.4.5` Qwen4 Ultra 1M four-slot
 lane (`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, `strata-q4-lite` `0.1.75.1`, 78 GiB
 available-RAM start floor; [UPSTREAM.md](UPSTREAM.md#stock-strata-v0228-qwen4);
 [QWEN4_CONTEXT.md](QWEN4_CONTEXT.md)). All `10,240` experts stay in VRAM (`23.27 GiB`), `"PLE table: locked in RAM
@@ -80,7 +108,7 @@ continuation, no conversation cache (each session kept its own slot; G19 passed 
 multi-slot Windows config-write race fix `2107f0c`); lowest available RAM `134.51 GiB` in G19 and `133.24 GiB` in
 G18L; G24 `15/18`, pilot `5/6`, batch wall `745 s`; G26 `install` `55.3 s`, `start` `30.9 s`.
 
-Its rollback is the `v0.2.27` + OMP `19.4.4` Qwen4 Ultra 131K lane
+The Ultra 1M lane's own rollback is the `v0.2.27` + OMP `19.4.4` Qwen4 Ultra 131K lane
 (`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`, `strata-q4-lite` `0.1.74`,
 `strata-engine/Qwen4-35B-A3B-Strata` at `e41f3637798568c4e0f7844bf14c217bbbe0f69e`, 78 GiB available-RAM start floor;
 [UPSTREAM.md](UPSTREAM.md#stock-qwen4-35b-a3b-family-strata-v0227)). All `10,240` experts stay resident in VRAM
@@ -399,7 +427,8 @@ cleanup writes the same empty-tree field without this lifecycle loop's final cen
 
 **Startup RAM floors (`min_available_ram_gib_at_start`) and readiness times:**
 
-- **Qwen4 1M profiles (`v0.2.28` + OMP `19.4.5`):** 78 GiB on the RTX PRO 6000 Qwen4 1M four-slot current (restart
+- **Qwen4 1M profiles (`v0.2.28` + OMP `19.4.5`):** 110 GiB on the RTX PRO 6000 tuned OpenUncensored `Q8_0` current
+  (restart readiness G16 `47.6 s`); 78 GiB on the RTX PRO 6000 Ultra 1M four-slot rollback (restart
   readiness G16 `29.1 s`, G20 `28.5 s`, G21 `28.7 s`); 34 GiB on the RTX 5090 Qwen4 1M alternate (restart readiness G16
   `31.6 s`, G20 `31.6 s`, G21 `31.9 s`); 78 GiB on the RTX 3090 Qwen4 1M alternate (restart readiness G16 `47.2 s`, G20
   `47.2 s`, G21 `47.5 s`).
@@ -773,9 +802,12 @@ draft` flow below to materialize its new candidate profile and empty ledger. It 
 names and the predecessor's model, context and host choices unless a separately reviewed new profile is intended.
 Fetch and sync exact tooling; take an approved exclusive GPU window with the host's existing lease/controller; retain
 the qualified predecessor.
-On the PRO and Studio route, the current Qwen4-35B-A3B lane is **v0.2.28** + OMP **19.4.5** 1M four-slot
-(`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5` and
-`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, rolling back to `v0.2.27` 131K). On the
+On the PRO and Studio route, the current Qwen4-35B-A3B lane is the tuned OpenUncensored `Q8_0` GGUF **v0.2.28** + OMP
+**19.4.5** 1M four-slot profile
+(`win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5` and
+`client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5`), rolling back to the
+Ultra 1M four-slot profile and route (`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5` and
+`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`) and then to `v0.2.27` 131K. On the
 RTX 5090 and RTX 3090, the **v0.2.27** 131K Qwen4 profiles stay current
 (`win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` and
 `win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4`) with the **v0.2.28** 1M profiles as qualified

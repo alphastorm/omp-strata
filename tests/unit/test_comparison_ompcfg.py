@@ -20,7 +20,7 @@ from omp_strata.install import PLE_IN_GGUF_MODELS, runtime_identity, runtime_sou
 from omp_strata.layout import Layout, host_platform
 from omp_strata.ompcfg import CHAT_ROLES, DISCOVERY_OFF, OMP_PROFILE, inflight_limit
 from omp_strata.profile import load
-from tests.candidate import PROFILE, protocol_engine, single_gpu_lane
+from tests.candidate import NATIVE_BASE, protocol_engine, single_gpu_lane
 from tests.mock.responses_server import ResponsesServer
 from tests.mock.scripted_server import ScriptedServer
 from tests.unit.test_nvfp4 import prepared_fixture
@@ -29,7 +29,7 @@ from tests.unit.test_qwen4 import generated_config
 
 def comparison_fixture(root: Path, test: unittest.TestCase, *, binary: Path | None = None, lane="rtx4090-native"):
     """Private synthetic installation bindings, with real profile pins for real OMP."""
-    data = json.loads(PROFILE.read_text(encoding="utf-8"))
+    data = json.loads(NATIVE_BASE.read_text(encoding="utf-8"))
     if binary is None:
         binary = root / "stock-omp-fixture"
         binary.write_bytes(b"not executed: stock-client-pin-fixture")

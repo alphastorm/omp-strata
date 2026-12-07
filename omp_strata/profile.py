@@ -150,6 +150,14 @@ ENGINE_ENV_GROUP_REVISIONS = {
 SM86_VERIFY_HITS_MIN_VRAM_MIB = 16384
 ENGINE_ENV_GROUP_SINCE = {"select_two_pass": (0, 1, 58), "iq4nl_w4a8": (0, 1, 58),
                         "spec_cost": (0, 1, 59), "qsa_split_attn": (0, 1, 59)}
+# Engine 0.1.75.1 (the q4_lite component's `strata` of v0.2.28, the OpenUncensored Qwen4 GGUF lane) admits only the groups
+# measured for that lane, never the Flash-Next tables above; terminal/serve/server.py:4412 hands the config's env to the
+# engine. topk_split: kernels/cuda/qsa_select.cu:2755-2800 reads STRATA_TOPK_SPLIT once (on by default only for sm_75; 1
+# runs the decode top-k over many CTAs with the reference's thresholds and order, identical cells, :2545-2553).
+# select_two_pass: qsa_select.cu:3897, 4010 (prompt block scores in TF32 with an exact re-score inside the proven bound,
+# include/strata/kernels/qsa_two_pass.hpp: the same cells).
+ENGINE_ENV_GROUPS_BY_ENGINE = {"0.1.75.1": {"topk_split": {"STRATA_TOPK_SPLIT": "1"},
+                                            "select_two_pass": {"STRATA_SELECT_TWO_PASS": "1"}}}
 # Pinned GPU model facts, checked by doctor; never infer architecture from the planning machine.
 GPU_MODEL_ARCH = {"NVIDIA RTX PRO 6000 Blackwell Workstation Edition": "120",
                   "NVIDIA GeForce RTX 5090": "120"}
@@ -203,8 +211,10 @@ def start_path_sources(engine_version: str) -> tuple[str, ...]:
 
 
 def runtime_build_labels(strata: dict) -> frozenset[str]:
-    from . import dsv41, qwen4
+    from . import dsv41, qwen4, qwen4_gguf
     if strata["setup_args"].get("family") == qwen4.FAMILY:
+        if strata["setup_args"].get("model") in qwen4_gguf.BUILDS:
+            return qwen4_gguf.BUILD_LABELS
         return qwen4.tuple_row(strata["tag"]).build_labels
     if strata["setup_args"].get("family") == dsv41.FAMILY:
         return dsv41.BUILD_LABELS
@@ -213,6 +223,8 @@ def runtime_build_labels(strata: dict) -> frozenset[str]:
 
 def engine_env_group_values(engine_version: str) -> dict[str, dict[str, str]]:
     """Exact stock tables for this archive. Minimum versions and lane rules are checked by preconditions."""
+    if engine_version in ENGINE_ENV_GROUPS_BY_ENGINE:
+        return {name: dict(values) for name, values in ENGINE_ENV_GROUPS_BY_ENGINE[engine_version].items()}
     if engine_version not in ENGINE_ENV_REVIEWED_ENGINES:
         return {}
     version = release_version(engine_version) or ()

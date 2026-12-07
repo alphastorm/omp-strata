@@ -1,0 +1,139 @@
+{
+  "calls_without_results": 0,
+  "compaction_tokens_after": [
+    21703
+  ],
+  "compaction_tokens_before": [
+    694802
+  ],
+  "compactions": 1,
+  "configuration": "production (no overrides)",
+  "daemon_socket_in_root": null,
+  "doc_turns": 55,
+  "engine_request_finishes": [
+    "stop"
+  ],
+  "final": {
+    "calc_fixed": true,
+    "exit": 0,
+    "fact_retained": true,
+    "wall_ms": 2084.7
+  },
+  "gate": "G18L",
+  "omp_daemon_survivors": 0,
+  "pass_observed": true,
+  "peak_engine_prompt_tokens": 694442,
+  "profile_fingerprint": "430517184c73e518207331f0f746b1dd286f20035463c1d6dde415a90c0d3de1",
+  "provider_slot_daemon": {
+    "exit_after_s": 2.937,
+    "observed": true
+  },
+  "providers": [
+    "strata-local"
+  ],
+  "resource_samples": 145,
+  "resources": {
+    "gpu_used_mib": 48126,
+    "min_available_ram_bytes": 53210107904
+  },
+  "run_id": "g18l-20261206T214742Z-f086d4",
+  "runtime_identity_sha256": "2a5507856ef5cd7054ad70ffaf1b2a834392892af2f0805a843b3bb1b9889d30",
+  "server_tree_memory_end": [
+    {
+      "peak_private": 868352,
+      "peak_working_set": 4288512,
+      "private": 794624,
+      "process": "python.exe",
+      "working_set": 4251648
+    },
+    {
+      "peak_private": 1495040,
+      "peak_working_set": 7315456,
+      "private": 1114112,
+      "process": "conhost.exe",
+      "working_set": 7270400
+    },
+    {
+      "peak_private": 164800053248,
+      "peak_working_set": 136757571584,
+      "private": 164558118912,
+      "process": "strata.exe",
+      "working_set": 136539406336
+    },
+    {
+      "peak_private": 299315200,
+      "peak_working_set": 308518912,
+      "private": 229285888,
+      "process": "python.exe",
+      "working_set": 240599040
+    },
+    {
+      "peak_private": 1191936,
+      "peak_working_set": 7458816,
+      "private": 1110016,
+      "process": "conhost.exe",
+      "working_set": 7413760
+    }
+  ],
+  "tool_count": 113,
+  "turn_exits": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "utc": "2026-12-06T21:52:38Z",
+  "wall_s": 295.8
+}

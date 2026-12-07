@@ -1,9 +1,12 @@
 # Qwen4: 1M-context and parallel-slot results
 
 **Status: qualified (2026-12-06).** All three 1,048,576-token (1M) Qwen4-35B-A3B profiles and the RTX PRO 6000 Mac
-Studio route passed every gate on stock Strata `v0.2.28` (`strata-q4-lite` `0.1.75.1`) with stock OMP `19.4.5`. On the
-RTX PRO 6000, the 1M four-slot profile and its Studio route are **current** (the `v0.2.27` 131K profile and route are
-their rollbacks). On the RTX 5090 and RTX 3090, the 1M profiles are **qualified alternates** for long-context work:
+Studio route passed every gate on stock Strata `v0.2.28` (`strata-q4-lite` `0.1.75.1`) with stock OMP `19.4.5`. Since
+2026-12-07 the RTX PRO 6000's current lane and Studio route are the tuned OpenUncensored Qwen4-35B-A3B `Q8_0` GGUF
+profile (`win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5`, the same 1M
+four-slot contract; ledgers draft) and its route; the Ultra 1M four-slot profile and route below are their rollback, in
+turn rolling back to `v0.2.27` 131K ([decision](DECISION.md#update-2026-12-07-openuncensored-qwen4-35b-a3b-q8_0-becomes-current-on-the-rtx-pro-6000-and-studio-route-tuned-with-three-stock-settings)).
+On the RTX 5090 and RTX 3090, the 1M profiles are **qualified alternates** for long-context work:
 their `v0.2.27` 131K Qwen4 profiles stay current because a 1M window moves experts to pinned host RAM and slows
 decoding there ([decision](DECISION.md); [measurements](MEASUREMENTS.md#strata-v0228-windows-2026-12-06-stock-omp-1945-qwen4-1m)).
 
@@ -29,7 +32,7 @@ turns on the 1,048,576-token context and parallel request slots for an installed
 
 | Host | Build | Profile | Context | Slots | Role | Ledger |
 |---|---|---|---|---|---|---|
-| RTX PRO 6000 (`rtxpro6000-win-a`) | Ultra | [`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`](../profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json) | 1,048,576 | 4 | **current** (rollback: `v0.2.27` 131K); Studio route [`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`](../routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json) | [21 pass, 3 n/a](../releases/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/qualification.json) · [route G23 pass](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/qualification.json) |
+| RTX PRO 6000 (`rtxpro6000-win-a`) | Ultra | [`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`](../profiles/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json) | 1,048,576 | 4 | **rollback** of the tuned OpenUncensored current since 2026-12-07 (its own rollback: `v0.2.27` 131K); Studio route [`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`](../routes/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5.json) | [21 pass, 3 n/a](../releases/win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/qualification.json) · [route G23 pass](../releases/client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5/qualification.json) |
 | RTX 5090 (`rtx5090-win-a`) | Ultra | [`win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5`](../profiles/win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5.json) | 1,048,576 | 1 | **qualified alternate** (`v0.2.27` 131K stays current) | [21 pass, 3 n/a](../releases/win11-rtx5090-qwen4-ultra-pleq8-mtp-1m-strata0.2.28-omp19.4.5/qualification.json) |
 | RTX 3090 (`rtx3090-win-a`, 3090 alone) | Balanced | [`win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5`](../profiles/win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5.json) | 1,048,576 | 1 | **qualified alternate** (`v0.2.27` 131K stays current) | [21 pass, 3 n/a](../releases/win11-rtx3090-qwen4-balanced-pleq8-mtp-1m-strata0.2.28-omp19.4.5/qualification.json) |
 
