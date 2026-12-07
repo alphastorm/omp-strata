@@ -3,13 +3,16 @@ import json
 import unittest
 
 from omp_strata.layout import Layout
-from omp_strata.ompcfg import isolated_env
+from omp_strata.ompcfg import isolated_env, omp_version
 from omp_strata.profile import load as load_profile
 from omp_strata.transcript import load, tool_cycles
-from tests.candidate import REPO
+from tests.candidate import PROFILE, REPO
 from tests.mock.scripted_server import OmpTestCase, ResponseSpec, ToolCall, wire_fields
+from tests.mock.test_fleet_routing import effort_session
 
 QWEN4 = REPO / "profiles" / "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5.json"
+# The suite's binary is the candidate's pinned client. Dev efforts are a contract for the clients Qwen4 profiles pin.
+QWEN4_CLIENT = omp_version(load_profile(PROFILE)) >= (19, 4, 4)
 
 
 class StreamGate(OmpTestCase):
@@ -108,8 +111,9 @@ class StreamGate(OmpTestCase):
 
 
 class DevModeQwen4Gate(OmpTestCase):
-    """launch-omp --dev on a Qwen4 profile: the template's own efforts reach the wire (off as reasoning_effort none),
-    the streamed reasoning_content is the turn's thinking, and a turn may write 64K tokens."""
+    """launch-omp --dev on a Qwen4 profile: the lead starts at xhigh and the template's other efforts reach the wire
+    (off as reasoning_effort none), subagents run at their roles' efforts, the streamed reasoning_content is the
+    turn's thinking, and a turn may write 64K tokens."""
     dev = True
 
     def setUp(self):
@@ -119,20 +123,35 @@ class DevModeQwen4Gate(OmpTestCase):
 
     def test_qwen4_efforts_reasoning_and_output_reach_the_wire(self):
         observed = {}
-        for level, expected in (("off", "none"), ("low", "low"), ("high", "high"), ("xhigh", "xhigh")):
+        levels = [("off", "none"), ("low", "low"), ("high", "high"), ("xhigh", "xhigh")]
+        for level, expected in ([(None, "xhigh")] if QWEN4_CLIENT else []) + levels:
             with self.subTest(level=level):
                 server = self.server([ResponseSpec(text="Observed.")])
-                result = self.run_omp(extra=["--thinking", level])
+                result = self.run_omp(extra=["--thinking", level] if level else [])
                 self.assert_success(result, "Observed.")
                 self.assertEqual(len(server.posts), 1)
                 fields = wire_fields(server.posts[0])
-                observed[level] = fields["reasoning_effort"]
-                self.assertEqual(observed[level], expected)
+                observed[level or "default"] = fields["reasoning_effort"]
+                self.assertEqual(observed[level or "default"], expected)
                 self.assertEqual(fields["max_tokens"], 65536)
                 if level != "off":
                     assistant = next(m for m in result["messages"] if m.get("role") == "assistant")
                     self.assertIn("Checking the fixture.", "".join(b.get("thinking", "") for b in assistant["content"]))
         print("G03 dev reasoning_effort " + json.dumps(observed, sort_keys=True))
+
+    @unittest.skipUnless(QWEN4_CLIENT, "dev efforts are a contract for the clients Qwen4 profiles pin (19.4.4+)")
+    def test_subagents_run_at_their_role_efforts(self):
+        # The xhigh lead sends a task worker (task role: high, not stock's auto judgment), a scout (smol role: low) and
+        # a worker it escalates per spawn (effort "hi": the ladder's top, xhigh).
+        tasks = [{"name": "Worker", "task": "Return WORKER_MARK.", "solutionSpace": "Fixture"},
+                 {"name": "Scout", "agent": "scout", "task": "Return SCOUT_MARK.", "solutionSpace": "Fixture"},
+                 {"name": "Hard", "task": "Return HARD_MARK.", "solutionSpace": "Fixture", "effort": "hi"}]
+        respond, efforts = effort_session(tasks, {
+            "Worker": {"answer": "WORKER_MARK"}, "Hard": {"answer": "HARD_MARK"},
+            "Scout": {"summary": "SCOUT_MARK", "files": [], "architecture": "Synthetic fixture"}})
+        self.server([], response_factory=respond)
+        self.assert_success(self.run_omp(tools="task,wait"), "Every worker delivered.")
+        self.assertEqual({"lead": {"xhigh"}, "Worker": {"high"}, "Scout": {"low"}, "Hard": {"xhigh"}}, efforts)
 
     def test_project_rules_reach_the_model_only_in_dev_mode(self):
         (self.repo / "AGENTS.md").write_text("# Fixture rules\n\nEnd every answer with PELICAN-58.\n", encoding="utf-8")

@@ -341,8 +341,9 @@ class OmpTestCase(unittest.TestCase):
                     process.kill()
             process.communicate(timeout=5)
 
-    def server(self, scenario):
-        server = ScriptedServer(scenario, model=self.layout.profile.data["strata"]["model_name"])
+    def server(self, scenario, *, response_factory=None):
+        server = ScriptedServer(scenario, model=self.layout.profile.data["strata"]["model_name"],
+                                response_factory=response_factory)
         self.addCleanup(server.close)
         install_profile_config(self.layout, base_url=server.base_url, dev=self.dev)
         return server

@@ -6,6 +6,7 @@ import threading
 import unittest
 
 from omp_strata.remote import RemoteSession
+from omp_strata import qwen4
 from omp_strata.ompcfg import omp_version
 from omp_strata.transcript import find_sessions, load
 from scripts.fanout_proof import delivered_results, run_fanout
@@ -76,6 +77,29 @@ def worker_result(body, data, **options):
 
 def worker_turns(server):
     return [post for post in server.posts if is_worker_turn(post["body"])]
+
+
+def effort_session(tasks, results):
+    """One response factory for every server of a session, and the reasoning_effort each party sent: "lead" for the
+    parent's turns, a task's name for its worker (found by its assignment), "judge" for a native effort judgment."""
+    efforts, lock = {}, threading.Lock()
+
+    def respond(body):
+        names, text = tool_names(body), message_text(body)
+        if "<title-request>" in text:  # stock's forked title turn, not the lead's work
+            return ResponseSpec(text="<title>Inspect fixture scope</title>")
+        if "submit_judgment" in names or "<solution_space>" in text:
+            party = "judge"
+        elif is_worker_turn(body):
+            party = next((task["name"] for task in tasks if task["task"] in text), "unassigned worker")
+        else:
+            party = "lead" if "task" in names else None
+        if party is not None:
+            with lock:
+                efforts.setdefault(party, set()).add(body.get("reasoning_effort"))
+        return worker_result(body, results[party]) if party in results else parent_response(body, tasks)
+
+    return respond, efforts
 
 
 class FleetRoutingTests(unittest.TestCase):
@@ -225,6 +249,26 @@ class FleetRoutingTests(unittest.TestCase):
                     f.assert_tunnels_gone()
                 finally:
                     f.root = original
+
+    def test_dev_route_runs_the_lead_at_xhigh_and_workers_at_their_role_efforts(self):
+        # launch-omp --dev on a Qwen4 route: the lead starts at the model's xhigh, and the agentModelOverrides that send
+        # task and scout to the worker carry the task and smol efforts in place of the agents' own defaults (task's
+        # auto judgment, scout's medium).
+        f = self.fixture
+        if not qwen4.is_pinned(f.profile.data):
+            self.skipTest("dev efforts apply to Qwen4 routes")
+        tasks = [{"name": "Worker", "task": "Return WORKER_MARK.", "solutionSpace": "Fixture"},
+                 {"name": "Scout", "agent": "scout", "task": "Return SCOUT_MARK.", "solutionSpace": "Fixture"}]
+        respond, efforts = effort_session(tasks, {
+            "Worker": {"answer": "WORKER_MARK"},
+            "Scout": {"summary": "SCOUT_MARK", "files": [], "architecture": "Synthetic fixture"}})
+        main, worker = f.server(response_factory=respond), f.server(response_factory=respond)
+        route, bindings = f.route({"main": main, "worker": worker})
+        code, out, err = f.run_client(route, bindings, tools="task,wait", dev=True)
+        self.assertEqual(0, code, (out[-5000:], err))
+        self.assertEqual({"lead": {"xhigh"}, "Worker": {"high"}, "Scout": {"low"}}, efforts)
+        self.assertEqual([], worker_turns(main), "no worker execution may fall back to the main provider")
+        f.assert_tunnels_gone()
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from . import qwen4
 from .common import atomic_write_bytes, release_version, sha256_bytes
 
 OMP_PROFILE = "omp-strata"
@@ -39,8 +40,16 @@ DEV_COMPACTION_THRESHOLD = "85%"
 # Qwen4 template's thinking off. OMP 19.4.5 models-config-schema-bundle.ts: thinking.defaultLevel, compat
 # reasoningDisableMode ("none-effort" sends reasoning_effort "none") and reasoningContentField; the server streams
 # reasoning as reasoning_content (server_parts/openai_api.py:175-193).
-QWEN4_THINKING = {"mode": "effort", "efforts": ["low", "high", "xhigh"], "defaultLevel": "high"}
+# Efforts (owner, 2026-12-07: the lead at the highest level, subagents at the level that suits them). OMP 19.4.5 and
+# 19.4.7: a new session on the explicit --model starts at the model's defaultLevel (sdk.ts pickInitialThinkingLevel), as
+# do agents without a level of their own (reviewer; security-reviewer, which takes the session's model). A role's
+# `:level` outranks a stock agent's default (task/executor.ts): task's per-prompt `auto` judge, and scout's and sonic's
+# `medium`, which this ladder clamps to low. task.enableEffort lets the lead ask for lo/med/hi (low/high/xhigh) per
+# spawn. The template's prompt opens with "Reasoning effort is set to <effort>.", so a conversation that changes level
+# re-reads its whole prompt.
+QWEN4_THINKING = {"mode": "effort", "efforts": ["low", "high", "xhigh"], "defaultLevel": "xhigh"}
 QWEN4_COMPAT = {"reasoningDisableMode": "none-effort", "reasoningContentField": "reasoning_content"}
+QWEN4_ROLE_EFFORTS = {"task": "high", "smol": "low", "commit": "low"}  # smol: scout, sonic and quick commit messages
 FORBIDDEN_OMP_OPTIONS = frozenset({
     "--model", "--models", "--profile", "--alias", "--provider", "--api-key", "--base-url",
     "--config", "--config-file", "--config-dir", "--models-file", "--models-config",
@@ -109,7 +118,6 @@ def render_models_yml(profile, *, base_url: str, dev: bool = False) -> str:
         },
     }
     if dev:
-        from . import qwen4
         # A long lead turn may write more than the qualified 32K; OMP still fits each request to the remaining window.
         if window >= 4 * DEV_MAX_TOKENS:
             entry["maxTokens"] = max(entry["maxTokens"], DEV_MAX_TOKENS)
@@ -136,6 +144,12 @@ def inflight_limit(profile) -> int:
     return profile.data["strata"]["setup_args"].get("parallel") or 1
 
 
+def role_selector(selector: str, profile, role: str, dev: bool) -> str:
+    """The model selector `role` runs on: in a dev session on Qwen4, with that role's QWEN4_ROLE_EFFORTS level."""
+    level = QWEN4_ROLE_EFFORTS.get(role) if dev and qwen4.is_pinned(profile.data) else None
+    return f"{selector}:{level}" if level else selector
+
+
 def render_config_yml(profile, *, overrides: dict | None = None, dev: bool = False) -> str:
     model = "strata-local/" + profile.data["strata"]["model_name"]
     version = omp_version(profile)
@@ -154,7 +168,7 @@ def render_config_yml(profile, *, overrides: dict | None = None, dev: bool = Fal
         # fitOutputTokensToContextWindow; observed in G17), so the default reserve keeps its full usable context.
         # Tests pass reduced thresholds as explicit overrides.
         "compaction": {"asyncEnabled": False},
-        "modelRoles": {role: model for role in CHAT_ROLES},
+        "modelRoles": {role: role_selector(model, profile, role, dev) for role in CHAT_ROLES},
         **({"enabledProviders": ["native"]} if version < (19, 3, 0) else {}),
         "disabledProviders": sorted((*FOREIGN_PROVIDERS, *discovery)),
         "mcp": {"enableProjectConfig": False},
@@ -172,6 +186,8 @@ def render_config_yml(profile, *, overrides: dict | None = None, dev: bool = Fal
         settings["mcp"] = {"enableProjectConfig": True}
         # OMP 19.4.5 config/compaction-threshold.ts: an explicit per-model percentage replaces the default ceiling.
         settings["compaction"]["modelThresholds"] = {model: DEV_COMPACTION_THRESHOLD}
+        if qwen4.is_pinned(profile.data):
+            settings["task"] = {"enableEffort": True}
     if overrides is not None:
         _merge(settings, overrides)
     return _yaml(settings)
@@ -369,15 +385,18 @@ def install_route_config(layout, route, *, dev: bool = False) -> dict:
         provider["apiKey"] = route_key_env(label)
         providers["strata-" + label] = provider
     settings = json.loads(render_config_yml(route.main, dev=dev))
-    settings["modelRoles"] = {role: route_model(route, label) for role, label in route.data["roles"].items()}
+    settings["modelRoles"] = {role: role_selector(route_model(route, label), route.servers[label], role, dev)
+                              for role, label in route.data["roles"].items()}
     if dev:
         settings["compaction"]["modelThresholds"] = {route_model(route, member["label"]): DEV_COMPACTION_THRESHOLD
                                                      for member in route.data["members"]}
     settings["providers"]["maxInFlightRequests"] = {"strata-" + m["label"]: inflight_limit(route.servers[m["label"]])
                                                     for m in route.data["members"]}
-    # Override only model selection; keep the stock prompts, tools, schema and thinking level.
-    worker = route_model(route, route.data["roles"]["task"])
-    settings["task"] = {"agentModelOverrides": {"task": worker, "scout": worker}}
+    # Override only model selection (and a dev session's Qwen4 effort); keep the stock prompts, tools and schema.
+    worker = route.data["roles"]["task"]
+    settings.setdefault("task", {})["agentModelOverrides"] = {
+        agent: role_selector(route_model(route, worker), route.servers[worker], role, dev)
+        for agent, role in (("task", "task"), ("scout", "smol"))}
     directory = layout.omp_home / ".omp" / "profiles" / OMP_PROFILE / "agent"
     config, models = _yaml(settings).encode(), _yaml({"providers": providers}).encode()
     paths = {"config": directory / "config.yml", "models": directory / "models.yml"}
@@ -386,7 +405,8 @@ def install_route_config(layout, route, *, dev: bool = False) -> dict:
     # Stock native user agents are discovered even with extension/skill/rule discovery off.
     for name, label in route.data["agents"].items():
         definition = ("---\nname: " + name + "\ndescription: Strata fleet read-only scout"
-                      + "\ntools: read, find, grep, glob\nmodel: " + route_model(route, label)
+                      + "\ntools: read, find, grep, glob\nmodel: "
+                      + role_selector(route_model(route, label), route.servers[label], "smol", dev)
                       + "\n---\nInspect the assigned scope without modifying files. Return the requested result with"
                       + " yield if you have that tool, otherwise as your final message.\n")
         atomic_write_bytes(directory / "agents" / (name + ".md"), definition.encode())
