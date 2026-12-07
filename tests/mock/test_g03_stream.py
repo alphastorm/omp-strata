@@ -3,14 +3,16 @@ import json
 import unittest
 
 from omp_strata.layout import Layout
-from omp_strata.ompcfg import isolated_env
+from omp_strata.ompcfg import isolated_env, omp_version
 from omp_strata.profile import load as load_profile
 from omp_strata.transcript import load, tool_cycles
-from tests.candidate import REPO
+from tests.candidate import PROFILE, REPO
 from tests.mock.scripted_server import OmpTestCase, ResponseSpec, ToolCall, wire_fields
 from tests.mock.test_fleet_routing import effort_session
 
 QWEN4 = REPO / "profiles" / "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5.json"
+# The suite's binary is the candidate's pinned client. Dev efforts are a contract for the clients Qwen4 profiles pin.
+QWEN4_CLIENT = omp_version(load_profile(PROFILE)) >= (19, 4, 4)
 
 
 class StreamGate(OmpTestCase):
@@ -121,7 +123,8 @@ class DevModeQwen4Gate(OmpTestCase):
 
     def test_qwen4_efforts_reasoning_and_output_reach_the_wire(self):
         observed = {}
-        for level, expected in ((None, "xhigh"), ("off", "none"), ("low", "low"), ("high", "high"), ("xhigh", "xhigh")):
+        levels = [("off", "none"), ("low", "low"), ("high", "high"), ("xhigh", "xhigh")]
+        for level, expected in ([(None, "xhigh")] if QWEN4_CLIENT else []) + levels:
             with self.subTest(level=level):
                 server = self.server([ResponseSpec(text="Observed.")])
                 result = self.run_omp(extra=["--thinking", level] if level else [])
@@ -136,6 +139,7 @@ class DevModeQwen4Gate(OmpTestCase):
                     self.assertIn("Checking the fixture.", "".join(b.get("thinking", "") for b in assistant["content"]))
         print("G03 dev reasoning_effort " + json.dumps(observed, sort_keys=True))
 
+    @unittest.skipUnless(QWEN4_CLIENT, "dev efforts are a contract for the clients Qwen4 profiles pin (19.4.4+)")
     def test_subagents_run_at_their_role_efforts(self):
         # The xhigh lead sends a task worker (task role: high, not stock's auto judgment), a scout (smol role: low) and
         # a worker it escalates per spawn (effort "hi": the ladder's top, xhigh).

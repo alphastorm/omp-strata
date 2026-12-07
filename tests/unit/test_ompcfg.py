@@ -23,8 +23,10 @@ from omp_strata.ompcfg import (DISCOVERY_OFF, EGRESS_GUARD_NO_PROXY, EGRESS_GUAR
                                omp_argv, render_config_yml, render_models_yml, route_argv, route_model)
 from omp_strata.profile import ClientRoute, Profile, load, load_route
 
-from tests.candidate import PROFILE
+from tests.candidate import PROFILE, REPO
 from tests.unit.test_profile import single_gpu_data
+
+QWEN4_PROFILE = REPO / "profiles" / "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5.json"
 
 
 def rollback_renders(repo, root):
@@ -389,13 +391,13 @@ class OmpConfigTests(unittest.TestCase):
                                 f"unknown pinned setting: {dotted}")
                 self.assertIsInstance(child, dict, f"unknown pinned setting: {dotted}")
                 check(child, dotted)
-        profile = self.layout.profile
-        route = ClientRoute(self.layout.root / "route.json", {
-            "members": [{"label": "worker", "local_port": 18091}],
-            "roles": {role: "worker" for role in CHAT_ROLES}, "agents": {}}, {"worker": profile})
-        for dev in (False, True):
-            check(json.loads(render_config_yml(profile, dev=dev)))
-            check(json.loads(install_route_config(self.layout, route, dev=dev)["config"].read_text()))
+        for profile in (self.layout.profile, load(QWEN4_PROFILE)):  # the candidate, and dev efforts on any lane
+            route = ClientRoute(self.layout.root / "route.json", {
+                "members": [{"label": "worker", "local_port": 18091}],
+                "roles": {role: "worker" for role in CHAT_ROLES}, "agents": {}}, {"worker": profile})
+            for dev in (False, True):
+                check(json.loads(render_config_yml(profile, dev=dev)))
+                check(json.loads(install_route_config(self.layout, route, dev=dev)["config"].read_text()))
 
     def test_inflight_limit_is_each_servers_batch_slots(self):
         # OMP may send a server as many requests at once as it has batch slots (stock setup --parallel), else one.
@@ -435,20 +437,20 @@ class OmpConfigTests(unittest.TestCase):
         self.assertEqual(dev["mcp"], {"enableProjectConfig": True})
         model = "strata-local/" + self.layout.profile.data["strata"]["model_name"]
         self.assertEqual(dev["compaction"], {"asyncEnabled": False, "modelThresholds": {model: "85%"}})
-        efforts = {"task": ":high", "smol": ":low", "commit": ":low"}
-        self.assertEqual(dev["modelRoles"], {role: model + efforts.get(role, "") for role in CHAT_ROLES})
-        self.assertEqual(base["modelRoles"], {role: model for role in CHAT_ROLES})
-        self.assertEqual(dev["task"], {"enableEffort": True})
-        changed = ("disabledProviders", "mcp", "compaction", "modelRoles", "task")
+        changed = ("disabledProviders", "mcp", "compaction", "modelRoles", "task")  # roles and task: Qwen4 efforts
         self.assertEqual({k: v for k, v in dev.items() if k not in changed},
                          {k: v for k, v in base.items() if k not in changed})
-        other = json.loads(render_config_yml(Profile(self.layout.profile.path, single_gpu_data()), dev=True))
+
+        qwen = load(QWEN4_PROFILE)
+        qmodel = "strata-local/" + qwen.data["strata"]["model_name"]
+        efforts = {"task": ":high", "smol": ":low", "commit": ":low"}
+        qdev = json.loads(render_config_yml(qwen, dev=True))
+        self.assertEqual(qdev["modelRoles"], {role: qmodel + efforts.get(role, "") for role in CHAT_ROLES})
+        self.assertEqual(qdev["task"], {"enableEffort": True})
+        self.assertEqual(json.loads(render_config_yml(qwen))["modelRoles"], {role: qmodel for role in CHAT_ROLES})
+        other = json.loads(render_config_yml(Profile(qwen.path, single_gpu_data()), dev=True))
         self.assertNotIn("task", other)  # another family keeps stock efforts
         self.assertEqual(len(set(other["modelRoles"].values())), 1)
-
-        repo = Path(__file__).resolve().parents[2]
-        qwen = load(repo / "profiles" /
-                    "win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5.json")
         url = "http://127.0.0.1:18090/v1"
         entry = json.loads(render_models_yml(qwen, base_url=url, dev=True))["providers"]["strata-local"]["models"][0]
         self.assertEqual(entry["thinking"], {"mode": "effort", "efforts": ["low", "high", "xhigh"], "defaultLevel": "xhigh"})

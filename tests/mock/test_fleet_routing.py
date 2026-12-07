@@ -6,6 +6,7 @@ import threading
 import unittest
 
 from omp_strata.remote import RemoteSession
+from omp_strata import qwen4
 from omp_strata.ompcfg import omp_version
 from omp_strata.transcript import find_sessions, load
 from scripts.fanout_proof import delivered_results, run_fanout
@@ -254,6 +255,8 @@ class FleetRoutingTests(unittest.TestCase):
         # task and scout to the worker carry the task and smol efforts in place of the agents' own defaults (task's
         # auto judgment, scout's medium).
         f = self.fixture
+        if not qwen4.is_pinned(f.profile.data):
+            self.skipTest("dev efforts apply to Qwen4 routes")
         tasks = [{"name": "Worker", "task": "Return WORKER_MARK.", "solutionSpace": "Fixture"},
                  {"name": "Scout", "agent": "scout", "task": "Return SCOUT_MARK.", "solutionSpace": "Fixture"}]
         respond, efforts = effort_session(tasks, {
