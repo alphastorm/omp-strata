@@ -427,7 +427,8 @@ cleanup writes the same empty-tree field without this lifecycle loop's final cen
 
 **Startup RAM floors (`min_available_ram_gib_at_start`) and readiness times:**
 
-- **Qwen4 1M profiles (`v0.2.28` + OMP `19.4.5`):** 78 GiB on the RTX PRO 6000 Qwen4 1M four-slot current (restart
+- **Qwen4 1M profiles (`v0.2.28` + OMP `19.4.5`):** 110 GiB on the RTX PRO 6000 tuned OpenUncensored `Q8_0` current
+  (restart readiness G16 `47.6 s`); 78 GiB on the RTX PRO 6000 Ultra 1M four-slot rollback (restart
   readiness G16 `29.1 s`, G20 `28.5 s`, G21 `28.7 s`); 34 GiB on the RTX 5090 Qwen4 1M alternate (restart readiness G16
   `31.6 s`, G20 `31.6 s`, G21 `31.9 s`); 78 GiB on the RTX 3090 Qwen4 1M alternate (restart readiness G16 `47.2 s`, G20
   `47.2 s`, G21 `47.5 s`).
@@ -801,9 +802,12 @@ draft` flow below to materialize its new candidate profile and empty ledger. It 
 names and the predecessor's model, context and host choices unless a separately reviewed new profile is intended.
 Fetch and sync exact tooling; take an approved exclusive GPU window with the host's existing lease/controller; retain
 the qualified predecessor.
-On the PRO and Studio route, the current Qwen4-35B-A3B lane is **v0.2.28** + OMP **19.4.5** 1M four-slot
-(`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5` and
-`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`, rolling back to `v0.2.27` 131K). On the
+On the PRO and Studio route, the current Qwen4-35B-A3B lane is the tuned OpenUncensored `Q8_0` GGUF **v0.2.28** + OMP
+**19.4.5** 1M four-slot profile
+(`win11-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5` and
+`client-rtxpro6000-qwen4-openuncensored-q8-mtp-1m-slots4-pa32k-topk-2pass-strata0.2.28-omp19.4.5`), rolling back to the
+Ultra 1M four-slot profile and route (`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5` and
+`client-rtxpro6000-qwen4-ultra-pleq8-mtp-1m-slots4-strata0.2.28-omp19.4.5`) and then to `v0.2.27` 131K. On the
 RTX 5090 and RTX 3090, the **v0.2.27** 131K Qwen4 profiles stay current
 (`win11-rtx5090-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4` and
 `win11-rtx3090-qwen4-balanced-pleq8-mtp-131k-strata0.2.27-omp19.4.4`) with the **v0.2.28** 1M profiles as qualified

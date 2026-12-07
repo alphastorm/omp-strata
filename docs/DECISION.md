@@ -273,8 +273,9 @@ work. The Qwen3.8 `v0.2.27` lanes stay qualified alternates (rolling back to `v0
 <details>
 <summary>Earlier qualified lineage and single-card / display rollback restrictions</summary>
 
-On the RTX PRO 6000 and Mac Studio route, the current Qwen4-35B-A3B 1M four-slot lane (`v0.2.28` + OMP `19.4.5`) rolls
-back to the 2026-12-05 Qwen4 131K profile and route (`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`
+On the RTX PRO 6000 and Mac Studio route, the current tuned OpenUncensored `Q8_0` lane (2026-12-07) rolls back to the
+Ultra 1M four-slot lane (`v0.2.28` + OMP `19.4.5`), which rolls back to the 2026-12-05 Qwen4 131K profile and route
+(`win11-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`
 and `client-rtxpro6000-qwen4-ultra-pleq8-mtp-131k-strata0.2.27-omp19.4.4`). On the RTX 5090 and RTX 3090, the current
 Qwen4 131K lanes (`v0.2.27` + OMP `19.4.4`) remain first qualifications with no Qwen4 rollback, while the `v0.2.28` 1M
 profiles are qualified alternates. The Qwen3.8 rollbacks keep the same models, contexts and display placement as
