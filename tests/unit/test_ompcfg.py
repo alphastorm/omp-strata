@@ -483,6 +483,24 @@ class OmpConfigTests(unittest.TestCase):
         self.assertIn("\nmodel: " + worker + ":low\n", scout)
         self.assertTrue(set(DISCOVERY_OFF).isdisjoint(route_argv(layout, route, binary=binary, extra=[], dev=True)))
 
+    def test_image_input_follows_the_servers_picture_reader(self):
+        # Committed profiles are text-only until G22. A dev launcher that has seen /health report images sets the
+        # capability for its own run: only the declared input changes, so OMP sends pictures exactly where the server
+        # reads them and never to a text-only engine that would drop them.
+        qwen = load(QWEN4_PROFILE)
+        seeing = Profile(qwen.path, {**qwen.data, "capabilities": {**qwen.data["capabilities"], "vision": True}})
+        url = "http://127.0.0.1:18090/v1"
+
+        def entry(profile, dev):
+            return json.loads(render_models_yml(profile, base_url=url, dev=dev))["providers"]["strata-local"]["models"][0]
+
+        for dev in (False, True):
+            text, images = entry(qwen, dev), entry(seeing, dev)
+            self.assertEqual((text["input"], images["input"]), (["text"], ["text", "image"]))
+            self.assertEqual({k: v for k, v in images.items() if k != "input"},
+                             {k: v for k, v in text.items() if k != "input"})
+            self.assertEqual(render_config_yml(seeing, dev=dev), render_config_yml(qwen, dev=dev))
+
 
 if __name__ == "__main__":
     unittest.main()
