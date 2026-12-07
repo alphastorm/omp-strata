@@ -103,10 +103,14 @@ def render_models_yml(profile, *, base_url: str, dev: bool = False) -> str:
         raise LauncherError("Strata base URL must be an authenticated loopback HTTP /v1 endpoint")
     model = profile.data["strata"]["model_name"]
     window = profile.data["omp"]["context_window"] - CONTEXT_SAFETY_TOKENS
+    # Image input only where the server reads pictures. Committed profiles stay text-only until G22 (profile
+    # validation refuses capabilities.vision true); a dev launcher that has seen the server's /health report images
+    # may set it for its own run, so OMP never sends pictures a text-only engine would drop.
     entry = {
         "id": model, "name": model, "reasoning": True,
         "thinking": {"mode": "effort", "efforts": ["low", "medium", "high"]},
-        "input": ["text"], "supportsTools": True,
+        "input": ["text", "image"] if profile.data["capabilities"].get("vision") else ["text"],
+        "supportsTools": True,
         "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0},
         "contextWindow": window,
         "maxTokens": profile.data["omp"]["max_tokens"],
