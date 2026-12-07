@@ -341,12 +341,19 @@
       "execution_boundary": "evaluation",
       "id": "G24",
       "key": "quality",
-      "note": null,
+      "note": "Complete independently verified reporting is the gate; failed tasks remain in the scored denominator.",
       "pass_condition": "Six fixed tasks times three scored attempts; independent immutable verifier; all failures/timeouts included.",
-      "receipt_paths": [],
-      "receipts": [],
+      "receipt_paths": [
+        "receipts/g24-scored-20261207T005235Z.json"
+      ],
+      "receipts": [
+        {
+          "path": "receipts/g24-scored-20261207T005235Z.json",
+          "sha256": "2bd1125f6acd7111cc366b2a7be25976c6f075d74374f69e625f02d19d84b3a8"
+        }
+      ],
       "required": "always",
-      "status": "not_run",
+      "status": "pass",
       "title": "Bounded task evaluation"
     },
     {
