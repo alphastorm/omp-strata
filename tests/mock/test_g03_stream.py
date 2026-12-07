@@ -134,6 +134,16 @@ class DevModeQwen4Gate(OmpTestCase):
                     self.assertIn("Checking the fixture.", "".join(b.get("thinking", "") for b in assistant["content"]))
         print("G03 dev reasoning_effort " + json.dumps(observed, sort_keys=True))
 
+    def test_project_rules_reach_the_model_only_in_dev_mode(self):
+        (self.repo / "AGENTS.md").write_text("# Fixture rules\n\nEnd every answer with PELICAN-58.\n", encoding="utf-8")
+        for dev in (True, False):
+            self.dev = dev
+            with self.subTest(dev=dev):
+                server = self.server([ResponseSpec(text="Observed.")])
+                self.assert_success(self.run_omp(), "Observed.")
+                prompt = json.dumps(server.posts[0]["body"]["messages"])
+                self.assertEqual("PELICAN-58" in prompt, dev)
+
 
 if __name__ == "__main__":
     unittest.main()
