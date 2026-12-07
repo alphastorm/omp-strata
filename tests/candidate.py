@@ -33,8 +33,10 @@ NATIVE_BASE = REPO / "profiles" / f"{CURRENT}.json" if qwen4.is_gguf(_PINS) else
 
 
 def protocol_engine(data):
-    """The engine's INFO word (the standalone q4_lite program does not advertise its package version)."""
-    return "strata-q4-lite-serve-0" if qwen4.is_pinned(data) else data["strata"]["engine_version"]
+    """The engine's INFO word: the standalone q4_lite program does not advertise its package version; the component's
+    `strata` program that serves the publisher-GGUF lane does (`Strata 0.1.75.1`, qwen4_gguf.BUILD_LABELS)."""
+    native_q4 = qwen4.is_pinned(data) and not qwen4.is_gguf(data)
+    return "strata-q4-lite-serve-0" if native_q4 else data["strata"]["engine_version"]
 
 
 MULTI_GPU = len(gpu_requirements(_PINS["host"])) > 1
