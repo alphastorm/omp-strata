@@ -1190,13 +1190,17 @@ restored GPU state.
 | `assets/`, `scripts/render_assets.py` | The mark, artwork sources and their rendered PNGs ([`docs/BRAND.md`](docs/BRAND.md)) |
 | `site/` | The one-page public site, deployed by `.github/workflows/pages.yml` |
 
-Host-free checks (no GPU). `dev-env` provides what the client and composed tests need: this platform's pinned OMP
+Host-free checks (no GPU). The type gate uses uv to check `omp_strata/` and `scripts/` for diagnostics not already
+in `ty-baseline.json`; it does not need `dev-env`. See [Contributing](CONTRIBUTING.md) for the full local gate.
+
+`dev-env` provides what the client and composed tests need: this platform's pinned OMP
 binary, the pinned Strata source, and a Python 3.13 env (the lock's interpreter, which must be on `PATH`) with stock
 `setup.py`'s packages at the lock's versions. The CUDA wheels are left out, and versions are pinned but not
 hash-checked because the lock hashes Windows wheels. It prints the `OMP_STRATA_*` variables, or runs a command with
 them set; CI runs the same command. Without those variables the client and composed tests skip explicitly.
 
 ```sh
+uv run --no-project --isolated --with ty==1.5.0 -- ty check
 python3 scripts/omp_strata.py dev-env --profile profiles/win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.1.43-omp18.10.1.json -- \
   python3 -m unittest discover -s tests -t .
 python3 scripts/verify_release.py --manifest releases/win11-rtxpro6000-iq3s-262k-slots4-parking-strata0.1.43-omp18.10.1/manifest.json

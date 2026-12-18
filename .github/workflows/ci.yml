@@ -26,6 +26,12 @@ jobs:
             3.12
       - run: python3 scripts/check_public_hygiene.py
       - run: python3 -m compileall -q omp_strata scripts tests
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: false
+      - name: Type-check omp_strata and scripts
+        run: uv run --no-project --isolated --with ty==1.5.0 -- ty check
       - name: Validate every profile and client route, and verify every release ledger
         run: |
           for profile in profiles/*.json routes/*.json; do python3 scripts/omp_strata.py validate --profile "$profile"; done

@@ -1072,7 +1072,8 @@ SSH with `stdin` closed, so that OMP's print mode never waits on a pipe):
    expert flag or new generated server setting fails verification. This is a new, unqualified draft;
    no speed or quality result is inherited from another model.
 
-2. **Host-free first.** `validate --profile <new>` and
+2. **Host-free first.** Run the [contributor type gate](../CONTRIBUTING.md#before-you-start) on tooling changes.
+   `validate --profile <new>` and
    `python3 scripts/verify_release.py --manifest releases/<id>/manifest.json` must pass; the latter with
    `--require-ready` must fail for a fresh draft. Then run
    `dev-env --profile <new> --root <new dev root> -- python3 -m unittest discover -s tests/mock -t . -v`

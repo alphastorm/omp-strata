@@ -11,3 +11,19 @@ dependencies = []
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+
+[tool.ty]
+baseline = "ty-baseline.json"
+
+[tool.ty.src]
+# Tests import Strata engine modules available only in the per-profile dev-env.
+include = ["omp_strata", "scripts"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.analysis]
+return-type-inference = "always"
+
+[tool.ty.rules]
+possibly-unresolved-reference = "error"
