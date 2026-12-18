@@ -11,21 +11,26 @@ proven, not described, and that nothing here forks or patches the two stock proj
   [can1357/oh-my-pi](https://github.com/can1357/oh-my-pi), and reaches this repository as a new pinned release in a
   new profile.
 - Python standard library only, runtime and tests (`unittest`); thin PowerShell only where Windows process
-  behavior requires it. There is nothing to install.
-- Run the host-free suite before and after your change. It must be green:
+  behavior requires it. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) for the type gate.
+- Run the host-free checks before and after your change. They must be green:
 
   ```sh
   python3 scripts/check_public_hygiene.py
+  uv run --no-project --isolated --with ty==1.5.0 -- ty check
   for profile in profiles/*.json; do python3 scripts/omp_strata.py validate --profile "$profile"; done
   for manifest in releases/*/manifest.json; do python3 scripts/verify_release.py --manifest "$manifest"; done
   python3 scripts/omp_strata.py dev-env --profile profiles/win11-rtx5090-coder-iq1m-131k-strata0.1.30-omp18.4.6.json -- \
     python3 -m unittest discover -s tests -t .
   ```
 
+  The type gate checks `omp_strata/` and `scripts/` against Python 3.11 and reports diagnostics not already in
+  `ty-baseline.json`. Fix new findings rather than adding them to the baseline. Tests import Strata engine modules
+  supplied by `dev-env`, so they run in the host-free suite but are not included in the type gate.
+
 ## What a change needs
 
 1. **The local gate.** The commands above: the public-hygiene scan (also run by `.githooks/pre-commit`; enable it
-   with `git config core.hooksPath .githooks`), every profile validated, every release ledger verified, and the
+   with `git config core.hooksPath .githooks`), the type gate, every profile validated, every release ledger verified, and the
    unit, mock and composed tests against the pinned stock OMP client. CI runs the same commands.
 2. **Profiles are immutable identities.** `profiles/<id>.json` is the single source of truth for a candidate. A
    changed component, pin or setting is a new profile id with its own integration root and release ledger; it
